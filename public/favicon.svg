@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 240" width="240" height="240" fill="none">
+  <title>MoonHack 2.0</title>
+  <rect width="240" height="240" rx="48" fill="#08253a" />
+
+  <circle cx="120" cy="120" r="82" stroke="#f2ede4" stroke-opacity="0.2" stroke-width="3" stroke-dasharray="8 10" />
+  <path d="M40 105 A82 82 0 0 1 114 38" stroke="#38d9f5" stroke-width="4" stroke-linecap="round" />
+  <path d="M200 136 A82 82 0 0 1 128 202" stroke="#f07c2e" stroke-width="4" stroke-linecap="round" />
+
+  <circle cx="120" cy="120" r="56" fill="#101318" />
+  <path d="M120 64 A56 56 0 1 0 169 147 A44 44 0 1 1 120 64 Z" fill="#f2ede4" />
+
+  <path d="M84 102 L58 120 L84 138" stroke="#38d9f5" stroke-width="10" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M156 102 L182 120 L156 138" stroke="#38d9f5" stroke-width="10" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M132 92 L108 148" stroke="#f07c2e" stroke-width="10" stroke-linecap="round" />
+</svg>
