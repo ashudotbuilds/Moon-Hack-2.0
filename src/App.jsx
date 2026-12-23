@@ -14,8 +14,19 @@ import PerksSection from "@/components/PerksSection.jsx";
 import AudienceAndRules from "@/components/AudienceAndRules.jsx";
 import RegisterSection from "@/components/RegisterSection.jsx";
 import { FaqSection, Footer } from "@/components/FaqAndFooter.jsx";
+import NotFoundPage from "@/components/NotFoundPage.jsx";
+
+function isKnownHomeRoute() {
+  if (typeof window === "undefined") return true;
+  const path = window.location.pathname.replace(/\/+$/, "") || "/";
+  return path === "/" || path === "/index.html";
+}
 
 export default function App() {
+  if (!isKnownHomeRoute()) {
+    return <NotFoundPage />;
+  }
+
   return (
     <div className="relative min-h-screen bg-[#0b0e13] text-[#f2ede4] overflow-x-clip">
       <IntroShutter />
