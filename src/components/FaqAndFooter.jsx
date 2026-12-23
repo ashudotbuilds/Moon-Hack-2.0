@@ -4,6 +4,8 @@ import { ChevronDown, Globe, Mail, MapPin } from "lucide-react";
 import { EVENT, FAQS } from "@/config/moonhackConfig.js";
 import TechText from "@/components/reactbits/TechText.jsx";
 import ShapeGrid from "@/components/reactbits/ShapeGrid.jsx";
+import TechDragBox from "@/components/motion/TechDragBox.jsx";
+import "./FaqAndFooter.css";
 
 const EDITORIAL_EASE = [0.22, 1, 0.36, 1];
 
@@ -16,6 +18,51 @@ const FOOTER_LINKS = [
   { label: "FAQ", href: "#faq" },
   { label: "REGISTER", href: "#register" },
 ];
+
+const COPYRIGHT_PARTS = [
+  "\u00A9 2027 MoonHack 2.0",
+  "Techno Clubs",
+  "Moonstone 2027",
+  "Medicaps University, Indore.",
+];
+
+function TechIconLink({
+  label,
+  title,
+  href,
+  icon: Icon,
+  iconClass,
+  bgClass,
+  external,
+}) {
+  return (
+    <a
+      href={href}
+      title={title}
+      aria-label={label}
+      target={external ? "_blank" : undefined}
+      rel={external ? "noopener noreferrer" : undefined}
+      draggable={false}
+      onDragStart={(event) => event.preventDefault()}
+      className="tech-word-host group inline-flex rounded-xl focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#f07c2e]"
+    >
+      <TechDragBox
+        className="h-12 w-12 items-center justify-center rounded-xl"
+        frameClassName="-inset-0.5"
+      >
+        <span
+          aria-hidden="true"
+          className={`absolute inset-0 rounded-xl transition-shadow duration-200 group-hover:shadow-[0_6px_18px_-8px_rgba(16,19,24,0.35)] ${bgClass}`}
+        />
+        <Icon
+          className={`relative h-5 w-5 ${iconClass}`}
+          strokeWidth={1.9}
+          aria-hidden="true"
+        />
+      </TechDragBox>
+    </a>
+  );
+}
 
 export function FaqSection() {
   const [openIndex, setOpenIndex] = useState(null);
@@ -244,17 +291,21 @@ export function Footer() {
 
         {/* Navigation */}
         <nav aria-label="Footer navigation" className="mt-14 sm:mt-16">
-          <h2 className="font-display text-xs font-bold uppercase tracking-[0.2em] text-[#101318] sm:text-[13px]">
-            NAVIGATION
+          <h2>
+            <TechDragBox className="font-display text-[13px] font-bold uppercase tracking-[0.2em] text-[#101318]">
+              NAVIGATION
+            </TechDragBox>
           </h2>
           <ul className="mt-6 flex flex-wrap items-center justify-center gap-x-7 gap-y-4 sm:mt-7 sm:gap-x-10 lg:gap-x-14">
             {FOOTER_LINKS.map((link) => (
               <li key={link.label}>
                 <a
                   href={link.href}
-                  className="relative inline-block rounded-sm py-1 font-display text-sm font-semibold uppercase tracking-[0.08em] text-[#101318] transition-colors duration-200 after:absolute after:bottom-0 after:left-0 after:h-[2px] after:w-full after:origin-left after:scale-x-0 after:bg-[#f07c2e] after:transition-transform after:duration-200 after:ease-editorial hover:after:scale-x-100 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#f07c2e] sm:text-base"
+                  draggable={false}
+                  onDragStart={(event) => event.preventDefault()}
+                  className="tech-word-host inline-flex items-center rounded-sm py-1.5 font-display text-base font-semibold uppercase tracking-[0.08em] text-[#101318] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#f07c2e]"
                 >
-                  {link.label}
+                  <TechDragBox>{link.label}</TechDragBox>
                 </a>
               </li>
             ))}
@@ -263,43 +314,67 @@ export function Footer() {
 
         {/* Connect */}
         <div className="mt-12 sm:mt-14">
-          <h2 className="font-display text-xs font-bold uppercase tracking-[0.2em] text-[#101318] sm:text-[13px]">
-            CONNECT
+          <h2>
+            <TechDragBox className="font-display text-[13px] font-bold uppercase tracking-[0.2em] text-[#101318]">
+              CONNECT
+            </TechDragBox>
           </h2>
           <div className="mt-5 flex items-center justify-center gap-4">
-            {connectItems.map(({ label, title, href, icon: Icon, bgClass, iconClass, external }) => (
-              <a
-                key={label}
-                href={href}
-                title={title}
-                aria-label={label}
-                target={external ? "_blank" : undefined}
-                rel={external ? "noopener noreferrer" : undefined}
-                className={`inline-flex h-12 w-12 items-center justify-center rounded-xl transition-transform duration-200 ease-editorial hover:-translate-y-0.5 active:translate-y-0 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#f07c2e] ${bgClass} ${iconClass}`}
-              >
-                <Icon className="h-5 w-5" strokeWidth={1.9} aria-hidden="true" />
-              </a>
-            ))}
+            {connectItems.map(
+              ({ label, title, href, icon, iconClass, bgClass, external }) => (
+                <TechIconLink
+                  key={label}
+                  label={label}
+                  title={title}
+                  href={href}
+                  icon={icon}
+                  iconClass={iconClass}
+                  bgClass={bgClass}
+                  external={external}
+                />
+              ),
+            )}
           </div>
         </div>
 
         {/* Copyright */}
-        <p className="mt-12 font-body text-xs tracking-[0.01em] text-[#49505a] sm:mt-14 sm:text-[13px]">
-          &copy; 2027 MoonHack 2.0 &middot; Techno Clubs &middot; Moonstone 2027
-          &middot; Medicaps University, Indore.
-          <span className="mt-2 block sm:mt-0 sm:inline">
-            {""}
-            &middot;{" "}
+        <div className="mt-12 flex flex-col items-center gap-4 sm:mt-14">
+          <p className="flex flex-wrap items-center justify-center gap-x-2.5 gap-y-1.5 font-body text-[13px] tracking-[0.01em] text-[#49505a]">
+            {COPYRIGHT_PARTS.map((part, index) => (
+              <span key={part} className="inline-flex items-center gap-x-2.5">
+                {index > 0 && (
+                  <span aria-hidden="true" className="select-none text-[#49505a]/70">
+                    &middot;
+                  </span>
+                )}
+                <TechDragBox className="font-body text-[13px] tracking-[0.01em]">
+                  {part}
+                </TechDragBox>
+              </span>
+            ))}
+          </p>
+
+          <div className="flex flex-wrap items-center justify-center gap-x-3 gap-y-2">
             <a
               href="https://ashu.is-a.dev/"
               target="_blank"
               rel="noopener noreferrer"
-              className="rounded-sm font-medium text-[#101318] underline decoration-[#f07c2e]/60 underline-offset-4 transition-colors duration-200 hover:text-[#a94208] hover:decoration-[#a94208] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#f07c2e]"
+              draggable={false}
+              onDragStart={(event) => event.preventDefault()}
+              className="tech-word-host group inline-flex items-center rounded-sm text-[13px] font-medium text-[#101318] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#f07c2e]"
             >
-              Made by Ashutosh Singh
+              <TechDragBox className="font-body text-[13px] font-medium tracking-[0.01em] underline decoration-[#f07c2e]/60 underline-offset-4 transition-colors duration-200 group-hover:text-[#a94208] group-hover:decoration-[#a94208]">
+                Made by Ashutosh Singh
+              </TechDragBox>
             </a>
-          </span>
-        </p>
+            <TechDragBox
+              className="rounded-full border border-[#101318]/15 bg-[#101318]/[0.035] px-2.5 py-1 font-mono text-[11px] font-medium uppercase tracking-[0.14em] text-[#49505a]"
+              frameClassName="-inset-0.5"
+            >
+              V.01
+            </TechDragBox>
+          </div>
+        </div>
         </div>
       </motion.div>
     </footer>

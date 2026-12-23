@@ -1,0 +1,65 @@
+/* Whole-word Tech measurement frame: appears only on hover/focus, and the
+   wrapped word/element can be dragged around as a single unit. */
+
+.tech-word {
+  position: relative;
+  cursor: grab;
+  touch-action: pan-y;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-user-drag: none;
+}
+
+.tech-word-host {
+  -webkit-user-drag: none;
+}
+
+.tech-word.is-dragging {
+  cursor: grabbing;
+  z-index: 30;
+}
+
+.tech-word-frame {
+  z-index: 20;
+  opacity: 0;
+  transform: scale(0.96);
+  transform-origin: center;
+  transition:
+    opacity 0.16s ease,
+    transform 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.tech-word:hover .tech-word-frame,
+.tech-word-host:hover .tech-word-frame,
+.tech-word-host:focus-visible .tech-word-frame,
+.tech-word.is-dragging .tech-word-frame {
+  opacity: 1;
+  transform: scale(1);
+}
+
+.tech-word-box {
+  position: absolute;
+  inset: 0;
+  border: 1px solid var(--tech-word-accent, #f07c2e);
+  opacity: 0.85;
+}
+
+.tech-word-corner {
+  position: absolute;
+  width: 5px;
+  height: 5px;
+  background-color: var(--tech-word-accent, #f07c2e);
+}
+
+.tech-word-speck {
+  position: absolute;
+  background-color: var(--tech-word-accent, #f07c2e);
+  opacity: 0.8;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tech-word-frame {
+    transition: none;
+    transform: none;
+  }
+}
