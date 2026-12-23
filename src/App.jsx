@@ -4,7 +4,6 @@ import AmbientCursor from "@/components/motion/AmbientCursor.jsx";
 import OrbitalScrollTop from "@/components/motion/OrbitalScrollTop.jsx";
 import Navbar from "@/components/Navbar.jsx";
 import Hero from "@/components/Hero.jsx";
-import Marquee from "@/components/Marquee.jsx";
 import Manifesto from "@/components/Manifesto.jsx";
 import OrbitalBand from "@/components/OrbitalBand.jsx";
 import AboutSection from "@/components/AboutSection.jsx";
@@ -35,7 +34,6 @@ export default function App() {
       <Navbar />
       <main id="main">
         <Hero />
-        <Marquee />
         <Manifesto />
         <OrbitalBand />
         <AboutSection />
