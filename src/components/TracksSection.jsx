@@ -5,7 +5,7 @@ import { TRACKS } from "@/config/moonhackConfig.js";
 import KineticHeading from "@/components/motion/KineticHeading.jsx";
 import OrbitEmblem from "@/components/emblems/OrbitEmblem.jsx";
 import CraterEmblem from "@/components/emblems/CraterEmblem.jsx";
-import StarEmblem from "@/components/emblems/StarEmblem.jsx";
+import SignalEmblem from "@/components/emblems/SignalEmblem.jsx";
 import LaunchEmblem from "@/components/emblems/LaunchEmblem.jsx";
 
 const EASE_EDITORIAL = [0.22, 1, 0.36, 1];
@@ -50,8 +50,8 @@ const TRACK_THEMES = [
     rule: "border-[#f2ede4]/15",
     action: "text-[#f2ede4] hover:text-[#f07c2e] focus-visible:outline-[#f07c2e]",
     panelFocus: "focus-visible:outline-[#f07c2e]",
-    emblemFrame: "bg-[#08253a] ring-1 ring-[#f2ede4]/20",
-    Emblem: StarEmblem,
+    emblemFrame: "bg-[#101318] ring-1 ring-[#f2ede4]/20",
+    Emblem: SignalEmblem,
   },
   {
     surface: "bg-[#f07c2e] text-[#101318]",
