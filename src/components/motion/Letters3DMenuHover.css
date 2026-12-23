@@ -1,0 +1,53 @@
+.letters-3d-wrap {
+  display: inline-flex;
+  flex-wrap: nowrap;
+  perspective: 600px;
+}
+
+.letters-3d-cell {
+  position: relative;
+  display: inline-block;
+  transform-style: preserve-3d;
+  transition: transform 0.42s cubic-bezier(0.22, 1, 0.36, 1);
+  transition-delay: calc(var(--char-index, 0) * 28ms);
+}
+
+.letters-3d-face {
+  display: inline-block;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+}
+
+.letters-3d-front {
+  transform: translateZ(0.45em);
+}
+
+.letters-3d-bottom {
+  position: absolute;
+  inset: 0;
+  color: var(--letters-hover-color, #f07c2e);
+  transform: rotateX(-90deg) translateZ(0.45em);
+}
+
+.group:hover .letters-3d-cell,
+.group:focus-visible .letters-3d-cell,
+.letters-3d-wrap:hover .letters-3d-cell {
+  transform: rotateX(90deg);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .letters-3d-cell {
+    transition: none;
+  }
+
+  .group:hover .letters-3d-cell,
+  .group:focus-visible .letters-3d-cell,
+  .letters-3d-wrap:hover .letters-3d-cell {
+    transform: none;
+  }
+
+  .group:hover .letters-3d-front,
+  .group:focus-visible .letters-3d-front {
+    color: var(--letters-hover-color, #f07c2e);
+  }
+}

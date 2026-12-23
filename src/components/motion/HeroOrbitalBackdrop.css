@@ -1,0 +1,95 @@
+.hero-3d-stage {
+  perspective: 1100px;
+  transform-style: preserve-3d;
+}
+
+.hero-3d-ring {
+  position: absolute;
+  left: 50%;
+  top: 42%;
+  border-radius: 9999px;
+  transform-style: preserve-3d;
+  pointer-events: none;
+}
+
+.hero-3d-ring-outer {
+  width: min(72vw, 760px);
+  height: min(72vw, 760px);
+  margin-left: calc(min(72vw, 760px) / -2);
+  margin-top: calc(min(72vw, 760px) / -2);
+  border: 1px solid rgba(16, 19, 24, 0.08);
+  animation: heroOrbitSpinA 38s linear infinite;
+}
+
+.hero-3d-ring-mid {
+  width: min(56vw, 590px);
+  height: min(56vw, 590px);
+  margin-left: calc(min(56vw, 590px) / -2);
+  margin-top: calc(min(56vw, 590px) / -2);
+  border: 1px dashed rgba(12, 127, 153, 0.22);
+  animation: heroOrbitSpinB 28s linear infinite reverse;
+}
+
+.hero-3d-ring-inner {
+  width: min(38vw, 410px);
+  height: min(38vw, 410px);
+  margin-left: calc(min(38vw, 410px) / -2);
+  margin-top: calc(min(38vw, 410px) / -2);
+  border: 1.5px solid rgba(240, 124, 46, 0.24);
+  animation: heroOrbitSpinC 22s linear infinite;
+}
+
+.hero-3d-node {
+  position: absolute;
+  width: 9px;
+  height: 9px;
+  border-radius: 9999px;
+  transform: translate(-50%, -50%);
+}
+
+@keyframes heroOrbitSpinA {
+  0% {
+    transform: rotateX(68deg) rotateY(-12deg) rotateZ(0deg);
+  }
+  100% {
+    transform: rotateX(68deg) rotateY(-12deg) rotateZ(360deg);
+  }
+}
+
+@keyframes heroOrbitSpinB {
+  0% {
+    transform: rotateX(62deg) rotateY(18deg) rotateZ(0deg);
+  }
+  100% {
+    transform: rotateX(62deg) rotateY(18deg) rotateZ(360deg);
+  }
+}
+
+@keyframes heroOrbitSpinC {
+  0% {
+    transform: rotateX(74deg) rotateY(-6deg) rotateZ(0deg);
+  }
+  100% {
+    transform: rotateX(74deg) rotateY(-6deg) rotateZ(360deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hero-3d-ring-outer,
+  .hero-3d-ring-mid,
+  .hero-3d-ring-inner {
+    animation: none;
+  }
+
+  .hero-3d-ring-outer {
+    transform: rotateX(68deg) rotateY(-12deg);
+  }
+
+  .hero-3d-ring-mid {
+    transform: rotateX(62deg) rotateY(18deg);
+  }
+
+  .hero-3d-ring-inner {
+    transform: rotateX(74deg) rotateY(-6deg);
+  }
+}
