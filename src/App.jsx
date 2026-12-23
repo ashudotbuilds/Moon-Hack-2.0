@@ -1,0 +1,42 @@
+import IntroShutter from "@/components/motion/IntroShutter.jsx";
+import ScrollProgressRail from "@/components/motion/ScrollProgressRail.jsx";
+import AmbientCursor from "@/components/motion/AmbientCursor.jsx";
+import OrbitalScrollTop from "@/components/motion/OrbitalScrollTop.jsx";
+import Navbar from "@/components/Navbar.jsx";
+import Hero from "@/components/Hero.jsx";
+import Marquee from "@/components/Marquee.jsx";
+import Manifesto from "@/components/Manifesto.jsx";
+import OrbitalBand from "@/components/OrbitalBand.jsx";
+import AboutSection from "@/components/AboutSection.jsx";
+import TracksSection from "@/components/TracksSection.jsx";
+import TimelineSection from "@/components/TimelineSection.jsx";
+import PerksSection from "@/components/PerksSection.jsx";
+import AudienceAndRules from "@/components/AudienceAndRules.jsx";
+import RegisterSection from "@/components/RegisterSection.jsx";
+import { FaqSection, Footer } from "@/components/FaqAndFooter.jsx";
+
+export default function App() {
+  return (
+    <div className="relative min-h-screen bg-[#0b0e13] text-[#f2ede4] overflow-x-clip">
+      <IntroShutter />
+      <ScrollProgressRail />
+      <AmbientCursor />
+      <Navbar />
+      <main id="main">
+        <Hero />
+        <Marquee />
+        <Manifesto />
+        <OrbitalBand />
+        <AboutSection />
+        <TracksSection />
+        <TimelineSection />
+        <PerksSection />
+        <AudienceAndRules />
+        <RegisterSection />
+        <FaqSection />
+      </main>
+      <Footer />
+      <OrbitalScrollTop />
+    </div>
+  );
+}
