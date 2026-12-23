@@ -287,6 +287,18 @@ export function Footer() {
         <p className="mt-12 font-body text-xs tracking-[0.01em] text-[#49505a] sm:mt-14 sm:text-[13px]">
           &copy; 2027 MoonHack 2.0 &middot; Techno Clubs &middot; Moonstone 2027
           &middot; Medicaps University, Indore.
+          <span className="mt-2 block sm:mt-0 sm:inline">
+            {""}
+            &middot;{" "}
+            <a
+              href="https://ashu.is-a.dev/"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="rounded-sm font-medium text-[#101318] underline decoration-[#f07c2e]/60 underline-offset-4 transition-colors duration-200 hover:text-[#a94208] hover:decoration-[#a94208] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#f07c2e]"
+            >
+              Made by Ashutosh Singh
+            </a>
+          </span>
         </p>
         </div>
       </motion.div>
