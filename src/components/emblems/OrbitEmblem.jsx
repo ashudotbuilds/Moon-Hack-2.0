@@ -1,279 +1,49 @@
-import { useId } from "react";
-
-const ORBIT_BACK_PATH =
-  "M 29.95 155.42 L 29.38 153.77 L 29.07 152.01 L 29.03 150.15 L 29.26 148.18 L 29.75 146.12 L 30.51 143.97 L 31.53 141.73 L 32.81 139.43 L 34.34 137.05 L 36.13 134.62 L 38.16 132.13 L 40.43 129.60 L 42.93 127.03 L 45.65 124.43 L 48.59 121.82 L 51.74 119.19 L 55.08 116.56 L 58.61 113.93 L 62.31 111.31 L 66.17 108.72 L 70.19 106.16 L 74.34 103.63 L 78.62 101.15 L 83.01 98.72 L 87.49 96.35 L 92.06 94.05 L 96.70 91.82 L 101.39 89.68 L 106.12 87.63 L 110.88 85.67 L 115.65 83.81 L 120.41 82.06 L 125.15 80.43 L 129.86 78.91 L 134.51 77.52 L 139.11 76.25 L 143.62 75.11 L 148.04 74.11 L 152.35 73.25 L 156.54 72.53 L 160.60 71.95 L 164.51 71.52 L 168.27 71.23 L 171.85 71.09 L 175.25 71.09 L 178.46 71.25 L 181.46 71.55 L 184.25 72.00 L 186.82 72.59 L 189.17 73.33 L 191.27 74.20 L 193.13 75.22 L 194.75 76.37 L 196.11 77.64 L 197.21 79.05 L 198.05 80.58";
-
-const ORBIT_FRONT_PATH =
-  "M 198.05 80.58 L 198.62 82.23 L 198.93 83.99 L 198.97 85.85 L 198.74 87.82 L 198.25 89.88 L 197.49 92.03 L 196.47 94.27 L 195.19 96.57 L 193.66 98.95 L 191.87 101.38 L 189.84 103.87 L 187.57 106.40 L 185.07 108.97 L 182.35 111.57 L 179.41 114.18 L 176.26 116.81 L 172.92 119.44 L 169.39 122.07 L 165.69 124.69 L 161.83 127.28 L 157.81 129.84 L 153.66 132.37 L 149.38 134.85 L 144.99 137.28 L 140.51 139.65 L 135.94 141.95 L 131.30 144.18 L 126.61 146.32 L 121.88 148.37 L 117.12 150.33 L 112.35 152.19 L 107.59 153.94 L 102.85 155.57 L 98.14 157.09 L 93.49 158.48 L 88.89 159.75 L 84.38 160.89 L 79.96 161.89 L 75.65 162.75 L 71.46 163.47 L 67.40 164.05 L 63.49 164.48 L 59.73 164.77 L 56.15 164.91 L 52.75 164.91 L 49.54 164.75 L 46.54 164.45 L 43.75 164.00 L 41.18 163.41 L 38.83 162.67 L 36.73 161.80 L 34.87 160.78 L 33.25 159.63 L 31.89 158.36 L 30.79 156.95 L 29.95 155.42";
-
-const ORBIT_ECHO_LOWER =
-  "M 84.50 165.44 L 81.39 166.14 L 78.32 166.78 L 75.29 167.35 L 72.32 167.86 L 69.40 168.30 L 66.54 168.68 L 63.74 168.99 L 61.01 169.23 L 58.35 169.40 L 55.76 169.51 L 53.25 169.54 L 50.83 169.51 L 48.48 169.41 L 46.22 169.25 L 44.05 169.01 L 41.97 168.71 L 39.99 168.34 L 38.11 167.91 L 36.32 167.40 L 34.64 166.84 L 33.06 166.20 L 31.59 165.51 L 30.23 164.75 L 28.98 163.93";
-
-const RING_1_TOP =
-  "M 16.56 86.34 L 18.14 80.94 L 20.13 75.67 L 22.42 70.51 L 25.02 65.49 L 27.91 60.62 L 31.07 55.92 L 34.50 51.40 L 38.18 47.07 L 42.10 42.95 L 46.25 39.05 L 50.61 35.39 L 55.18 31.98 L 59.94 28.83 L 64.87 25.94 L 69.95 23.34 L 75.18 21.02 L 80.53 19.00 L 85.98 17.29 L 91.53 15.88 L 97.15 14.78 L 102.82 14.00 L 108.53 13.54 L 114.25 13.40 L 119.97 13.59 L 125.67 14.09 L 131.34 14.91 L 136.94 16.05 L 142.47 17.50 L 147.91 19.25 L 153.24 21.31 L 158.45 23.66 L 163.51 26.30 L 168.41 29.22 L 173.13 32.40 L 177.66 35.84 L 181.99 39.53 L 186.11 43.45 L 189.99 47.59 L 193.62 51.94 L 197.00 56.48 L 200.11 61.20 L 202.94 66.09 L 205.46 71.13 L 207.59 76.33 L 206.77 76.70 L 204.09 71.83 L 201.25 67.07 L 198.18 62.47 L 194.89 58.05 L 191.38 53.80 L 187.65 49.76 L 183.72 45.92 L 179.60 42.30 L 175.29 38.91 L 170.82 35.75 L 166.18 32.84 L 161.41 30.19 L 156.50 27.79 L 151.48 25.66 L 146.35 23.81 L 141.13 22.23 L 135.84 20.93 L 130.49 19.91 L 125.10 19.19 L 119.68 18.75 L 114.24 18.60 L 108.80 18.74 L 103.37 19.17 L 97.98 19.88 L 92.63 20.89 L 87.34 22.18 L 82.13 23.74 L 77.00 25.59 L 71.98 27.70 L 67.08 30.09 L 62.30 32.73 L 57.67 35.62 L 53.20 38.76 L 48.90 42.14 L 44.78 45.75 L 40.85 49.57 L 37.13 53.60 L 33.62 57.83 L 30.34 62.24 L 27.29 66.83 L 24.48 71.58 L 21.91 76.47 L 19.58 81.50 L 17.42 86.62 Z";
-
-const RING_1_BOT =
-  "M 152.38 212.99 L 148.09 214.94 L 143.67 216.60 L 139.17 218.02 L 134.60 219.23 L 129.96 220.21 L 125.28 220.96 L 120.56 221.49 L 115.81 221.78 L 111.05 221.85 L 106.29 221.69 L 101.55 221.29 L 96.82 220.67 L 92.13 219.82 L 87.48 218.74 L 82.89 217.44 L 78.36 215.92 L 73.92 214.18 L 69.56 212.22 L 65.31 210.06 L 61.17 207.69 L 57.14 205.13 L 53.25 202.38 L 49.50 199.45 L 45.90 196.34 L 42.46 193.06 L 39.18 189.62 L 36.08 186.04 L 33.16 182.31 L 30.42 178.44 L 27.89 174.45 L 25.58 170.35 L 23.54 166.10 L 24.34 165.67 L 26.88 169.58 L 29.50 173.40 L 32.28 177.10 L 35.19 180.69 L 38.25 184.14 L 41.46 187.44 L 44.80 190.61 L 48.26 193.62 L 51.85 196.48 L 55.56 199.18 L 59.38 201.71 L 63.30 204.08 L 67.31 206.27 L 71.42 208.29 L 75.60 210.13 L 79.87 211.78 L 84.20 213.25 L 88.58 214.54 L 93.03 215.63 L 97.51 216.53 L 102.03 217.24 L 106.59 217.75 L 111.16 218.07 L 115.75 218.19 L 120.34 218.11 L 124.93 217.83 L 129.51 217.35 L 134.08 216.68 L 138.61 215.81 L 143.12 214.75 L 147.59 213.51 L 152.04 212.16 Z";
-
-const RING_2_UL =
-  "M 25.96 133.52 L 25.07 129.33 L 24.47 125.09 L 24.09 120.81 L 23.92 116.51 L 23.98 112.20 L 24.25 107.90 L 24.73 103.61 L 25.43 99.34 L 26.34 95.12 L 27.46 90.93 L 28.79 86.81 L 30.32 82.75 L 32.05 78.77 L 33.98 74.88 L 36.10 71.09 L 38.40 67.41 L 40.89 63.85 L 43.55 60.41 L 46.37 57.11 L 49.36 53.95 L 52.50 50.95 L 55.79 48.10 L 59.21 45.43 L 62.76 42.92 L 66.42 40.60 L 70.20 38.46 L 74.07 36.52 L 78.04 34.77 L 82.08 33.22 L 86.19 31.87 L 90.36 30.73 L 94.57 29.80 L 98.83 29.08 L 103.10 28.57 L 107.40 28.28 L 111.69 28.22 L 115.98 28.38 L 120.24 28.82 L 120.18 29.62 L 115.95 29.67 L 111.73 29.84 L 107.54 30.20 L 103.37 30.73 L 99.23 31.46 L 95.14 32.37 L 91.10 33.46 L 87.12 34.74 L 83.20 36.20 L 79.36 37.83 L 75.60 39.64 L 71.94 41.62 L 68.36 43.76 L 64.90 46.06 L 61.54 48.51 L 58.30 51.12 L 55.18 53.87 L 52.20 56.76 L 49.35 59.79 L 46.64 62.94 L 44.08 66.21 L 41.66 69.60 L 39.41 73.09 L 37.32 76.68 L 35.39 80.37 L 33.64 84.15 L 32.06 88.00 L 30.65 91.93 L 29.43 95.92 L 28.39 99.97 L 27.53 104.06 L 26.87 108.19 L 26.39 112.36 L 26.10 116.55 L 26.00 120.75 L 26.09 124.96 L 26.36 129.17 L 26.75 133.39 Z";
-
-const RING_2_UR =
-  "M 141.60 33.07 L 144.62 33.87 L 147.60 34.83 L 150.54 35.92 L 153.44 37.14 L 156.28 38.48 L 159.07 39.93 L 161.80 41.50 L 164.46 43.19 L 167.05 44.99 L 169.56 46.89 L 171.98 48.90 L 174.32 51.01 L 176.57 53.21 L 178.72 55.50 L 180.77 57.88 L 182.72 60.34 L 184.55 62.88 L 186.25 65.51 L 185.76 65.86 L 183.71 63.53 L 181.64 61.24 L 179.51 59.01 L 177.33 56.85 L 175.08 54.75 L 172.79 52.71 L 170.43 50.74 L 168.03 48.84 L 165.58 47.01 L 163.08 45.24 L 160.52 43.54 L 157.93 41.92 L 155.28 40.36 L 152.59 38.88 L 149.86 37.47 L 147.08 36.13 L 144.26 34.87 L 141.41 33.64 Z";
-
-const RING_2_LR =
-  "M 161.37 193.82 L 158.08 196.04 L 154.65 198.05 L 151.12 199.89 L 147.50 201.55 L 143.80 203.05 L 140.03 204.37 L 136.19 205.51 L 132.31 206.48 L 128.38 207.25 L 124.42 207.84 L 120.43 208.25 L 116.43 208.46 L 112.42 208.49 L 108.41 208.32 L 104.42 207.97 L 100.45 207.43 L 96.51 206.70 L 92.61 205.78 L 88.76 204.69 L 84.97 203.41 L 81.25 201.96 L 77.61 200.33 L 74.05 198.54 L 70.58 196.58 L 67.22 194.45 L 64.01 192.12 L 64.46 191.45 L 67.87 193.38 L 71.33 195.22 L 74.85 196.92 L 78.43 198.47 L 82.07 199.87 L 85.75 201.12 L 89.48 202.22 L 93.25 203.16 L 97.06 203.94 L 100.88 204.57 L 104.73 205.03 L 108.60 205.34 L 112.47 205.49 L 116.35 205.47 L 120.22 205.30 L 124.09 204.97 L 127.94 204.48 L 131.76 203.83 L 135.56 203.02 L 139.33 202.06 L 143.06 200.94 L 146.74 199.66 L 150.37 198.24 L 153.95 196.66 L 157.47 194.95 L 160.95 193.14 Z";
-
-const RING_3_TOP =
-  "M 59.80 65.66 L 62.82 62.40 L 66.09 59.37 L 69.55 56.54 L 73.19 53.94 L 76.98 51.56 L 80.92 49.41 L 84.98 47.50 L 89.15 45.84 L 93.43 44.44 L 97.78 43.30 L 102.20 42.43 L 106.67 41.82 L 111.16 41.49 L 115.67 41.44 L 120.18 41.65 L 124.66 42.15 L 129.11 42.91 L 133.50 43.94 L 137.82 45.24 L 142.05 46.80 L 146.17 48.61 L 150.18 50.67 L 154.05 52.96 L 157.77 55.49 L 161.33 58.23 L 164.71 61.18 L 167.90 64.33 L 170.89 67.67 L 173.66 71.18 L 176.21 74.84 L 178.52 78.66 L 180.53 82.63 L 179.91 82.95 L 177.55 79.25 L 175.03 75.66 L 172.34 72.22 L 169.45 68.94 L 166.40 65.83 L 163.17 62.91 L 159.79 60.17 L 156.26 57.64 L 152.60 55.31 L 148.82 53.20 L 144.92 51.31 L 140.93 49.64 L 136.85 48.20 L 132.69 47.00 L 128.48 46.04 L 124.22 45.31 L 119.92 44.83 L 115.60 44.60 L 111.28 44.61 L 106.96 44.87 L 102.66 45.37 L 98.39 46.11 L 94.17 47.10 L 90.01 48.33 L 85.92 49.79 L 81.92 51.49 L 78.01 53.41 L 74.22 55.55 L 70.54 57.91 L 67.00 60.48 L 63.60 63.23 L 60.30 66.14 Z";
-
-const RING_3_BOT =
-  "M 180.53 153.37 L 178.86 156.73 L 176.96 159.98 L 174.89 163.12 L 172.65 166.15 L 170.25 169.06 L 167.70 171.85 L 165.01 174.50 L 162.17 177.00 L 159.21 179.36 L 156.13 181.56 L 152.94 183.59 L 149.64 185.46 L 146.25 187.15 L 142.77 188.66 L 139.22 189.99 L 135.61 191.13 L 131.94 192.08 L 128.23 192.83 L 124.49 193.39 L 120.73 193.75 L 116.96 193.91 L 113.18 193.88 L 109.42 193.65 L 105.69 193.22 L 101.98 192.58 L 98.33 191.70 L 98.48 191.02 L 102.16 191.51 L 105.83 191.88 L 109.52 192.08 L 113.20 192.11 L 116.88 191.97 L 120.54 191.66 L 124.18 191.18 L 127.80 190.53 L 131.37 189.71 L 134.90 188.72 L 138.38 187.57 L 141.79 186.26 L 145.15 184.79 L 148.43 183.17 L 151.63 181.39 L 154.74 179.47 L 157.77 177.40 L 160.69 175.19 L 163.51 172.84 L 166.22 170.36 L 168.81 167.76 L 171.28 165.03 L 173.63 162.18 L 175.84 159.23 L 177.92 156.18 L 179.91 153.05 Z";
-
-const RING_3_LEFT =
-  "M 78.63 184.53 L 75.70 183.13 L 72.87 181.55 L 70.12 179.83 L 67.45 177.97 L 64.87 175.99 L 62.38 173.89 L 59.99 171.67 L 57.71 169.34 L 55.53 166.90 L 53.48 164.37 L 51.54 161.74 L 49.73 159.02 L 48.05 156.22 L 46.50 153.34 L 45.10 150.40 L 43.83 147.39 L 42.70 144.33 L 41.72 141.23 L 40.89 138.09 L 40.22 134.91 L 39.70 131.71 L 39.38 128.49 L 40.08 128.39 L 40.79 131.51 L 41.58 134.60 L 42.47 137.65 L 43.47 140.67 L 44.59 143.64 L 45.82 146.56 L 47.16 149.43 L 48.61 152.24 L 50.17 154.99 L 51.83 157.68 L 53.59 160.30 L 55.45 162.85 L 57.41 165.33 L 59.46 167.74 L 61.61 170.06 L 63.84 172.30 L 66.17 174.46 L 68.58 176.52 L 71.06 178.50 L 73.63 180.38 L 76.27 182.17 L 78.95 183.91 Z";
-
-const RING_4_TOP =
-  "M 60.36 84.48 L 62.14 81.57 L 64.10 78.78 L 66.22 76.10 L 68.49 73.54 L 70.91 71.11 L 73.45 68.81 L 76.13 66.67 L 78.93 64.67 L 81.83 62.84 L 84.83 61.17 L 87.93 59.67 L 91.10 58.34 L 94.34 57.20 L 97.65 56.25 L 101.00 55.48 L 104.38 54.90 L 107.79 54.51 L 111.22 54.32 L 114.65 54.32 L 118.07 54.51 L 121.47 54.89 L 124.84 55.46 L 128.17 56.23 L 131.43 57.20 L 131.30 57.68 L 128.00 56.96 L 124.68 56.39 L 121.34 55.98 L 117.99 55.75 L 114.63 55.69 L 111.28 55.80 L 107.95 56.09 L 104.63 56.54 L 101.35 57.16 L 98.10 57.95 L 94.89 58.91 L 91.75 60.02 L 88.66 61.30 L 85.64 62.73 L 82.70 64.32 L 79.84 66.06 L 77.07 67.94 L 74.40 69.96 L 71.84 72.12 L 69.38 74.41 L 67.05 76.82 L 64.84 79.36 L 62.75 82.01 L 60.78 84.75 Z";
-
-const RING_4_BOT =
-  "M 165.17 155.18 L 162.84 158.38 L 160.29 161.42 L 157.54 164.29 L 154.61 166.98 L 151.51 169.47 L 148.25 171.76 L 144.84 173.84 L 141.31 175.69 L 137.66 177.31 L 133.92 178.70 L 130.09 179.84 L 126.19 180.73 L 122.25 181.36 L 118.27 181.74 L 114.28 181.86 L 110.29 181.72 L 106.32 181.33 L 102.38 180.68 L 98.50 179.77 L 94.69 178.62 L 90.97 177.23 L 87.34 175.60 L 83.84 173.74 L 80.48 171.64 L 80.75 171.22 L 84.20 173.08 L 87.74 174.75 L 91.37 176.20 L 95.07 177.43 L 98.84 178.44 L 102.65 179.21 L 106.51 179.76 L 110.39 180.07 L 114.27 180.14 L 118.15 179.98 L 122.02 179.58 L 125.85 178.96 L 129.64 178.10 L 133.37 177.02 L 137.03 175.72 L 140.60 174.19 L 144.08 172.45 L 147.45 170.51 L 150.70 168.36 L 153.82 166.02 L 156.79 163.49 L 159.61 160.78 L 162.26 157.90 L 164.77 154.88 Z";
-
-const LUNAR_CRESCENT_PATH =
-  "M 153.68 81.38 A 54 54 0 1 0 120.89 171.56 A 48 48 0 0 1 153.68 81.38 Z";
-
-const DARK_RIM_PATH = "M 153.68 81.38 A 54 54 0 0 1 120.89 171.56";
-
-export default function OrbitEmblem({ className = "w-full h-full" }) {
-  const rawId = useId();
-  const uid = rawId.replace(/:/g, "");
-  const frameClipId = `orbit-frame-${uid}`;
-  const moonClipId = `orbit-moon-${uid}`;
-  const orbitCutClipId = `orbit-cut-${uid}`;
-
+/**
+ * MoonHack 2.0 — Track 01: AI & Automation Emblem.
+ * AI silicon processor chip with circuit pins, neural spark core, and automation cycle arrows.
+ */
+export function OrbitEmblem({ className = "w-full h-full" }) {
   return (
     <svg
+      xmlns="http://www.w3.org/2000/svg"
       viewBox="0 0 240 240"
       width="240"
       height="240"
       fill="none"
-      xmlns="http://www.w3.org/2000/svg"
-      className={`rounded-2xl ${className}`}
+      className={className}
       role="img"
-      aria-label="MoonHack 2.0 orbital lunar emblem"
+      aria-label="AI and Automation emblem"
     >
-      <defs>
-        <clipPath id={frameClipId}>
-          <rect x="0" y="0" width="240" height="240" />
-        </clipPath>
-        <clipPath id={moonClipId}>
-          <circle cx="114" cy="118" r="54" />
-        </clipPath>
-        <clipPath id={orbitCutClipId}>
-          <circle cx="114" cy="118" r="61" />
-        </clipPath>
-      </defs>
+      <rect width="240" height="240" fill="#08253a" />
 
-      <g clipPath={`url(#${frameClipId})`}>
-        {/* Solid Deep Navy poster ground */}
-        <rect width="240" height="240" fill="#08253a" />
+      <path d="M52 108 A72 72 0 0 1 132 48" stroke="#38d9f5" strokeWidth="3" strokeLinecap="round" />
+      <path d="M124 41 L136 48 L124 56" stroke="#38d9f5" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" />
 
-        {/* Subtle flat woodblock halo plate for stepped figure-ground depth */}
-        <circle cx="114" cy="118" r="81" fill="#0c2f48" />
+      <path d="M188 132 A72 72 0 0 1 108 192" stroke="#f07c2e" strokeWidth="3" strokeLinecap="round" />
+      <path d="M116 199 L104 192 L116 184" stroke="#f07c2e" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" />
 
-        {/* Concentric carved brush / orbital rings */}
-        <g aria-hidden="true">
-          <path d={RING_1_TOP} fill="#164b6b" />
-          <path d={RING_1_BOT} fill="#164b6b" />
+      <path d="M98 66 V82 M120 62 V82 M142 66 V82" stroke="#f2ede4" strokeWidth="3.2" strokeLinecap="round" />
+      <path d="M98 158 V174 M120 158 V178 M142 158 V174" stroke="#f2ede4" strokeWidth="3.2" strokeLinecap="round" />
+      <path d="M66 98 H82 M62 120 H82 M66 142 H82" stroke="#f2ede4" strokeWidth="3.2" strokeLinecap="round" />
+      <path d="M158 98 H174 M158 120 H178 M158 142 H174" stroke="#f2ede4" strokeWidth="3.2" strokeLinecap="round" />
 
-          <path d={RING_2_UL} fill="#f5efe3" />
-          <path d={RING_2_UR} fill="#f5efe3" />
-          <path d={RING_2_LR} fill="#f5efe3" />
+      <circle cx="98" cy="64" r="3" fill="#38d9f5" />
+      <circle cx="142" cy="176" r="3" fill="#f07c2e" />
+      <circle cx="60" cy="120" r="3" fill="#f07c2e" />
+      <circle cx="180" cy="120" r="3" fill="#38d9f5" />
 
-          <path d={RING_3_TOP} fill="#1f6387" />
-          <path d={RING_3_BOT} fill="#1f6387" />
-          <path d={RING_3_LEFT} fill="#1f6387" />
+      <rect x="82" y="82" width="76" height="76" rx="14" fill="#101318" stroke="#f2ede4" strokeWidth="3.5" />
+      <rect x="93" y="93" width="54" height="54" rx="8" fill="#0e3854" stroke="#38d9f5" strokeWidth="2" />
 
-          <path d={RING_4_TOP} fill="#38d9f5" />
-          <path d={RING_4_BOT} fill="#f5efe3" />
+      <path d="M120 99 C122 112, 128 118, 141 120 C128 122, 122 128, 120 141 C118 128, 112 122, 99 120 C112 118, 118 112, 120 99 Z" fill="#f2ede4" />
+      <circle cx="120" cy="120" r="4.5" fill="#f07c2e" />
 
-          {/* Crisp astronomical chart ticks in upper-left quadrant */}
-          <line x1="57.82" y1="92.99" x2="50.51" y2="89.73" stroke="#f5efe3" strokeWidth="1.5" strokeLinecap="round" />
-          <line x1="64.25" y1="81.85" x2="60.60" y2="79.21" stroke="#f5efe3" strokeWidth="1.2" strokeLinecap="round" />
-          <line x1="72.85" y1="72.30" x2="67.50" y2="66.35" stroke="#f5efe3" strokeWidth="1.5" strokeLinecap="round" />
-          <line x1="83.25" y1="64.74" x2="81.00" y2="60.84" stroke="#f5efe3" strokeWidth="1.2" strokeLinecap="round" />
-          <line x1="95.00" y1="59.51" x2="92.52" y2="51.90" stroke="#f5efe3" strokeWidth="1.5" strokeLinecap="round" />
-          <line x1="107.57" y1="56.84" x2="107.10" y2="52.36" stroke="#f5efe3" strokeWidth="1.2" strokeLinecap="round" />
-        </g>
-
-        {/* Restrained woodblock star marks */}
-        <g aria-hidden="true">
-          <path d="M 38 30 L 40.2 37.8 L 48 40 L 40.2 42.2 L 38 50 L 35.8 42.2 L 28 40 L 35.8 37.8 Z" fill="#f5efe3" />
-          <path d="M 205 34 L 206.3 38.7 L 211 40 L 206.3 41.3 L 205 46 L 203.7 41.3 L 199 40 L 203.7 38.7 Z" fill="#f5efe3" />
-          <path d="M 36 189 L 37.2 193.3 L 41.5 194.5 L 37.2 195.7 L 36 200 L 34.8 195.7 L 30.5 194.5 L 34.8 193.3 Z" fill="#38d9f5" />
-          <circle cx="171" cy="27" r="1.8" fill="#f5efe3" />
-          <circle cx="22" cy="116" r="1.6" fill="#f5efe3" />
-        </g>
-
-        {/* Back half of the electric cyan orbital path (passes behind the moon) */}
-        <path
-          d={ORBIT_BACK_PATH}
-          stroke="#38d9f5"
-          strokeWidth="3.5"
-          strokeLinecap="round"
-        />
-
-        {/* Full lunar globe + bold cream crescent */}
-        <g clipPath={`url(#${moonClipId})`}>
-          {/* Dark lunar hemisphere base */}
-          <circle cx="114" cy="118" r="54" fill="#0d3550" />
-
-          {/* Linocut carved shadow latitude grooves across the dark face */}
-          <path d="M 96 90 Q 134 83 176 96 L 176 100 Q 134 88 96 94 Z" fill="#08253a" />
-          <path d="M 88 106 Q 130 99 178 111 L 178 116 Q 130 105 88 111 Z" fill="#08253a" />
-          <path d="M 86 123 Q 130 116 176 127 L 176 131 Q 130 121 86 127 Z" fill="#08253a" />
-          <path d="M 88 140 Q 128 134 174 143 L 174 147 Q 128 139 88 144 Z" fill="#08253a" />
-          <path d="M 94 156 Q 126 151 168 158 L 168 162 Q 126 156 94 160 Z" fill="#08253a" />
-
-          {/* Bold cream crater silhouettes on the dark face (earthshine woodblock relief) */}
-          <g transform="rotate(14 141 112)">
-            <ellipse cx="141" cy="112" rx="11.5" ry="14.5" fill="#f5efe3" />
-            <ellipse cx="139.2" cy="111.5" rx="8.6" ry="11.2" fill="#0d3550" />
-          </g>
-          <g>
-            <circle cx="131" cy="90" r="6" fill="#f5efe3" />
-            <circle cx="129.8" cy="89.2" r="3.9" fill="#0d3550" />
-          </g>
-          <g>
-            <circle cx="135" cy="155" r="5.8" fill="#f5efe3" />
-            <circle cx="133.9" cy="154.3" r="3.7" fill="#0d3550" />
-          </g>
-          <circle cx="157" cy="107" r="2.2" fill="#f5efe3" />
-
-          {/* Bold luminous lunar crescent (upper-left lit hemisphere) */}
-          <path d={LUNAR_CRESCENT_PATH} fill="#f5efe3" />
-
-          {/* Carved negative-space craters on the lit cream crescent */}
-          <ellipse
-            cx="84"
-            cy="88"
-            rx="8.2"
-            ry="5.8"
-            transform="rotate(-38 84 88)"
-            fill="#08253a"
-          />
-          <ellipse
-            cx="71"
-            cy="115"
-            rx="5.4"
-            ry="7.4"
-            transform="rotate(10 71 115)"
-            fill="#08253a"
-          />
-          <circle cx="103" cy="75" r="3.2" fill="#08253a" />
-          <circle cx="77" cy="139" r="3.8" fill="#08253a" />
-        </g>
-
-        {/* Crisp outer rim arc defining the unlit half of the full globe */}
-        <path
-          d={DARK_RIM_PATH}
-          stroke="#f5efe3"
-          strokeWidth="1.4"
-          strokeLinecap="round"
-        />
-
-        {/* Subtle lower-left offset echo arc (woodblock registration accent) */}
-        <path
-          d={ORBIT_ECHO_LOWER}
-          stroke="#1f6387"
-          strokeWidth="1.8"
-          strokeLinecap="round"
-        />
-
-        {/* Navy knockout channel clipped around the moon globe for seamless tips */}
-        <g clipPath={`url(#${orbitCutClipId})`}>
-          <path
-            d={ORBIT_FRONT_PATH}
-            stroke="#08253a"
-            strokeWidth="9.5"
-            strokeLinecap="butt"
-          />
-        </g>
-
-        {/* Front half of the electric cyan orbital path */}
-        <path
-          d={ORBIT_FRONT_PATH}
-          stroke="#38d9f5"
-          strokeWidth="4.2"
-          strokeLinecap="round"
-        />
-
-        {/* Orbiting satellite node in Signal Orange with perpendicular solar wings */}
-        <g transform="translate(191.96 101.27)">
-          {/* Knockout gap around satellite body */}
-          <circle cx="0" cy="0" r="10.2" fill="#08253a" />
-
-          {/* Outward signal pulse arc facing upper-right away from the moon */}
-          <path
-            d="M 10.6 -9.4 A 14.2 14.2 0 0 1 13.8 3.6"
-            stroke="#f07c2e"
-            strokeWidth="1.6"
-            strokeLinecap="round"
-          />
-
-          {/* Twin solar panel wings spanning across the orbital path */}
-          <g transform="rotate(37.7)">
-            <rect x="-15.8" y="-3.1" width="9" height="6.2" rx="1" fill="#08253a" />
-            <rect x="-15" y="-2.4" width="7.6" height="4.8" rx="0.8" fill="#f5efe3" />
-            <line x1="-11.2" y1="-2.4" x2="-11.2" y2="2.4" stroke="#08253a" strokeWidth="1" />
-
-            <rect x="6.8" y="-3.1" width="9" height="6.2" rx="1" fill="#08253a" />
-            <rect x="7.4" y="-2.4" width="7.6" height="4.8" rx="0.8" fill="#f5efe3" />
-            <line x1="11.2" y1="-2.4" x2="11.2" y2="2.4" stroke="#08253a" strokeWidth="1" />
-          </g>
-
-          {/* Core orbiting satellite node in Signal Orange */}
-          <circle cx="0" cy="0" r="6.2" fill="#f07c2e" />
-          <circle cx="-1.8" cy="-1.6" r="1.5" fill="#f5efe3" />
-        </g>
-
-        {/* Bottom-right vertical woodblock stamp seal ("M2") */}
-        <g>
-          <rect x="200" y="176" width="22" height="46" rx="3" fill="#f07c2e" />
-          <rect
-            x="202.5"
-            y="178.5"
-            width="17"
-            height="41"
-            rx="1.5"
-            stroke="#08253a"
-            strokeWidth="1.2"
-          />
-          <text
-            x="211"
-            y="195"
-            fill="#08253a"
-            textAnchor="middle"
-            fontSize="14.5"
-            fontWeight="700"
-            fontFamily="'JetBrains Mono', ui-monospace, SFMono-Regular, monospace"
-          >
-            M
-          </text>
-          <line x1="205.5" y1="199.5" x2="216.5" y2="199.5" stroke="#08253a" strokeWidth="1.2" />
-          <text
-            x="211"
-            y="214.5"
-            fill="#08253a"
-            textAnchor="middle"
-            fontSize="14.5"
-            fontWeight="700"
-            fontFamily="'JetBrains Mono', ui-monospace, SFMono-Regular, monospace"
-          >
-            2
-          </text>
-        </g>
-      </g>
+      <rect x="188" y="188" width="32" height="30" rx="5" fill="#f07c2e" />
+      <rect x="191" y="191" width="26" height="24" rx="3" stroke="#101318" strokeWidth="1.5" />
+      <path d="M197 209 L200.8 197 L204.6 209 M198.2 205.2 H203.4" stroke="#101318" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
+      <path d="M210 197 V209" stroke="#101318" strokeWidth="2" strokeLinecap="round" />
     </svg>
   );
 }
+
+export default OrbitEmblem;
