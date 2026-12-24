@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
-import { ChevronDown, Globe, Mail, MapPin } from "lucide-react";
+import { ChevronDown, Globe, Instagram, Mail, MapPin } from "lucide-react";
 import { EVENT, FAQS } from "@/config/moonhackConfig.js";
 import TechText from "@/components/reactbits/TechText.jsx";
 import ShapeGrid from "@/components/reactbits/ShapeGrid.jsx";
@@ -16,6 +16,7 @@ const FOOTER_LINKS = [
   { label: "TIMELINE", href: "#timeline" },
   { label: "PERKS", href: "#perks" },
   { label: "FAQ", href: "#faq" },
+  { label: "CONTACT", href: "#contact" },
   { label: "REGISTER", href: "#register" },
 ];
 
@@ -76,7 +77,7 @@ export function FaqSection() {
     <section
       id="faq"
       aria-labelledby="faq-heading"
-      className="relative bg-[#0b0e13] px-4 py-24 sm:px-6 sm:py-32 lg:px-8"
+      className="relative bg-[#0b0e13] px-4 py-16 sm:px-6 sm:py-20 lg:px-8 lg:py-24"
     >
       <div className="mx-auto max-w-4xl">
         <div className="flex flex-col items-center text-center">
@@ -206,6 +207,15 @@ export function Footer() {
   )}`;
 
   const connectItems = [
+    {
+      label: "Follow MoonHack 2.0 on Instagram",
+      title: "@moonhack2.0",
+      href: "https://www.instagram.com/moonhack2.0?jplx=ZDNlZDc0MzIxNw==",
+      icon: Instagram,
+      bgClass: "bg-[#fce7f3]",
+      iconClass: "text-[#be185d]",
+      external: true,
+    },
     {
       label: `Email Techno Clubs at ${EVENT.contactEmail}`,
       title: EVENT.contactEmail,

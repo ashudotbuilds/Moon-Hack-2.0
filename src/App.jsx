@@ -13,6 +13,7 @@ import PerksSection from "@/components/PerksSection.jsx";
 import AudienceAndRules from "@/components/AudienceAndRules.jsx";
 import RegisterSection from "@/components/RegisterSection.jsx";
 import { FaqSection, Footer } from "@/components/FaqAndFooter.jsx";
+import ContactSection from "@/components/ContactSection.jsx";
 import NotFoundPage from "@/components/NotFoundPage.jsx";
 
 function isKnownHomeRoute() {
@@ -43,6 +44,7 @@ export default function App() {
         <AudienceAndRules />
         <RegisterSection />
         <FaqSection />
+        <ContactSection />
       </main>
       <Footer />
       <OrbitalScrollTop />

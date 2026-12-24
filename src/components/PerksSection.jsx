@@ -45,10 +45,10 @@ const EMBLEM_COMPONENTS = [
 
 const STAGGER_OFFSETS = [
   "lg:mt-0",
-  "lg:mt-8",
-  "lg:-mt-4",
   "lg:mt-0",
-  "lg:mt-12",
+  "lg:mt-0",
+  "lg:mt-0",
+  "lg:mt-0",
 ];
 
 function PerkCard({ perk, index, shouldReduceMotion }) {
@@ -78,7 +78,7 @@ function PerkCard({ perk, index, shouldReduceMotion }) {
             }
       }
       viewport={{ once: true, amount: "some" }}
-      className={`${palette.surface} ${palette.ink} ${offsetClass} rounded-3xl p-7 md:p-8 flex flex-col justify-between min-h-[250px] sm:min-h-[275px] lg:min-h-[285px] will-change-transform`}
+      className={`${palette.surface} ${palette.ink} ${offsetClass} h-full rounded-3xl p-6 md:p-7 flex flex-col justify-between will-change-transform`}
     >
       <div className="flex items-start gap-4">
         <div
@@ -93,7 +93,7 @@ function PerkCard({ perk, index, shouldReduceMotion }) {
       </div>
 
       <p
-        className={`mt-10 sm:mt-14 font-body text-[0.9375rem] sm:text-base leading-relaxed ${palette.body}`}
+        className={`mt-6 font-body text-[0.9375rem] sm:text-base leading-relaxed ${palette.body}`}
       >
         {description}
       </p>
@@ -128,7 +128,7 @@ function FlagshipStageCard({ index, shouldReduceMotion }) {
             }
       }
       viewport={{ once: true, amount: "some" }}
-      className={`${palette.surface} ${palette.ink} ${offsetClass} group rounded-3xl p-7 md:p-8 flex flex-col justify-between min-h-[250px] sm:min-h-[275px] lg:min-h-[285px] will-change-transform focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#f07c2e] focus-visible:ring-offset-4 focus-visible:ring-offset-[#0b0e13]`}
+      className={`${palette.surface} ${palette.ink} ${offsetClass} group h-full rounded-3xl p-6 md:p-7 flex flex-col justify-between will-change-transform focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#f07c2e] focus-visible:ring-offset-4 focus-visible:ring-offset-[#0b0e13]`}
     >
       <div className="flex items-start gap-4">
         <div
@@ -142,7 +142,7 @@ function FlagshipStageCard({ index, shouldReduceMotion }) {
         </h3>
       </div>
 
-      <div className="mt-10 sm:mt-14 space-y-4">
+      <div className="mt-6 space-y-4">
         <p
           className={`font-body text-[0.9375rem] sm:text-base leading-relaxed ${palette.body}`}
         >
@@ -175,9 +175,9 @@ export function PerksSection() {
     <section
       id="perks"
       aria-labelledby="perks-heading"
-      className="relative bg-[#0b0e13] py-24 md:py-32 px-5 md:px-8"
+      className="relative bg-[#0b0e13] py-16 sm:py-20 lg:py-24 px-5 md:px-8"
     >
-      <div className="mx-auto max-w-7xl grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 items-start">
+      <div className="mx-auto max-w-7xl grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5 md:gap-6 items-stretch">
         <div className="flex flex-col justify-start lg:pt-6 lg:pr-6 pb-2 lg:pb-0">
           <KineticHeading
             as="h2"
