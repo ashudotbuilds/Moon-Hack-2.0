@@ -6,10 +6,15 @@ export const EVENT = {
   umbrella: "Moonstone 2027",
   host: "Techno Clubs",
   university: "Medicaps University, Indore",
-  dateLabel: "30th January 2027",
+  dateLabel: "Sat 30 Jan 2027",
+  timeLabel: "9 AM – 9 PM (12 hours)",
   startISO: "2027-01-30T09:00:00+05:30",
-  venue: "Medicaps University Campus, Indore",
-  registerUrl: "#register",
+  venue: "MII Seminar Hall + Q Block, Medicaps University, Indore",
+  venueShort: "MII Seminar Hall + Q Block",
+  fee: "₹500 per team",
+  teamRule: "3–4 members · at least 1 girl per team",
+  registrationsOpenLabel: "Register Your Team",
+  registerUrl: "https://forms.gle/gvPdDHe2mKYimG7c8",
   contactEmail: "technoclubs@medicaps.ac.in",
 };
 
@@ -110,24 +115,29 @@ export const AUDIENCE = [
 
 export const TIMELINE = [
   {
-    phase: "PHASE 01",
-    title: "Registration",
-    desc: "Lock in your spot and register your squad before seats fill up.",
+    phase: "28 DEC",
+    title: "Registrations Open",
+    desc: "Form a team of 3–4 (at least one girl per team) and register your squad. Fee: ₹500 per team.",
   },
   {
-    phase: "PHASE 02",
-    title: "Problem Statements & Ideation",
-    desc: "Explore the tracks, pick a real-world challenge, and map out your MVP.",
+    phase: "18 JAN · 11:59 PM",
+    title: "Stage 1 Closes",
+    desc: "Online idea submission deadline. Official problem statements are releasing soon—pick a track and prepare your proposed solution.",
   },
   {
-    phase: "PHASE 03",
-    title: "Build Sprint & Mentorship",
-    desc: "Code, test, and refine your prototype with live guidance from mentors.",
+    phase: "21 JAN",
+    title: "Shortlist Announced",
+    desc: "Top 20 shortlisted teams are announced to advance to the on-campus finale.",
   },
   {
-    phase: "PHASE 04",
-    title: "Final Pitch & Demo Day",
-    desc: "Present your working demo to the judging panel and celebrate top builds.",
+    phase: "24 JAN",
+    title: "Confirmation Deadline",
+    desc: "Shortlisted teams confirm their seats for the on-campus build sprint.",
+  },
+  {
+    phase: "30 JAN",
+    title: "MoonHack 2.0 (On Campus)",
+    desc: "Sat 30 Jan 2027, 9 AM – 9 PM (12 hours) at MII Seminar Hall + Q Block, Medicaps University, Indore.",
   },
 ];
 
@@ -219,20 +229,25 @@ export const RULES = [
   {
     num: "03",
     title: "Team Formation",
-    text: "Bring your own squad or team up with fellow participants before kickoff. Exact team-size limits will be shared in the registration briefing.",
+    text: "Team of 3–4 members, with at least one girl per team. Registration fee is ₹500 per team.",
   },
   {
     num: "04",
-    title: "Working Demo Required",
-    text: "Every team must submit a functional prototype or demo by the deadline—slide decks alone will not qualify for judging.",
+    title: "Final Submission & Demo",
+    text: "Final submission must include a GitHub repository link, PPT, and a 2–3 min demo video—slide decks alone will not qualify.",
   },
   {
     num: "05",
-    title: "Originality & Attribution",
-    text: "Clearly credit any third-party datasets, models, or starter templates. Plagiarized projects will be disqualified.",
+    title: "Originality & AI Tools",
+    text: "AI tools are allowed but must be declared in your submission. Credit all third-party datasets, models, or starter templates; plagiarism leads to disqualification.",
   },
   {
     num: "06",
+    title: "College ID Compulsory",
+    text: "A valid college ID card is compulsory for every team member on event day for entry and verification.",
+  },
+  {
+    num: "07",
     title: "Code of Conduct",
     text: "Keep it respectful, collaborative, and inclusive. Harassment, sabotage, or rule-breaking results in immediate removal.",
   },
@@ -245,15 +260,23 @@ export const FAQS = [
   },
   {
     q: "When and where is MoonHack 2.0 happening?",
-    a: "It takes place on 30th January 2027 at Medicaps University Campus, Indore, hosted by Techno Clubs as part of Moonstone 2027.",
+    a: "It takes place on Sat 30 Jan 2027, 9 AM – 9 PM (12 hours) at MII Seminar Hall + Q Block, Medicaps University, Indore, hosted by Techno Clubs under Moonstone 2027.",
   },
   {
     q: "Do I need a complete team before registering?",
-    a: "You can register with friends or come ready to form a team during ideation. Cross-disciplinary teams (dev, design, pitch) usually have a great edge.",
+    a: "Yes. Register as a team of 3–4 with your idea at Stage 1. Need teammates? Find them in the participant community before 18 Jan.",
+  },
+  {
+    q: "What is the registration fee and team requirement?",
+    a: "The fee is ₹500 per team. Teams must have 3–4 members with at least one girl per team.",
   },
   {
     q: "What should I bring to the hackathon?",
-    a: "Bring your laptop, charger, valid student ID, any hardware or peripherals your idea needs, and a readiness to build beyond limits.",
+    a: "Bring your laptop, charger, valid college ID (compulsory on event day), any hardware or peripherals your idea needs, and a readiness to build beyond limits.",
+  },
+  {
+    q: "When will problem statements be released?",
+    a: "Problem statements are releasing soon — stay tuned before Stage 1 closes on 18 Jan.",
   },
   {
     q: "What are the prizes?",
@@ -261,6 +284,36 @@ export const FAQS = [
   },
   {
     q: "How can I reach the organizers?",
-    a: "Have a question about registration, tracks, or logistics? Drop us a line at technoclubs@medicaps.ac.in.",
+    a: "Have a question about registration, tracks, or logistics? Drop us a line at technoclubs@medicaps.ac.in or reach out to our coordinators in the Contact section below.",
+  },
+];
+
+export const CONTACTS = [
+  {
+    id: "general",
+    label: "Participant Queries",
+    desc: "Registration, teams, tracks, and general event questions.",
+    people: [
+      { name: "Anurag Tiwari", role: "", phone: "+91 72475 40258" },
+      { name: "Aditi Agrahari", role: "", phone: "+91 93019 57086" },
+    ],
+  },
+  {
+    id: "sponsors",
+    label: "Sponsorships",
+    desc: "Partnerships, brand collaboration, and sponsor inquiries.",
+    people: [
+      { name: "Atharv Untwale", role: "", phone: "+91 82694 81880" },
+      { name: "Chaitany Vishwakarma", role: "", phone: "+91 96850 15054" },
+    ],
+  },
+  {
+    id: "overall",
+    label: "Overall Coordination",
+    desc: "Escalations, tech, and overall MoonHack 2.0 coordination.",
+    people: [
+      { name: "Ashutosh Singh", role: "", phone: "+91 62606 98163" },
+      { name: "Atharv Untwale", role: "", phone: "+91 82694 81880" },
+    ],
   },
 ];

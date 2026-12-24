@@ -1,11 +1,11 @@
 import { useRef } from "react";
 import { motion, useScroll, useTransform, useReducedMotion } from "framer-motion";
-import { ClipboardCheck, Lightbulb, Code2, Rocket } from "lucide-react";
+import { CalendarCheck, Clock, Megaphone, CheckCircle2, Rocket } from "lucide-react";
 import { TIMELINE } from "@/config/moonhackConfig.js";
 
 const EASE_EDITORIAL = [0.22, 1, 0.36, 1];
 
-const PHASE_ICONS = [ClipboardCheck, Lightbulb, Code2, Rocket];
+const PHASE_ICONS = [CalendarCheck, Clock, Megaphone, CheckCircle2, Rocket];
 
 const CARD_THEMES = [
   {
@@ -36,16 +36,20 @@ const CARD_THEMES = [
     iconBox: "bg-[#101318] text-[#f2ede4]",
     counter: "text-[#261a12]",
   },
+  {
+    surface: "bg-[#101318] text-[#f2ede4] border-[#f2ede4]/20",
+    desc: "text-[#d2d9e1]",
+    pill: "bg-[#f07c2e] text-[#101318]",
+    iconBox: "bg-[#f07c2e] text-[#101318]",
+    counter: "text-[#b8c2cc]",
+  },
 ];
 
 function formatPhaseLabel(rawPhase, index) {
   if (typeof rawPhase !== "string" || !rawPhase.trim()) {
     return `Phase ${String(index + 1).padStart(2, "0")}`;
   }
-  return rawPhase
-    .trim()
-    .toLowerCase()
-    .replace(/\b[a-z]/g, (char) => char.toUpperCase());
+  return rawPhase.trim();
 }
 
 function PhaseCard({ step, index, total, progress, shouldReduceMotion }) {
@@ -136,7 +140,7 @@ export function TimelineSection() {
     <section
       id="timeline"
       aria-labelledby="how-it-works-heading"
-      className="relative z-10 -mt-8 rounded-t-[2.5rem] bg-[#0b0e13] px-5 pb-24 pt-20 text-[#f2ede4] sm:px-8 md:-mt-10 md:pb-36 md:pt-28"
+      className="relative z-10 -mt-8 rounded-t-[2.5rem] bg-[#0b0e13] px-5 py-16 text-[#f2ede4] sm:px-8 sm:py-20 md:-mt-10 lg:py-24"
     >
       <div className="mx-auto max-w-4xl">
         <header className="flex flex-col items-center text-center">
@@ -166,14 +170,14 @@ export function TimelineSection() {
             }}
             className="mt-10 w-full max-w-3xl rounded-2xl border border-[#f2ede4]/15 px-6 py-6 text-left text-base leading-relaxed text-[#b8c2cc] sm:text-lg md:mt-12 md:px-10 md:py-7 md:text-center"
           >
-            Four focused phases taking your squad from signup to live demo on stage. Pick a
-            real-world challenge, build a working prototype, and pitch under Moonstone 2027.
+            Five key milestones taking your squad from registration on 28 Dec to the 12-hour
+            on-campus sprint on 30 Jan 2027.
           </motion.p>
         </header>
 
         <ol
           ref={stackRef}
-          className="relative mt-12 space-y-10 pb-8 [--card-step:1.125rem] md:mt-16 md:space-y-20 md:pb-12 md:[--card-step:1.75rem]"
+          className="relative mt-10 space-y-8 pb-4 [--card-step:1.125rem] md:mt-12 md:space-y-12 md:pb-6 md:[--card-step:1.5rem]"
         >
           {phases.map((step, index) => (
             <PhaseCard

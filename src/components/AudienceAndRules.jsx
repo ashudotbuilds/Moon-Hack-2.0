@@ -163,7 +163,7 @@ export function AudienceAndRules() {
                 {...getRevealProps(0.1, 14)}
                 className="mt-5 max-w-sm text-pretty text-sm leading-relaxed text-[#49505a] sm:text-base"
               >
-                Six clear ground rules to keep the sprint fair, original, and
+                Clear ground rules to keep the sprint fair, original, and
                 focused on shipping working demos.
               </motion.p>
             </div>

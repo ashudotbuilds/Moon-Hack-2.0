@@ -56,10 +56,6 @@ export function RegisterSection() {
     return () => window.clearInterval(intervalId);
   }, [targetMs]);
 
-  const mailtoHref = `mailto:${EVENT.contactEmail}?subject=${encodeURIComponent(
-    "MoonHack 2.0 Participant Registration",
-  )}`;
-
   const timerAriaLabel = timeLeft.expired
     ? `Countdown ended for ${EVENT.name} on ${EVENT.dateLabel}`
     : `Countdown to ${EVENT.name} kickoff on ${EVENT.dateLabel}: ${timeLeft.days} days, ${timeLeft.hours} hours, ${timeLeft.minutes} minutes remaining`;
@@ -94,7 +90,7 @@ export function RegisterSection() {
       />
 
       {/* Content */}
-      <div className="relative z-10 mx-auto max-w-4xl px-5 pt-24 pb-36 text-center sm:px-8 sm:pt-28 sm:pb-48 lg:pt-32 lg:pb-56">
+      <div className="relative z-10 mx-auto max-w-4xl px-5 pt-16 pb-28 text-center sm:px-8 sm:pt-20 sm:pb-36 lg:pt-24 lg:pb-40">
         <div className="inline-flex items-center gap-3 font-mono text-[11px] font-medium uppercase tracking-[0.24em] text-[#b8c2cc]">
           <span aria-hidden="true" className="h-px w-6 bg-[#f07c2e]" />
           <span>{EVENT.umbrella}</span>
@@ -109,10 +105,18 @@ export function RegisterSection() {
         />
 
         <p className="mx-auto mt-6 max-w-2xl font-body text-base leading-relaxed text-[#d2d9e1] sm:text-lg">
-          Registrations for MoonHack 2.0 ({EVENT.dateLabel} · Medicaps
-          University) are opening soon. Assemble your crew or reach out to{" "}
-          {EVENT.host}.
+          {EVENT.dateLabel} · {EVENT.timeLabel} · {EVENT.venue}.
         </p>
+
+        {/* Key Registration Details: Fee + Team Rules */}
+        <div className="mx-auto mt-6 flex flex-wrap items-center justify-center gap-2.5 sm:gap-3">
+          <span className="inline-flex items-center rounded-full bg-[#f07c2e] px-4 py-1.5 font-mono text-xs font-bold uppercase tracking-[0.12em] text-[#101318]">
+            Fee: {EVENT.fee}
+          </span>
+          <span className="inline-flex items-center rounded-full border border-[#f2ede4]/25 bg-[#151b24] px-4 py-1.5 font-mono text-xs font-medium tracking-[0.06em] text-[#f2ede4]">
+            {EVENT.teamRule}
+          </span>
+        </div>
 
         {/* Compact solid countdown tiles */}
         <div className="mx-auto mt-10 max-w-md sm:mt-12 sm:max-w-lg">
@@ -146,11 +150,14 @@ export function RegisterSection() {
         {/* Actions */}
         <div className="mt-10 flex flex-col items-center justify-center gap-3.5 sm:mt-12 sm:flex-row sm:gap-4">
           <MagneticButton
-            href={mailtoHref}
+            as="a"
+            href={EVENT.registerUrl}
+            target="_blank"
+            rel="noopener noreferrer"
             variant="orange"
             className="w-full px-7 py-3.5 text-sm font-semibold sm:w-auto"
           >
-            <span>Register Your Interest</span>
+            <span>{EVENT.registrationsOpenLabel}</span>
             <ArrowUpRight aria-hidden="true" className="h-4 w-4 shrink-0" />
           </MagneticButton>
 
