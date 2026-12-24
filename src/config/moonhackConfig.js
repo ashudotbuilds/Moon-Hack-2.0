@@ -294,8 +294,8 @@ export const CONTACTS = [
     label: "Participant Queries",
     desc: "Registration, teams, tracks, and general event questions.",
     people: [
-      { name: "Anurag Tiwari", role: "", phone: "+91 72475 40258" },
-      { name: "Aditi Agrahari", role: "", phone: "+91 93019 57086" },
+      { name: "Ashutosh Singh", role: "", phone: "+91 62606 98163" },
+      { name: "Anoop Verma", role: "", phone: "+91 82690 88380" },
     ],
   },
   {
@@ -312,8 +312,8 @@ export const CONTACTS = [
     label: "Overall Coordination",
     desc: "Escalations, tech, and overall MoonHack 2.0 coordination.",
     people: [
-      { name: "Ashutosh Singh", role: "", phone: "+91 62606 98163" },
-      { name: "Atharv Untwale", role: "", phone: "+91 82694 81880" },
+      { name: "Aditi Agrahari", role: "", phone: "+91 93019 57086" },
+      { name: "Anurag Tiwari", role: "", phone: "+91 72475 40258" },
     ],
   },
 ];

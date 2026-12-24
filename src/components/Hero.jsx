@@ -335,6 +335,12 @@ export default function Hero() {
                 />
               </MagneticButton>
               <a
+                href="#rules"
+                className="focus-ring inline-flex items-center gap-1.5 rounded-full border border-[#101318]/25 px-4 py-2 font-body text-sm font-semibold text-[#101318] transition-colors duration-200 hover:border-[#f07c2e] hover:bg-[#101318]/5 hover:text-[#0a4f61]"
+              >
+                View Rules
+              </a>
+              <a
                 href="#tracks"
                 className="focus-ring rounded-sm border-b border-[#101318]/40 pb-0.5 font-body text-sm font-semibold text-[#101318] transition-colors duration-200 hover:border-[#f07c2e] hover:text-[#0a4f61]"
               >
