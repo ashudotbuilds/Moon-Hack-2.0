@@ -64,12 +64,12 @@ export function RegisterSection() {
     <section
       id="register"
       aria-labelledby="register-heading"
-      className="relative isolate overflow-hidden border-t border-[#f2ede4]/10 bg-[#0b0e13] text-[#f2ede4]"
+      className="relative isolate flex min-h-[100svh] items-center justify-center overflow-hidden border-t border-[#f2ede4]/10 bg-[#0b0e13] text-[#f2ede4] lg:h-[100svh]"
     >
       {/* Bottom lunar horizon artwork (transparent-sky PNG blended smoothly into #0b0e13) */}
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute inset-x-0 bottom-0 z-0 h-[190px] select-none sm:h-[250px] lg:h-[300px]"
+        className="pointer-events-none absolute inset-x-0 bottom-0 z-0 h-[140px] select-none sm:h-[180px] lg:h-[220px]"
       >
         <img
           src="/assets/lunar-horizon.png"
@@ -90,7 +90,7 @@ export function RegisterSection() {
       />
 
       {/* Content */}
-      <div className="relative z-10 mx-auto max-w-4xl px-5 pt-16 pb-28 text-center sm:px-8 sm:pt-20 sm:pb-36 lg:pt-24 lg:pb-40">
+      <div className="relative z-10 mx-auto w-full max-w-4xl px-5 pb-[clamp(1.75rem,4.5svh,3.25rem)] pt-[clamp(4.75rem,9.5svh,6rem)] text-center sm:px-8">
         <div className="inline-flex items-center gap-3 font-mono text-[11px] font-medium uppercase tracking-[0.24em] text-[#b8c2cc]">
           <span aria-hidden="true" className="h-px w-6 bg-[#f07c2e]" />
           <span>{EVENT.umbrella}</span>
@@ -101,15 +101,15 @@ export function RegisterSection() {
           id="register-heading"
           as="h2"
           text="Ready to Build Beyond Limits?"
-          className="mx-auto mt-6 max-w-[16ch] font-display text-4xl font-semibold leading-[1.03] tracking-[-0.025em] text-[#f2ede4] text-balance sm:text-5xl md:text-6xl lg:text-[4.25rem]"
+          className="mx-auto mt-[clamp(0.75rem,2svh,1.25rem)] max-w-[16ch] font-display text-[clamp(2rem,min(5.2vw,6.8svh),3.85rem)] font-semibold leading-[1.02] tracking-[-0.025em] text-[#f2ede4] text-balance"
         />
 
-        <p className="mx-auto mt-6 max-w-2xl font-body text-base leading-relaxed text-[#d2d9e1] sm:text-lg">
+        <p className="mx-auto mt-[clamp(0.75rem,1.8svh,1.25rem)] max-w-2xl font-body text-[clamp(0.95rem,1.4vw,1.1rem)] leading-relaxed text-[#d2d9e1]">
           {EVENT.dateLabel} · {EVENT.timeLabel} · {EVENT.venue}.
         </p>
 
         {/* Key Registration Details: Fee + Team Rules */}
-        <div className="mx-auto mt-6 flex flex-wrap items-center justify-center gap-2.5 sm:gap-3">
+        <div className="mx-auto mt-[clamp(0.75rem,1.8svh,1.25rem)] flex flex-wrap items-center justify-center gap-2.5 sm:gap-3">
           <span className="inline-flex items-center rounded-full bg-[#f07c2e] px-4 py-1.5 font-mono text-xs font-bold uppercase tracking-[0.12em] text-[#101318]">
             Fee: {EVENT.fee}
           </span>
@@ -119,7 +119,7 @@ export function RegisterSection() {
         </div>
 
         {/* Compact solid countdown tiles */}
-        <div className="mx-auto mt-10 max-w-md sm:mt-12 sm:max-w-lg">
+        <div className="mx-auto mt-[clamp(1.1rem,3svh,2rem)] max-w-md sm:max-w-lg">
           <div
             role="timer"
             aria-live="off"
@@ -129,33 +129,33 @@ export function RegisterSection() {
             {UNIT_DEFS.map(({ key, label }) => (
               <div
                 key={key}
-                className="flex flex-col items-center justify-center rounded-xl border border-[#f2ede4]/15 bg-[#151b24] px-2 py-3.5 sm:px-4 sm:py-4"
+                className="flex flex-col items-center justify-center rounded-xl border border-[#f2ede4]/15 bg-[#151b24] px-2 py-[clamp(0.65rem,1.6svh,1rem)] sm:px-4"
               >
-                <span className="font-mono text-2xl font-semibold leading-none tracking-tight text-[#f2ede4] tabular-nums sm:text-3xl md:text-4xl">
+                <span className="font-mono text-[clamp(1.4rem,min(3vw,4svh),2.25rem)] font-semibold leading-none tracking-tight text-[#f2ede4] tabular-nums">
                   {formatUnit(timeLeft[key])}
                 </span>
-                <span className="mt-2 font-mono text-[11px] font-medium uppercase tracking-[0.2em] text-[#b8c2cc]">
+                <span className="mt-1.5 font-mono text-[11px] font-medium uppercase tracking-[0.2em] text-[#b8c2cc]">
                   {label}
                 </span>
               </div>
             ))}
           </div>
           {timeLeft.expired && (
-            <p className="mt-3 font-mono text-xs uppercase tracking-[0.18em] text-[#b8c2cc]">
+            <p className="mt-2.5 font-mono text-xs uppercase tracking-[0.18em] text-[#b8c2cc]">
               Kickoff window reached
             </p>
           )}
         </div>
 
         {/* Actions */}
-        <div className="mt-10 flex flex-col items-center justify-center gap-3.5 sm:mt-12 sm:flex-row sm:gap-4">
+        <div className="mt-[clamp(1.1rem,3svh,2rem)] flex flex-col items-center justify-center gap-3 sm:flex-row sm:gap-4">
           <MagneticButton
             as="a"
             href={EVENT.registerUrl}
             target="_blank"
             rel="noopener noreferrer"
             variant="orange"
-            className="w-full px-7 py-3.5 text-sm font-semibold sm:w-auto"
+            className="w-full min-h-[44px] px-7 py-3 text-sm font-semibold sm:w-auto"
           >
             <span>{EVENT.registrationsOpenLabel}</span>
             <ArrowUpRight aria-hidden="true" className="h-4 w-4 shrink-0" />
@@ -163,7 +163,7 @@ export function RegisterSection() {
 
           <a
             href="#tracks"
-            className="group inline-flex w-full items-center justify-center gap-2 rounded-full border border-[#f2ede4]/30 bg-[#0b0e13] px-7 py-3.5 font-body text-sm font-medium leading-none tracking-[0.01em] text-[#f2ede4] whitespace-nowrap no-underline transition-colors duration-300 ease-editorial hover:border-[#f2ede4] hover:bg-[#f2ede4] hover:text-[#101318] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#f07c2e] sm:w-auto"
+            className="group inline-flex min-h-[44px] w-full items-center justify-center gap-2 rounded-full border border-[#f2ede4]/30 bg-[#0b0e13] px-7 py-3 font-body text-sm font-medium leading-none tracking-[0.01em] text-[#f2ede4] whitespace-nowrap no-underline transition-colors duration-300 ease-editorial hover:border-[#f2ede4] hover:bg-[#f2ede4] hover:text-[#101318] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#f07c2e] sm:w-auto"
           >
             <span>Explore Tracks</span>
             <ArrowRight
@@ -173,7 +173,7 @@ export function RegisterSection() {
           </a>
         </div>
 
-        <p className="mt-6 font-mono text-xs tracking-[0.02em] text-[#b8c2cc]">
+        <p className="mt-[clamp(0.75rem,2svh,1.25rem)] font-mono text-xs tracking-[0.02em] text-[#b8c2cc]">
           Direct contact:{" "}
           <a
             href={`mailto:${EVENT.contactEmail}`}

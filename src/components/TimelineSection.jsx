@@ -30,11 +30,11 @@ const CARD_THEMES = [
     counter: "text-[#d5e3e7]",
   },
   {
-    surface: "bg-[#f07c2e] text-[#101318] border-[#101318]/15",
-    desc: "text-[#171a1f]",
-    pill: "bg-[#101318] text-[#f2ede4]",
-    iconBox: "bg-[#101318] text-[#f2ede4]",
-    counter: "text-[#261a12]",
+    surface: "bg-[#d5f3f7] text-[#08253a] border-[#0a4f61]/15",
+    desc: "text-[#163142]",
+    pill: "bg-[#08253a] text-[#f2ede4]",
+    iconBox: "bg-[#0a4f61] text-[#f2ede4]",
+    counter: "text-[#0a4f61]",
   },
   {
     surface: "bg-[#101318] text-[#f2ede4] border-[#f2ede4]/20",

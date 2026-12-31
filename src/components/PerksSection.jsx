@@ -17,10 +17,10 @@ const CARD_PALETTES = [
     emblemRing: "",
   },
   {
-    surface: "bg-[#f07c2e]",
-    ink: "text-[#101318]",
-    body: "text-[#101318]/85",
-    emblemRing: "",
+    surface: "bg-[#d5f3f7]",
+    ink: "text-[#08253a]",
+    body: "text-[#163142]/85",
+    emblemRing: "ring-1 ring-[#0a4f61]/15",
   },
   {
     surface: "bg-[#f2ede4]",

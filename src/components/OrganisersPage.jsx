@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { motion, useReducedMotion } from "framer-motion";
 import { ArrowUpRight, ArrowUp } from "lucide-react";
 import {
@@ -8,6 +8,7 @@ import {
   CORE_ORGANISERS,
 } from "@/config/moonhackConfig.js";
 import ProfileCard from "@/components/reactbits/ProfileCard.jsx";
+import LaserFlow from "@/components/reactbits/LaserFlow.jsx";
 import OrganiserDetailModal from "@/components/OrganiserDetailModal.jsx";
 
 const EDITORIAL_EASE = [0.22, 1, 0.36, 1];
@@ -46,6 +47,28 @@ function enrichOrganiser(person, group) {
 export default function OrganisersPage() {
   const shouldReduceMotion = useReducedMotion();
   const [selectedPerson, setSelectedPerson] = useState(null);
+  const heroCardRef = useRef(null);
+  // Wait for IntroShutter curtains to begin parting on reload so LaserFlow's
+  // beam-drop intro always plays visibly instead of hidden behind the shutter.
+  const [laserReady, setLaserReady] = useState(() => {
+    if (typeof window === "undefined") return false;
+    return Boolean(window.__moonhackShutterDone);
+  });
+
+  useEffect(() => {
+    if (shouldReduceMotion || window.__moonhackShutterDone) {
+      setLaserReady(true);
+      return undefined;
+    }
+    const handleOpen = () => setLaserReady(true);
+    window.addEventListener("moonhack:shutter-open", handleOpen, { once: true });
+    // Safety fallback in case shutter isn't mounted
+    const fallback = window.setTimeout(handleOpen, 4000);
+    return () => {
+      window.removeEventListener("moonhack:shutter-open", handleOpen);
+      window.clearTimeout(fallback);
+    };
+  }, [shouldReduceMotion]);
 
   const faculty = FACULTY_MENTORS.map((m) => enrichOrganiser(m, "Faculty Mentors"));
   const core = CORE_ORGANISERS.map((m) => enrichOrganiser(m, "Core & Members"));
@@ -59,19 +82,79 @@ export default function OrganisersPage() {
 
   return (
     <div className="min-h-screen bg-[#0b0e13] text-[#f2ede4]">
-      {/* Complete Full-Screen Centered Hero (Dark obsidian canvas) */}
-      <section className="relative flex min-h-[100svh] items-center justify-center overflow-hidden bg-[#0b0e13] px-4 py-24 sm:px-6 md:px-10 lg:px-12">
-        <div className="mx-auto flex w-full max-w-4xl flex-col items-center text-center">
+      {/* Compact LaserFlow Hero (fits cleanly in one view with Faculty Mentors peeking below) */}
+      <section className="relative flex min-h-[420px] items-end justify-center overflow-hidden bg-[#0b0e13] px-4 pb-8 pt-24 sm:min-h-[460px] sm:px-6 sm:pb-10 sm:pt-28 md:px-10 lg:min-h-[490px] lg:px-12">
+        {/* Layer 0: Lunar horizon base texture fading via alpha mask (no opaque box cut) */}
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-x-0 bottom-0 z-0 h-[190px] sm:h-[240px] lg:h-[280px]"
+        >
+          <img
+            src="/assets/lunar-horizon.png"
+            alt=""
+            width={1080}
+            height={368}
+            loading="eager"
+            decoding="async"
+            className="block h-full w-full select-none object-cover object-bottom opacity-[0.75]"
+            style={{
+              maskImage:
+                "linear-gradient(to bottom, transparent 0%, rgba(0,0,0,0.45) 36%, #000 72%)",
+              WebkitMaskImage:
+                "linear-gradient(to bottom, transparent 0%, rgba(0,0,0,0.45) 36%, #000 72%)",
+            }}
+          />
+        </div>
+
+        {/* Layer 1: LaserFlow blended above the lunar horizon so cyan light spills onto the terrain */}
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0 z-[1] mix-blend-screen"
+        >
+          {laserReady && (
+            <LaserFlow
+              surfaceRef={heroCardRef}
+              beamPosition={0.5}
+              color="#38d9f5"
+              intensity={1.55}
+              beamWidth={1.35}
+              flare={1.55}
+              spread={2.4}
+              spill={1.25}
+              fog={0.22}
+              dust={1.35}
+              streaks={1.3}
+              dots={0.9}
+              pulse={1.2}
+              speed={1.25}
+              mouseInteraction
+              intro={!shouldReduceMotion}
+              paused={shouldReduceMotion}
+              theme="dark"
+            />
+          )}
+        </div>
+
+        {/* Soft bottom seam into the Faculty Mentors band */}
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-x-0 bottom-0 z-[2] h-14 bg-gradient-to-t from-[#0b0e13] via-[#0b0e13]/60 to-transparent"
+        />
+
+        <div
+          ref={heroCardRef}
+          className="relative z-10 mx-auto mt-14 flex w-full max-w-4xl flex-col items-center rounded-2xl border border-white/10 bg-[#0d1118]/92 px-6 py-8 text-center shadow-[0_24px_80px_rgba(0,0,0,0.55)] backdrop-blur-sm sm:mt-16 sm:px-10 sm:py-10 md:px-12 md:py-11"
+        >
           <motion.div
             initial={shouldReduceMotion ? false : { opacity: 0, y: 18 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: shouldReduceMotion ? 0 : 0.5, ease: EDITORIAL_EASE }}
           >
-            <h1 className="font-display text-[clamp(2.75rem,7.5vw,5.75rem)] font-bold uppercase leading-[0.95] tracking-[-0.03em] text-[#f2ede4]">
+            <h1 className="font-display text-[clamp(2.35rem,6vw,4.5rem)] font-bold uppercase leading-[0.95] tracking-[-0.03em] text-[#f2ede4]">
               Meet the <span className="text-[#f07c2e]">Organisers</span>
             </h1>
 
-            <p className="mx-auto mt-6 max-w-2xl font-body text-base leading-relaxed text-[#b8c2cc] sm:text-lg">
+            <p className="mx-auto mt-4 max-w-2xl font-body text-sm leading-relaxed text-[#b8c2cc] sm:text-base">
               The visionary faculty advisory and the energetic student core
               team behind {EVENT.host} powering {EVENT.name} at{" "}
               {EVENT.university}. Click any card to view their pass &amp;
@@ -80,7 +163,7 @@ export default function OrganisersPage() {
           </motion.div>
 
           <motion.div
-            className="mt-10 flex flex-wrap items-center justify-center gap-3 sm:gap-4"
+            className="mt-6 flex flex-wrap items-center justify-center gap-3 sm:mt-7 sm:gap-4"
             initial={shouldReduceMotion ? false : { opacity: 0, y: 14 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: shouldReduceMotion ? 0 : 0.45, delay: 0.08, ease: EDITORIAL_EASE }}
@@ -88,7 +171,7 @@ export default function OrganisersPage() {
             <button
               type="button"
               onClick={() => scrollToSection("faculty")}
-              className="focus-ring inline-flex min-h-[44px] items-center gap-2.5 rounded-full border border-white/15 bg-[#101318] px-5 py-2.5 font-mono text-[11px] uppercase tracking-[0.14em] text-[#f2ede4] transition-[color,border-color,transform] duration-150 ease-out hover:border-[#38d9f5] hover:text-[#38d9f5] active:scale-[0.97]"
+              className="focus-ring inline-flex min-h-[40px] items-center gap-2.5 rounded-full border border-white/15 bg-[#101318] px-5 py-2 font-mono text-[11px] uppercase tracking-[0.14em] text-[#f2ede4] transition-[color,border-color,transform] duration-150 ease-out hover:border-[#38d9f5] hover:text-[#38d9f5] active:scale-[0.97]"
             >
               <span>Faculty Mentors</span>
               <span className="rounded-full bg-white/10 px-2 py-0.5 tabular-nums text-[#f2ede4]">
@@ -98,7 +181,7 @@ export default function OrganisersPage() {
             <button
               type="button"
               onClick={() => scrollToSection("executives")}
-              className="focus-ring inline-flex min-h-[44px] items-center gap-2.5 rounded-full border border-white/15 bg-[#101318] px-5 py-2.5 font-mono text-[11px] uppercase tracking-[0.14em] text-[#f2ede4] transition-[color,border-color,transform] duration-150 ease-out hover:border-[#f07c2e] hover:text-[#f07c2e] active:scale-[0.97]"
+              className="focus-ring inline-flex min-h-[40px] items-center gap-2.5 rounded-full border border-white/15 bg-[#101318] px-5 py-2 font-mono text-[11px] uppercase tracking-[0.14em] text-[#f2ede4] transition-[color,border-color,transform] duration-150 ease-out hover:border-[#f07c2e] hover:text-[#f07c2e] active:scale-[0.97]"
             >
               <span>Core &amp; Members</span>
               <span className="rounded-full bg-white/10 px-2 py-0.5 tabular-nums text-[#f2ede4]">
@@ -113,7 +196,7 @@ export default function OrganisersPage() {
       <section
         id="faculty"
         aria-labelledby="faculty-heading"
-        className="scroll-mt-24 border-t border-white/10 bg-[#0b0e13] px-4 py-16 text-[#f2ede4] sm:px-6 sm:py-20 md:px-10 lg:px-12 lg:py-24"
+        className="scroll-mt-24 border-t border-white/10 bg-[#0b0e13] px-4 pt-10 pb-16 text-[#f2ede4] sm:px-6 sm:pt-12 sm:pb-20 md:px-10 lg:px-12 lg:pb-24"
       >
         <div className="mx-auto max-w-[1320px]">
           <div className="mx-auto flex max-w-2xl flex-col items-center border-b border-white/10 pb-8 text-center">

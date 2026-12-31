@@ -51,9 +51,9 @@ const THEMES = {
   light: {
     tile: "border-[#101318]/15 bg-[#101318]/[0.04]",
     digit: "text-[#101318]",
-    accent: "text-[#a94208]",
+    accent: "text-[#f07c2e]",
     label: "text-[#49505a]",
-    expired: "text-[#a94208]",
+    expired: "text-[#f07c2e]",
   },
   dark: {
     tile: "border-[#f2ede4]/12 bg-[#151b24]",

@@ -19,12 +19,19 @@ export function IntroShutter() {
 
   useEffect(() => {
     if (prefersReducedMotion) {
+      window.__moonhackShutterDone = true;
+      window.dispatchEvent(new Event("moonhack:shutter-open"));
       setPhase(3);
       return undefined;
     }
 
+    window.__moonhackShutterDone = false;
     const t1 = window.setTimeout(() => setPhase(1), 3200);
-    const t2 = window.setTimeout(() => setPhase(2), 3600);
+    const t2 = window.setTimeout(() => {
+      setPhase(2);
+      window.__moonhackShutterDone = true;
+      window.dispatchEvent(new Event("moonhack:shutter-open"));
+    }, 3600);
     const t3 = window.setTimeout(() => setPhase(3), 4750);
 
     return () => {

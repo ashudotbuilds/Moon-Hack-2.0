@@ -410,7 +410,7 @@ export function Footer() {
               className="rounded-full border border-[#101318]/15 bg-[#101318]/[0.035] px-2.5 py-1 font-mono text-[11px] font-medium uppercase tracking-[0.14em] text-[#49505a]"
               frameClassName="-inset-0.5"
             >
-              V3.1.3
+              V3.6.4
             </TechDragBox>
           </div>
         </div>
