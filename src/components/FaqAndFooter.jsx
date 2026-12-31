@@ -15,6 +15,7 @@ const FOOTER_LINKS = [
   { label: "TRACKS", href: "#tracks" },
   { label: "TIMELINE", href: "#timeline" },
   { label: "PERKS", href: "#perks" },
+  { label: "ORGANISERS", href: "#/organisers" },
   { label: "FAQ", href: "#faq" },
   { label: "CONTACT", href: "#contact" },
   { label: "REGISTER", href: "#register" },

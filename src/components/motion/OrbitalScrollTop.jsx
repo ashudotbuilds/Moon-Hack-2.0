@@ -7,11 +7,13 @@ import {
   useScroll,
 } from "framer-motion";
 import { ArrowUp } from "lucide-react";
+import CircularText from "@/components/reactbits/CircularText.jsx";
 
 const SHOW_AFTER_PX = 600;
-const RING_SIZE = 56;
+const BADGE_SIZE = 92;
+const RING_SIZE = 54;
 const RING_CENTER = RING_SIZE / 2;
-const RING_RADIUS = 26;
+const RING_RADIUS = 25;
 const EASE_OUT_EXPO = [0.22, 1, 0.36, 1];
 
 export function OrbitalScrollTop() {
@@ -36,58 +38,100 @@ export function OrbitalScrollTop() {
   };
 
   return (
-    <AnimatePresence>
+    <>
+      {/* Rotating text ring uses mix-blend-difference directly against the page
+          (no transform/opacity/backdrop-filter ancestor) so letters flip
+          instantly per-pixel between white on dark and black on light. */}
       {visible && (
-        <motion.button
-          key="orbital-scroll-top"
-          type="button"
-          onClick={handleScrollTop}
-          aria-label="Scroll back to top"
-          initial={
-            prefersReducedMotion
-              ? { opacity: 0 }
-              : { opacity: 0, scale: 0.85, y: 12 }
-          }
-          animate={
-            prefersReducedMotion
-              ? { opacity: 1 }
-              : { opacity: 1, scale: 1, y: 0 }
-          }
-          exit={
-            prefersReducedMotion
-              ? { opacity: 0 }
-              : { opacity: 0, scale: 0.85, y: 12 }
-          }
-          transition={{
-            duration: prefersReducedMotion ? 0.15 : 0.24,
-            ease: EASE_OUT_EXPO,
-          }}
-          whileHover={prefersReducedMotion ? undefined : { scale: 1.08 }}
-          whileTap={prefersReducedMotion ? undefined : { scale: 0.96 }}
-          className="fixed bottom-6 right-6 z-50 flex h-12 w-12 items-center justify-center rounded-full border border-[#f2ede4]/20 bg-[#101318] text-[#f2ede4] shadow-[0_2px_10px_rgba(0,0,0,0.28)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#f07c2e]"
+        <div
+          aria-hidden="true"
+          className="pointer-events-none fixed bottom-5 right-5 z-50 h-[92px] w-[92px] mix-blend-difference sm:bottom-6 sm:right-6"
         >
-          <svg
-            aria-hidden="true"
-            width={RING_SIZE}
-            height={RING_SIZE}
-            viewBox={`0 0 ${RING_SIZE} ${RING_SIZE}`}
-            className="pointer-events-none absolute left-1/2 top-1/2 h-14 w-14 -translate-x-1/2 -translate-y-1/2 -rotate-90"
-          >
-            <motion.circle
-              cx={RING_CENTER}
-              cy={RING_CENTER}
-              r={RING_RADIUS}
-              fill="none"
-              stroke="#f07c2e"
-              strokeWidth="2"
-              strokeLinecap="round"
-              style={{ pathLength: scrollYProgress }}
-            />
-          </svg>
-          <ArrowUp aria-hidden="true" className="h-5 w-5" strokeWidth={1.75} />
-        </motion.button>
+          <CircularText
+            text="MOONSTONE 2027 · MOONHACK 2.0 · "
+            spinDuration={22}
+            onHover="speedUp"
+            direction="clockwise"
+            size={BADGE_SIZE}
+            fontSize={8}
+            fontWeight={700}
+            color="#ffffff"
+            hoverTilt={0}
+            className="font-mono uppercase"
+          />
+        </div>
       )}
-    </AnimatePresence>
+
+      {/* Center scroll-to-top button + orange progress ring stays crisp on all surfaces */}
+      <AnimatePresence>
+        {visible && (
+          <motion.div
+            key="orbital-scroll-top-btn"
+            initial={
+              prefersReducedMotion
+                ? { opacity: 0 }
+                : { opacity: 0, scale: 0.85, y: 12 }
+            }
+            animate={
+              prefersReducedMotion
+                ? { opacity: 1 }
+                : { opacity: 1, scale: 1, y: 0 }
+            }
+            exit={
+              prefersReducedMotion
+                ? { opacity: 0 }
+                : { opacity: 0, scale: 0.85, y: 12 }
+            }
+            transition={{
+              duration: prefersReducedMotion ? 0.15 : 0.28,
+              ease: EASE_OUT_EXPO,
+            }}
+            className="pointer-events-none fixed bottom-5 right-5 z-[51] flex h-[92px] w-[92px] items-center justify-center sm:bottom-6 sm:right-6"
+          >
+            <motion.button
+              type="button"
+              onClick={handleScrollTop}
+              aria-label="Scroll back to top"
+              whileHover={prefersReducedMotion ? undefined : { scale: 1.06 }}
+              whileTap={prefersReducedMotion ? undefined : { scale: 0.94 }}
+              className="pointer-events-auto group relative flex h-12 w-12 items-center justify-center rounded-full border border-[#f2ede4]/20 bg-[#101318] text-[#f2ede4] shadow-[0_6px_18px_rgba(0,0,0,0.32)] transition-colors duration-200 hover:border-[#f07c2e]/70 hover:text-[#f07c2e] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#f07c2e]"
+            >
+              <svg
+                aria-hidden="true"
+                width={RING_SIZE}
+                height={RING_SIZE}
+                viewBox={`0 0 ${RING_SIZE} ${RING_SIZE}`}
+                className="pointer-events-none absolute left-1/2 top-1/2 h-[54px] w-[54px] -translate-x-1/2 -translate-y-1/2 -rotate-90"
+              >
+                <circle
+                  cx={RING_CENTER}
+                  cy={RING_CENTER}
+                  r={RING_RADIUS}
+                  fill="none"
+                  stroke="rgba(242, 237, 228, 0.14)"
+                  strokeWidth="2"
+                />
+                <motion.circle
+                  cx={RING_CENTER}
+                  cy={RING_CENTER}
+                  r={RING_RADIUS}
+                  fill="none"
+                  stroke="#f07c2e"
+                  strokeWidth="2.2"
+                  strokeLinecap="round"
+                  style={{ pathLength: scrollYProgress }}
+                />
+              </svg>
+              <ArrowUp
+                aria-hidden="true"
+                className="h-4 w-4 transition-transform duration-200 group-hover:-translate-y-0.5"
+                strokeWidth={2}
+              />
+            </motion.button>
+          </motion.div>
+        )}
+      </AnimatePresence>
+    </>
   );
 }
 

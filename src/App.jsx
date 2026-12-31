@@ -1,3 +1,4 @@
+import { useEffect, useState } from "react";
 import IntroShutter from "@/components/motion/IntroShutter.jsx";
 import ScrollProgressRail from "@/components/motion/ScrollProgressRail.jsx";
 import AmbientCursor from "@/components/motion/AmbientCursor.jsx";
@@ -14,16 +15,78 @@ import AudienceAndRules from "@/components/AudienceAndRules.jsx";
 import RegisterSection from "@/components/RegisterSection.jsx";
 import { FaqSection, Footer } from "@/components/FaqAndFooter.jsx";
 import ContactSection from "@/components/ContactSection.jsx";
+import OrganisersPage from "@/components/OrganisersPage.jsx";
 import NotFoundPage from "@/components/NotFoundPage.jsx";
 
-function isKnownHomeRoute() {
-  if (typeof window === "undefined") return true;
+function getRoute() {
+  if (typeof window === "undefined") return "home";
   const path = window.location.pathname.replace(/\/+$/, "") || "/";
-  return path === "/" || path === "/index.html";
+  const hash = window.location.hash || "";
+
+  if (
+    hash.startsWith("#/organisers") ||
+    hash.startsWith("#/organizers") ||
+    hash.startsWith("#/team") ||
+    path === "/organisers" ||
+    path === "/organizers" ||
+    path === "/team"
+  ) {
+    return "organisers";
+  }
+
+  if (path === "/" || path === "/index.html") {
+    return "home";
+  }
+
+  return "not-found";
 }
 
 export default function App() {
-  if (!isKnownHomeRoute()) {
+  const [route, setRoute] = useState(getRoute);
+
+  useEffect(() => {
+    const syncRoute = () => {
+      const hash = window.location.hash || "";
+      if (
+        hash &&
+        !hash.startsWith("#/") &&
+        window.location.pathname !== "/" &&
+        window.location.pathname !== "/index.html"
+      ) {
+        window.history.replaceState(null, "", "/" + hash);
+      }
+      setRoute(getRoute());
+    };
+    window.addEventListener("hashchange", syncRoute);
+    window.addEventListener("popstate", syncRoute);
+    return () => {
+      window.removeEventListener("hashchange", syncRoute);
+      window.removeEventListener("popstate", syncRoute);
+    };
+  }, []);
+
+  useEffect(() => {
+    if (route === "organisers") {
+      window.scrollTo(0, 0);
+      return;
+    }
+    if (route === "home") {
+      const hash = window.location.hash;
+      if (!hash || hash === "#top" || hash === "#") {
+        window.scrollTo(0, 0);
+        return;
+      }
+      if (!hash.startsWith("#/")) {
+        const id = hash.slice(1);
+        requestAnimationFrame(() => {
+          const el = document.getElementById(id);
+          if (el) el.scrollIntoView();
+        });
+      }
+    }
+  }, [route]);
+
+  if (route === "not-found") {
     return <NotFoundPage />;
   }
 
@@ -32,19 +95,25 @@ export default function App() {
       <IntroShutter />
       <ScrollProgressRail />
       <AmbientCursor />
-      <Navbar />
+      <Navbar route={route} />
       <main id="main">
-        <Hero />
-        <Manifesto />
-        <OrbitalBand />
-        <AboutSection />
-        <TracksSection />
-        <TimelineSection />
-        <PerksSection />
-        <AudienceAndRules />
-        <RegisterSection />
-        <FaqSection />
-        <ContactSection />
+        {route === "organisers" ? (
+          <OrganisersPage />
+        ) : (
+          <>
+            <Hero />
+            <Manifesto />
+            <OrbitalBand />
+            <AboutSection />
+            <TracksSection />
+            <TimelineSection />
+            <PerksSection />
+            <AudienceAndRules />
+            <RegisterSection />
+            <FaqSection />
+            <ContactSection />
+          </>
+        )}
       </main>
       <Footer />
       <OrbitalScrollTop />
