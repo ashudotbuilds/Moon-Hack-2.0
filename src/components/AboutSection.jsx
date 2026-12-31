@@ -1,4 +1,5 @@
-import { motion, useReducedMotion } from "framer-motion";
+import { useRef } from "react";
+import { motion, useReducedMotion, useScroll, useTransform } from "framer-motion";
 import HighlightPillText from "@/components/motion/HighlightPillText.jsx";
 import AnimatedStat from "@/components/motion/AnimatedStat.jsx";
 import KineticHeading from "@/components/motion/KineticHeading.jsx";
@@ -66,6 +67,12 @@ const STATS = [
 
 export function AboutSection() {
   const shouldReduceMotion = useReducedMotion();
+  const darkBandRef = useRef(null);
+  const { scrollYProgress } = useScroll({
+    target: darkBandRef,
+    offset: ["start end", "end start"],
+  });
+  const hillsY = useTransform(scrollYProgress, [0, 1], [28, -18]);
 
   return (
     <section
@@ -74,8 +81,36 @@ export function AboutSection() {
       className="relative z-10 w-full bg-[#0b0e13] text-[#f2ede4]"
     >
       {/* Part A: Dark Canvas Editorial Statement */}
-      <div className="bg-[#0b0e13] text-[#f2ede4] pt-24 pb-28 md:pt-36 md:pb-40 px-5 md:px-8">
-        <div className="mx-auto max-w-3xl">
+      <div
+        ref={darkBandRef}
+        className="relative overflow-hidden bg-[#0b0e13] text-[#f2ede4] pt-24 pb-28 md:pt-36 md:pb-40 px-5 md:px-8"
+      >
+        {/* Distant lunar hills rising softly behind the lower half of the statement */}
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-x-0 bottom-0 z-0 h-[420px] sm:h-[520px] md:h-[620px]"
+        >
+          <motion.img
+            src="/assets/lunar-about-hills.jpg"
+            alt=""
+            width={1600}
+            height={900}
+            loading="lazy"
+            decoding="async"
+            style={shouldReduceMotion ? undefined : { y: hillsY }}
+            className="block h-full w-full select-none object-cover object-bottom opacity-[0.95] brightness-[1.28] contrast-[1.08] mix-blend-lighten will-change-transform"
+          />
+          <div className="absolute inset-0 bg-gradient-to-b from-[#0b0e13] via-[#0b0e13]/15 to-transparent" />
+          <div
+            className="absolute inset-0"
+            style={{
+              background:
+                "radial-gradient(ellipse 68% 58% at 50% 18%, rgba(11,14,19,0.52) 0%, rgba(11,14,19,0.16) 58%, transparent 100%)",
+            }}
+          />
+        </div>
+
+        <div className="relative z-10 mx-auto max-w-3xl">
           <motion.h2
             id="about-heading"
             initial={shouldReduceMotion ? false : { opacity: 0, y: 18 }}

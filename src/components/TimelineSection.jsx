@@ -140,9 +140,33 @@ export function TimelineSection() {
     <section
       id="timeline"
       aria-labelledby="how-it-works-heading"
-      className="relative z-10 -mt-8 rounded-t-[2.5rem] bg-[#0b0e13] px-5 py-16 text-[#f2ede4] sm:px-8 sm:py-20 md:-mt-10 lg:py-24"
+      className="relative z-10 -mt-8 overflow-x-clip rounded-t-[2.5rem] bg-[#0b0e13] px-5 py-16 text-[#f2ede4] sm:px-8 sm:py-20 md:-mt-10 lg:py-24"
     >
-      <div className="mx-auto max-w-4xl">
+      {/* Subtle high-altitude lunar basin texture receding into obsidian */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-x-0 top-0 z-0 h-[680px] overflow-hidden rounded-t-[2.5rem] sm:h-[820px] lg:h-[960px]"
+      >
+        <img
+          src="/assets/lunar-timeline-plains.jpg"
+          alt=""
+          width={1600}
+          height={900}
+          loading="lazy"
+          decoding="async"
+          className="block h-full w-full select-none object-cover object-top opacity-[0.58] mix-blend-lighten"
+        />
+        <div className="absolute inset-0 bg-gradient-to-b from-[#0b0e13]/45 via-[#0b0e13]/15 to-[#0b0e13]" />
+        <div
+          className="absolute inset-0"
+          style={{
+            background:
+              "radial-gradient(ellipse 68% 60% at 50% 42%, rgba(11,14,19,0.28) 0%, rgba(11,14,19,0.08) 58%, rgba(11,14,19,0.72) 100%)",
+          }}
+        />
+      </div>
+
+      <div className="relative z-10 mx-auto max-w-4xl">
         <header className="flex flex-col items-center text-center">
           <motion.div
             initial={shouldReduceMotion ? false : { opacity: 0, y: 18 }}

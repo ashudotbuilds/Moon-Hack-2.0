@@ -175,9 +175,27 @@ export function PerksSection() {
     <section
       id="perks"
       aria-labelledby="perks-heading"
-      className="relative bg-[#0b0e13] py-16 sm:py-20 lg:py-24 px-5 md:px-8"
+      className="relative overflow-hidden bg-[#0b0e13] py-16 sm:py-20 lg:py-24 px-5 md:px-8"
     >
-      <div className="mx-auto max-w-7xl grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5 md:gap-6 items-stretch">
+      {/* Subtle curved lunar rim glow cradling the bottom of the perks band */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-x-0 bottom-0 z-0 h-[280px] sm:h-[340px] lg:h-[400px]"
+      >
+        <img
+          src="/assets/lunar-perks-rim.jpg"
+          alt=""
+          width={1600}
+          height={900}
+          loading="lazy"
+          decoding="async"
+          className="block h-full w-full select-none object-cover object-bottom opacity-[0.52] mix-blend-lighten"
+        />
+        <div className="absolute inset-0 bg-gradient-to-b from-[#0b0e13] via-[#0b0e13]/35 to-transparent" />
+        <div className="absolute inset-x-0 bottom-0 h-16 bg-gradient-to-t from-[#0b0e13]/75 to-transparent" />
+      </div>
+
+      <div className="relative z-10 mx-auto max-w-7xl grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5 md:gap-6 items-stretch">
         <div className="flex flex-col justify-start lg:pt-6 lg:pr-6 pb-2 lg:pb-0">
           <KineticHeading
             as="h2"

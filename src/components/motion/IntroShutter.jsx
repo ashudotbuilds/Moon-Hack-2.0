@@ -1,21 +1,20 @@
 import { useEffect, useState } from "react";
 import { motion, useReducedMotion } from "framer-motion";
+import NeonText from "@/components/reactbits/NeonText.jsx";
+import MagicRings from "@/components/reactbits/MagicRings.jsx";
 
 const EASE_EDITORIAL = [0.22, 1, 0.36, 1];
 const EASE_CURTAIN = [0.76, 0, 0.24, 1];
 
+const MOONSTONE_NEON_COLORS = ["#38d9f5", "#f07c2e"];
+
 /**
- * Refined, GPU-only split-curtain preloader for MoonHack 2.0 (~2.2s total).
- *
- * Performance:
- * - Animates strictly `transform` and `opacity` (no `clip-path` polygons,
- *   no `fontWeight` animation, no `height` layout thrashing, no duplicate DOM).
- * - Uses two solid `50svh` panels for the curtain exit so it stays locked
- *   at 60-120fps even while the WebGL hero compiles underneath.
+ * Refined, GPU-only split-curtain preloader for MoonHack 2.0 (~3.6s hold).
+ * Features React Bits MagicRings + WebGL2 NeonText displaying "MOONSTONE 2.0".
  */
 export function IntroShutter() {
   const prefersReducedMotion = useReducedMotion();
-  // 0: enter wordmark + rule, 1: hold/fade wordmark, 2: part curtains, 3: unmount
+  // 0: enter NeonLogo + rule, 1: hold/fade, 2: part curtains, 3: unmount
   const [phase, setPhase] = useState(0);
 
   useEffect(() => {
@@ -24,9 +23,9 @@ export function IntroShutter() {
       return undefined;
     }
 
-    const t1 = window.setTimeout(() => setPhase(1), 2350);
-    const t2 = window.setTimeout(() => setPhase(2), 2750);
-    const t3 = window.setTimeout(() => setPhase(3), 3900);
+    const t1 = window.setTimeout(() => setPhase(1), 3200);
+    const t2 = window.setTimeout(() => setPhase(2), 3600);
+    const t3 = window.setTimeout(() => setPhase(3), 4750);
 
     return () => {
       window.clearTimeout(t1);
@@ -77,52 +76,83 @@ export function IntroShutter() {
         transition={{ duration: isParting ? 0.2 : 0.35, ease: EASE_EDITORIAL }}
       />
 
-      {/* Single centered typographic lockup (never duplicated) */}
+      {/* Centered MagicRings backdrop + NeonLogo Preloader Lockup */}
       <motion.div
-        className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center px-6 will-change-transform"
+        className="absolute inset-0 flex flex-col items-center justify-center px-4 sm:px-8 will-change-transform"
         initial={{ opacity: 1, y: 0 }}
         animate={{
           opacity: isLeaving ? 0 : 1,
           y: isLeaving ? -12 : 0,
         }}
-        transition={{ duration: 0.32, ease: EASE_EDITORIAL }}
+        transition={{ duration: 0.34, ease: EASE_EDITORIAL }}
       >
-        {/* Wordmark mask reveal (extra horizontal room so italic 2.0 never clips) */}
-        <div className="overflow-hidden px-4 py-1 sm:px-6">
-          <motion.div
-            className="flex items-baseline justify-center gap-[0.18em] whitespace-nowrap font-display leading-none"
-            style={{ fontSize: "clamp(2rem, 6.2vw, 4.5rem)" }}
-            initial={{ y: "105%" }}
-            animate={{ y: "0%" }}
-            transition={{ duration: 0.95, ease: EASE_EDITORIAL }}
-          >
-            <span className="font-bold uppercase tracking-[-0.03em] text-[#f2ede4]">
-              MoonHack
-            </span>
-            <span className="pr-[0.16em] font-semibold italic tracking-[-0.03em] text-[#f07c2e]">
-              2.0
-            </span>
-          </motion.div>
+        {/* Ambient WebGL2 MagicRings behind the MOONSTONE 2.0 wordmark */}
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0"
+        >
+          <MagicRings
+            color="#f07c2e"
+            colorTwo="#38d9f5"
+            motion="ripple"
+            ringCount={6}
+            speed={1.25}
+            lineThickness={2}
+            glow={1.15}
+            baseRadius={0.28}
+            radiusStep={0.095}
+            expansion={0.1}
+            opacity={0.72}
+            followMouse
+            mouseInfluence={0.12}
+            hoverScale={1.08}
+            clickBurst
+            intro
+            theme="dark"
+          />
+        </div>
+
+        <div className="relative z-10 h-[150px] w-full max-w-[920px] sm:h-[200px] md:h-[240px]">
+          <NeonText
+            text="MOONSTONE 2.0"
+            fontFamily="'Archivo', 'Bricolage Grotesque', sans-serif"
+            fontUrl=""
+            fontWeight={800}
+            tubes="outline"
+            colors={MOONSTONE_NEON_COLORS}
+            scale={0.86}
+            thickness={0.045}
+            glow={1.15}
+            spread={1.1}
+            plasma={0.35}
+            grain={0.18}
+            flicker={0.18}
+            tilt={0.7}
+            glass={false}
+            interactive
+            clickable
+            intro
+          />
         </div>
 
         {/* Hairline loading rule */}
-        <div className="mt-6 h-px w-40 overflow-hidden bg-[#f2ede4]/15 sm:w-52">
+        <div className="pointer-events-none relative z-10 mt-2 h-px w-44 overflow-hidden bg-[#f2ede4]/15 sm:w-56">
           <motion.div
             className="h-full w-full origin-left bg-[#f07c2e] will-change-transform"
             initial={{ scaleX: 0 }}
             animate={{ scaleX: 1 }}
-            transition={{ duration: 2.1, ease: EASE_EDITORIAL }}
+            transition={{ duration: 3.0, ease: EASE_EDITORIAL }}
           />
         </div>
 
         {/* Quiet editorial caption */}
         <motion.p
-          className="mt-4 font-mono text-[10px] uppercase tracking-[0.26em] text-[#f2ede4]/45 sm:text-[11px]"
+          className="pointer-events-none relative z-10 mt-4 font-mono text-[10px] uppercase tracking-[0.26em] text-[#f2ede4]/55 sm:text-[11px]"
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
-          transition={{ duration: 0.65, delay: 0.4, ease: EASE_EDITORIAL }}
+          transition={{ duration: 0.65, delay: 0.35, ease: EASE_EDITORIAL }}
         >
-          Moonstone 2027 &middot; Indore
+          MoonHack 2.0 &middot; Medicaps University, Indore
         </motion.p>
       </motion.div>
     </div>

@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from "react";
+﻿import { useEffect, useMemo, useRef, useState } from "react";
 import {
   motion,
   useReducedMotion,
@@ -10,6 +10,7 @@ import { EVENT } from "@/config/moonhackConfig.js";
 import KineticHeading from "@/components/motion/KineticHeading.jsx";
 import MagneticButton from "@/components/motion/MagneticButton.jsx";
 import DecryptedText from "@/components/reactbits/DecryptedText.jsx";
+import LunarCountdown from "@/components/reactbits/LunarCountdown.jsx";
 import OrbitEmblem from "@/components/emblems/OrbitEmblem.jsx";
 import CraterEmblem from "@/components/emblems/CraterEmblem.jsx";
 import LaunchEmblem from "@/components/emblems/LaunchEmblem.jsx";
@@ -44,27 +45,6 @@ function useIsDesktop() {
   }, []);
 
   return isDesktop;
-}
-
-function useCountdown(targetISO) {
-  const getLeft = () => {
-    const diff = Math.max(0, new Date(targetISO).getTime() - Date.now());
-    return {
-      days: Math.floor(diff / (1000 * 60 * 60 * 24)),
-      hours: Math.floor((diff / (1000 * 60 * 60)) % 24),
-      mins: Math.floor((diff / (1000 * 60)) % 60),
-      secs: Math.floor((diff / 1000) % 60),
-    };
-  };
-
-  const [left, setLeft] = useState(getLeft);
-
-  useEffect(() => {
-    const id = window.setInterval(() => setLeft(getLeft()), 1000);
-    return () => window.clearInterval(id);
-  }, [targetISO]);
-
-  return left;
 }
 
 function formatEventDateParts(iso) {
@@ -131,7 +111,6 @@ export default function Hero() {
   const heroRef = useRef(null);
   const shouldReduceMotion = useReducedMotion();
   const isDesktop = useIsDesktop();
-  const { days, hours, mins, secs } = useCountdown(EVENT.startISO);
 
   const enableScrollCascade = !shouldReduceMotion && isDesktop;
 
@@ -155,20 +134,18 @@ export default function Hero() {
     return [parts[0].toUpperCase(), parts.slice(1).join(" ").toUpperCase()];
   }, [EVENT.university]);
 
-  const pad = (n) => String(n).padStart(2, "0");
-
   return (
     <section
       ref={heroRef}
       id="top"
       aria-label="MoonHack 2.0 Hero"
-      className={`relative z-10 w-full bg-[#f2ede4] text-[#101318] overflow-x-clip ${
+      className={`relative z-10 w-full bg-[#f2ede4] text-[#101318] overflow-clip ${
         enableScrollCascade ? "lg:h-[150svh]" : ""
       }`}
     >
       <div
-        className={`relative flex min-h-[100svh] w-full flex-col justify-between gap-10 px-5 pb-8 pt-24 sm:px-8 sm:pb-10 sm:pt-28 md:gap-8 lg:pb-10 lg:pt-24 xl:pb-12 xl:pt-28 ${
-          enableScrollCascade ? "lg:sticky lg:top-0 lg:h-[100svh]" : ""
+        className={`relative flex min-h-[100svh] w-full flex-col justify-between gap-8 px-5 pb-8 pt-24 sm:px-8 sm:pb-10 sm:pt-28 md:gap-8 lg:gap-6 lg:pb-8 lg:pt-20 xl:pb-10 xl:pt-24 ${
+          enableScrollCascade ? "lg:sticky lg:top-0 lg:min-h-[100svh]" : ""
         }`}
       >
         {/* Top Editorial Lockup */}
@@ -210,15 +187,15 @@ export default function Hero() {
                   initial={
                     shouldReduceMotion
                       ? false
-                      : { opacity: 0, y: 26, rotate: -12, scale: 0.94 }
+                      : { opacity: 0, y: 22, scale: 0.96 }
                   }
-                  animate={{ opacity: 1, y: 0, rotate: -7, scale: 1 }}
+                  animate={{ opacity: 1, y: 0, scale: 1 }}
                   transition={{
-                    duration: shouldReduceMotion ? 0 : 0.72,
-                    delay: shouldReduceMotion ? 0 : 0.16,
+                    duration: shouldReduceMotion ? 0 : 0.68,
+                    delay: shouldReduceMotion ? 0 : 0.14,
                     ease: EASE_EDITORIAL,
                   }}
-                  className="-ml-[0.04em] mb-[0.06em] inline-block origin-bottom-left pr-2 font-display text-[clamp(2.85rem,9.6vw,6.8rem)] font-bold italic leading-[0.78] tracking-[-0.06em] text-[#a94208] sm:text-[clamp(3.6rem,9vw,6.8rem)] lg:text-[clamp(3.55rem,7.1vw,6.95rem)] lg:-translate-y-[0.14em]"
+                  className="ml-[0.12em] inline-block font-display text-[clamp(2.9rem,9.6vw,6.8rem)] font-bold not-italic leading-[0.84] tracking-[-0.04em] text-[#f07c2e] sm:text-[clamp(3.65rem,9vw,6.8rem)] lg:text-[clamp(3.6rem,7.1vw,6.95rem)]"
                 >
                   2.0
                 </motion.span>
@@ -262,7 +239,7 @@ export default function Hero() {
               aria-label={EVENT.dateLabel}
               className="font-display text-[clamp(1.85rem,5.4vw,3.15rem)] font-bold uppercase leading-[0.94] tracking-[-0.03em] lg:text-[clamp(2rem,3.35vw,3.15rem)]"
             >
-              <span className="text-[#a94208]">{dateParts.dayMonth}</span>{" "}
+              <span className="text-[#f07c2e]">{dateParts.dayMonth}</span>{" "}
               <span className="text-[#101318]">{dateParts.year}</span>
             </p>
 
@@ -279,50 +256,13 @@ export default function Hero() {
               )}
             </p>
 
-            {/* Compact Live Countdown Inline Row */}
-            <div
-              role="timer"
-              aria-live="off"
-              aria-label={`Countdown to ${EVENT.name}`}
-              className="mt-5 inline-flex items-center gap-2 border-y border-[#101318]/15 py-2 font-mono text-xs font-bold uppercase tracking-[0.08em] text-[#101318] tabular-nums sm:mt-6 sm:text-[13px]"
-            >
-              <span className="mr-1 text-[11px] font-medium tracking-[0.16em] text-[#49505a]">
-                T−
-              </span>
-              <span>
-                {pad(days)}
-                <span className="ml-0.5 text-[11px] font-medium text-[#49505a]">
-                  D
-                </span>
-              </span>
-              <span aria-hidden="true" className="text-[#49505a]/70">
-                :
-              </span>
-              <span>
-                {pad(hours)}
-                <span className="ml-0.5 text-[11px] font-medium text-[#49505a]">
-                  H
-                </span>
-              </span>
-              <span aria-hidden="true" className="text-[#49505a]/70">
-                :
-              </span>
-              <span>
-                {pad(mins)}
-                <span className="ml-0.5 text-[11px] font-medium text-[#49505a]">
-                  M
-                </span>
-              </span>
-              <span aria-hidden="true" className="text-[#49505a]/70">
-                :
-              </span>
-              <span>
-                {pad(secs)}
-                <span className="ml-0.5 text-[11px] font-medium text-[#49505a]">
-                  S
-                </span>
-              </span>
-            </div>
+            {/* Rolling Odometer Countdown Timer to 30 Jan 2027 */}
+            <LunarCountdown
+              targetISO={EVENT.startISO}
+              variant="light"
+              label={`Countdown to ${EVENT.name}`}
+              className="mt-5 max-w-sm sm:mt-6"
+            />
 
             {/* CTAs */}
             <div className="mt-5 flex flex-wrap items-center justify-center gap-x-6 gap-y-3 sm:mt-6 lg:justify-end">
