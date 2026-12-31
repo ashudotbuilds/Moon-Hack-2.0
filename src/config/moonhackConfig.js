@@ -317,3 +317,53 @@ export const CONTACTS = [
     ],
   },
 ];
+
+export const FACULTY_MENTORS = [
+  {
+    id: "fac-1",
+    name: "Dr. Latika Jindal",
+    role: "Convenor",
+    photo: "/photos/latikajindal.webp",
+  },
+  {
+    id: "fac-2",
+    name: "Dr. Sonu Kumar",
+    role: "Convenor",
+    photo: "/photos/sonukumar.webp",
+  },
+  {
+    id: "fac-3",
+    name: "Prof. Hemant Pal",
+    role: "Co-Convenor",
+    photo: "/photos/hemant-pal.webp",
+  },
+  {
+    id: "fac-4",
+    name: "Prof. Shivani Patnaha",
+    role: "Co-Convenor",
+    photo: "/photos/shivanipatnaha.webp",
+  },
+];
+
+export const CORE_ORGANISERS = [
+  { id: "core-1", name: "Atharv Untwale", photo: "/photos/atharvuntwale.png" },
+  { id: "core-2", name: "Tanish Mishra", photo: "/photos/tanishmishra.png" },
+  { id: "core-3", name: "Aditi Agrahari", photo: "/photos/aditi-agrahari.jpg" },
+  { id: "core-4", name: "Anushka Sharma", photo: "/photos/anushkasharma.png" },
+  { id: "core-5", name: "Tanishka Agrawal", photo: "" },
+  { id: "core-6", name: "Drashti Singh", photo: "/photos/drashtisingh.png" },
+  { id: "core-7", name: "Anurag Tiwari", photo: "/photos/anuragtiwari.png" },
+  { id: "core-8", name: "Tarang Choure", photo: "/photos/tarangchoure.jpg" },
+  { id: "core-9", name: "Pawni Majawadia", photo: "/photos/pawni.png" },
+  { id: "core-10", name: "Ayush Jaiswal", photo: "/photos/ayushjaiswal.jpeg" },
+  { id: "core-11", name: "Ayush Kumar", photo: "/photos/ayushkumar.jpg" },
+  { id: "core-12", name: "Kopal Hedau", photo: "/photos/kopalhedau.png" },
+  { id: "core-13", name: "Sabhyata Jain", photo: "/photos/sabhyatajain.jpg" },
+  { id: "core-14", name: "Priyanshi Maheshwari", photo: "/photos/priyanshimaheshwari.jpeg" },
+  { id: "core-15", name: "Vedant Beohar", photo: "/photos/vedantbehore.png" },
+  { id: "core-16", name: "Ashutosh Singh", photo: "/photos/ashutoshsingh.jpg" },
+  { id: "core-17", name: "Jaisal Gohar", photo: "/photos/jaisalgohar.jpg" },
+  { id: "core-18", name: "Dakshita Sharma", photo: "" },
+  { id: "core-19", name: "Anshita Hedau", photo: "" },
+  { id: "core-20", name: "Vidhi Jain", photo: "" },
+];
