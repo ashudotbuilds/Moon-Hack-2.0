@@ -40,8 +40,17 @@ export function OrbitEmblem({ className = "w-full h-full" }) {
 
       <rect x="188" y="188" width="32" height="30" rx="5" fill="#f07c2e" />
       <rect x="191" y="191" width="26" height="24" rx="3" stroke="#101318" strokeWidth="1.5" />
-      <path d="M197 209 L200.8 197 L204.6 209 M198.2 205.2 H203.4" stroke="#101318" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
-      <path d="M210 197 V209" stroke="#101318" strokeWidth="2" strokeLinecap="round" />
+      <text
+        x="204"
+        y="208"
+        textAnchor="middle"
+        fill="#101318"
+        fontSize="14"
+        fontWeight="700"
+        fontFamily="'JetBrains Mono', monospace"
+      >
+        01
+      </text>
     </svg>
   );
 }

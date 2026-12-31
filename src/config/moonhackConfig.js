@@ -327,21 +327,21 @@ export const FACULTY_MENTORS = [
   },
   {
     id: "fac-2",
-    name: "Dr. Sonu Kumar",
-    role: "Convenor",
-    photo: "/photos/sonukumar.webp",
+    name: "",
+    role: "",
+    photo: "",
   },
   {
     id: "fac-3",
-    name: "Prof. Hemant Pal",
-    role: "Co-Convenor",
-    photo: "/photos/hemant-pal.webp",
+    name: "",
+    role: "",
+    photo: "",
   },
   {
     id: "fac-4",
-    name: "Prof. Shivani Patnaha",
-    role: "Co-Convenor",
-    photo: "/photos/shivanipatnaha.webp",
+    name: "",
+    role: "",
+    photo: "",
   },
 ];
 

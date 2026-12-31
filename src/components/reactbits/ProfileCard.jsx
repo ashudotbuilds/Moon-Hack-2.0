@@ -345,13 +345,34 @@ const ProfileCard = ({
             <span className="profile-card__holo-shift" />
           </span>
           {avatarUrl ? (
-            <img className="profile-card__photo" src={avatarUrl} alt={name || ''} loading="lazy" draggable={false} />
+            <img
+              className="profile-card__photo"
+              src={avatarUrl}
+              alt={
+                name
+                  ? `Portrait of ${name}${title ? `, ${title}` : ''}`
+                  : 'Organiser portrait'
+              }
+              loading="lazy"
+              draggable={false}
+            />
           ) : (
-            <div className="profile-card__placeholder" aria-label={`${name || 'Member'} portrait placeholder`}>
-              <span className="profile-card__initials" aria-hidden="true">
-                {getInitials(name)}
+            <div
+              className="profile-card__placeholder"
+              aria-label={
+                name
+                  ? `${name} portrait placeholder — image coming soon`
+                  : 'Blank portrait slot — image coming soon'
+              }
+            >
+              {name && (
+                <span className="profile-card__initials" aria-hidden="true">
+                  {getInitials(name)}
+                </span>
+              )}
+              <span className="profile-card__placeholder-label">
+                {name ? 'Photo Soon' : 'Coming Soon'}
               </span>
-              <span className="profile-card__placeholder-label">Photo Soon</span>
             </div>
           )}
           {(name || title) && (

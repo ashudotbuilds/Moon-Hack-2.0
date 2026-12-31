@@ -66,6 +66,26 @@ export default function App() {
   }, []);
 
   useEffect(() => {
+    if (typeof window === "undefined") return;
+
+    if ("scrollRestoration" in window.history) {
+      window.history.scrollRestoration = "manual";
+    }
+
+    if (getRoute() === "home") {
+      const hash = window.location.hash || "";
+      if (hash !== "#top") {
+        window.history.replaceState(
+          null,
+          "",
+          `${window.location.pathname}${window.location.search}#top`,
+        );
+      }
+      window.scrollTo(0, 0);
+    }
+  }, []);
+
+  useEffect(() => {
     if (route === "organisers") {
       window.scrollTo(0, 0);
       return;

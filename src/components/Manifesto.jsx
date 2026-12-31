@@ -206,6 +206,42 @@ export default function Manifesto() {
             </InlineEmblem>
           </span>
         </motion.h2>
+
+        {/* Official organiser & festival logos */}
+        <motion.div
+          initial={shouldReduceMotion ? { opacity: 1, y: 0 } : { opacity: 0, y: 12 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true, amount: "some" }}
+          transition={
+            shouldReduceMotion
+              ? { duration: 0 }
+              : { duration: 0.55, delay: 0.14, ease: EASE_EDITORIAL }
+          }
+          aria-label="Organised by Medicaps University, Moonstone 2027, and Techno Clubs"
+          className="mx-auto mt-12 flex flex-wrap items-center justify-center gap-x-8 gap-y-5 border-t border-white/15 pt-8 sm:mt-14 sm:gap-x-12 sm:pt-10"
+        >
+          <img
+            src="/assets/logos/medicaps-university.png"
+            alt="Medicaps University"
+            loading="lazy"
+            decoding="async"
+            className="h-8 w-auto select-none object-contain opacity-90 invert sm:h-10"
+          />
+          <img
+            src="/assets/logos/moonstone-4.png"
+            alt="Moonstone 2027"
+            loading="lazy"
+            decoding="async"
+            className="h-7 w-auto select-none object-contain sm:h-9"
+          />
+          <img
+            src="/assets/logos/techno-clubs.png"
+            alt="Techno Clubs, Medicaps University"
+            loading="lazy"
+            decoding="async"
+            className="h-11 w-auto select-none object-contain opacity-90 invert sm:h-12"
+          />
+        </motion.div>
       </div>
     </section>
   );

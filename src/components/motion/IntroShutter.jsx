@@ -6,7 +6,7 @@ import MagicRings from "@/components/reactbits/MagicRings.jsx";
 const EASE_EDITORIAL = [0.22, 1, 0.36, 1];
 const EASE_CURTAIN = [0.76, 0, 0.24, 1];
 
-const MOONSTONE_NEON_COLORS = ["#38d9f5", "#f07c2e"];
+const MOONSTONE_NEON_COLORS = ["#93c5fd", "#2563eb"];
 
 /**
  * Refined, GPU-only split-curtain preloader for MoonHack 2.0 (~3.6s hold).
@@ -34,6 +34,43 @@ export function IntroShutter() {
     };
   }, [prefersReducedMotion]);
 
+  useEffect(() => {
+    if (prefersReducedMotion || phase >= 2) {
+      return undefined;
+    }
+
+    const prevHtmlOverflow = document.documentElement.style.overflow;
+    const prevBodyOverflow = document.body.style.overflow;
+    const prevHtmlOverscroll = document.documentElement.style.overscrollBehavior;
+    document.documentElement.style.overflow = "hidden";
+    document.body.style.overflow = "hidden";
+    document.documentElement.style.overscrollBehavior = "none";
+
+    const blockKeys = (event) => {
+      if (
+        event.key === "ArrowDown" ||
+        event.key === "ArrowUp" ||
+        event.key === "PageDown" ||
+        event.key === "PageUp" ||
+        event.key === "Space" ||
+        event.key === " " ||
+        event.key === "Home" ||
+        event.key === "End"
+      ) {
+        event.preventDefault();
+      }
+    };
+
+    window.addEventListener("keydown", blockKeys, { passive: false });
+
+    return () => {
+      document.documentElement.style.overflow = prevHtmlOverflow;
+      document.body.style.overflow = prevBodyOverflow;
+      document.documentElement.style.overscrollBehavior = prevHtmlOverscroll;
+      window.removeEventListener("keydown", blockKeys);
+    };
+  }, [prefersReducedMotion, phase]);
+
   if (prefersReducedMotion || phase >= 3) {
     return null;
   }
@@ -46,7 +83,7 @@ export function IntroShutter() {
       aria-hidden="true"
       role="presentation"
       className={`fixed inset-0 z-[100] h-[100svh] w-screen overflow-hidden ${
-        isParting ? "pointer-events-none" : "pointer-events-auto"
+        isParting ? "pointer-events-none" : "pointer-events-auto touch-none overscroll-none"
       }`}
     >
       {/* Top solid curtain panel (pure transform, zero clip-path) */}
@@ -92,8 +129,8 @@ export function IntroShutter() {
           className="pointer-events-none absolute inset-0"
         >
           <MagicRings
-            color="#f07c2e"
-            colorTwo="#38d9f5"
+            color="#1e40af"
+            colorTwo="#60a5fa"
             motion="ripple"
             ringCount={6}
             speed={1.25}
@@ -138,7 +175,7 @@ export function IntroShutter() {
         {/* Hairline loading rule */}
         <div className="pointer-events-none relative z-10 mt-2 h-px w-44 overflow-hidden bg-[#f2ede4]/15 sm:w-56">
           <motion.div
-            className="h-full w-full origin-left bg-[#f07c2e] will-change-transform"
+            className="h-full w-full origin-left bg-[#60a5fa] will-change-transform"
             initial={{ scaleX: 0 }}
             animate={{ scaleX: 1 }}
             transition={{ duration: 3.0, ease: EASE_EDITORIAL }}

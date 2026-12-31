@@ -42,8 +42,17 @@ export function CraterEmblem({ className = "w-full h-full" }) {
 
       <rect x="188" y="188" width="32" height="30" rx="5" fill="#f07c2e" />
       <rect x="191" y="191" width="26" height="24" rx="3" stroke="#101318" strokeWidth="1.5" />
-      <rect x="196" y="197" width="6.5" height="12" rx="2.5" stroke="#101318" strokeWidth="1.9" />
-      <path d="M206.5 199.5 C206.5 197.5 212 197.5 212 199.8 C212 202.5 206.5 205.5 206.5 209 H212.5" stroke="#101318" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" />
+      <text
+        x="204"
+        y="208"
+        textAnchor="middle"
+        fill="#101318"
+        fontSize="14"
+        fontWeight="700"
+        fontFamily="'JetBrains Mono', monospace"
+      >
+        02
+      </text>
     </svg>
   );
 }

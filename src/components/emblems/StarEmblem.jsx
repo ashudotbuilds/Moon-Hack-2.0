@@ -32,8 +32,17 @@ export function StarEmblem({ className = "w-full h-full" }) {
 
       <rect x="188" y="188" width="32" height="30" rx="5" fill="#f07c2e" />
       <rect x="191" y="191" width="26" height="24" rx="3" stroke="#101318" strokeWidth="1.5" />
-      <path d="M196.5 199.5 C196.5 197.5 202 197.5 202 199.8 C202 202.5 196.5 205.5 196.5 209 H202.5" stroke="#101318" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" />
-      <path d="M206 197.5 H212.5 L207.8 209" stroke="#101318" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" />
+      <text
+        x="204"
+        y="208"
+        textAnchor="middle"
+        fill="#101318"
+        fontSize="14"
+        fontWeight="700"
+        fontFamily="'JetBrains Mono', monospace"
+      >
+        05
+      </text>
     </svg>
   );
 }

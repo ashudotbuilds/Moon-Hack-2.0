@@ -245,7 +245,7 @@ function ScrollRevealParagraphs({ paragraphs, totalTokens, className }) {
   const containerRef = useRef(null);
   const { scrollYProgress } = useScroll({
     target: containerRef,
-    offset: ["start 0.85", "end 0.5"],
+    offset: ["start 0.92", "end 0.72"],
   });
   const smoothProgress = useSpring(scrollYProgress, SCROLL_SPRING);
 

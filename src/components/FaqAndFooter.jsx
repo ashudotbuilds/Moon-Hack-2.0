@@ -348,6 +348,34 @@ export function Footer() {
           </div>
         </div>
 
+        {/* Official Partner Logos */}
+        <div
+          aria-label="Medicaps University, Moonstone 2027, and Techno Clubs"
+          className="mx-auto mt-12 flex max-w-2xl flex-wrap items-center justify-center gap-x-8 gap-y-5 border-t border-[#101318]/12 pt-10 sm:mt-14 sm:gap-x-12"
+        >
+          <img
+            src="/assets/logos/medicaps-university.png"
+            alt="Medicaps University"
+            loading="lazy"
+            decoding="async"
+            className="h-8 w-auto select-none object-contain opacity-85 brightness-0 sm:h-9"
+          />
+          <img
+            src="/assets/logos/moonstone-3.png"
+            alt="Moonstone 2027"
+            loading="lazy"
+            decoding="async"
+            className="h-7 w-auto select-none object-contain sm:h-9"
+          />
+          <img
+            src="/assets/logos/techno-clubs.png"
+            alt="Techno Clubs, Medicaps University"
+            loading="lazy"
+            decoding="async"
+            className="h-11 w-auto select-none object-contain opacity-90 sm:h-12"
+          />
+        </div>
+
         {/* Copyright */}
         <div className="mt-12 flex flex-col items-center gap-4 sm:mt-14">
           <p className="flex flex-wrap items-center justify-center gap-x-2.5 gap-y-1.5 font-body text-[13px] tracking-[0.01em] text-[#49505a]">
@@ -382,7 +410,7 @@ export function Footer() {
               className="rounded-full border border-[#101318]/15 bg-[#101318]/[0.035] px-2.5 py-1 font-mono text-[11px] font-medium uppercase tracking-[0.14em] text-[#49505a]"
               frameClassName="-inset-0.5"
             >
-              V.01
+              V3.1.3
             </TechDragBox>
           </div>
         </div>

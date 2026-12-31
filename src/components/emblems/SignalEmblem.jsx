@@ -40,8 +40,17 @@ export function SignalEmblem({ className = "w-full h-full" }) {
 
       <rect x="188" y="188" width="32" height="30" rx="5" fill="#f07c2e" />
       <rect x="191" y="191" width="26" height="24" rx="3" stroke="#101318" strokeWidth="1.5" />
-      <rect x="196" y="197" width="6.5" height="12" rx="2.5" stroke="#101318" strokeWidth="1.9" />
-      <path d="M206.5 198.8 C206.5 197.2 212 197.2 212 199.6 C212 201.6 209.5 202.6 208 202.8 C210 203 212.5 204.2 212.5 206.2 C212.5 208.8 206.5 209.2 206.2 207.2" stroke="#101318" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" />
+      <text
+        x="204"
+        y="208"
+        textAnchor="middle"
+        fill="#101318"
+        fontSize="14"
+        fontWeight="700"
+        fontFamily="'JetBrains Mono', monospace"
+      >
+        04
+      </text>
     </svg>
   );
 }

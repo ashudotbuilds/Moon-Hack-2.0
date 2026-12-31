@@ -32,9 +32,19 @@ export function LaunchEmblem({ className = "w-full h-full" }) {
       <path d="M192 38 L194 45 L201 47 L194 49 L192 56 L190 49 L183 47 L190 45 Z" fill="#f2ede4" />
       <path d="M48 40 L49.5 45 L54.5 46.5 L49.5 48 L48 53 L46.5 48 L41.5 46.5 L46.5 45 Z" fill="#101318" />
 
-      <rect x="24" y="156" width="22" height="44" rx="4" fill="#f2ede4" />
-      <rect x="31" y="164" width="8" height="12" rx="3" stroke="#101318" strokeWidth="1.9" />
-      <path d="M38 182 V192 M32 182 V187.5 H38" stroke="#101318" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" />
+      <rect x="188" y="188" width="32" height="30" rx="5" fill="#f2ede4" />
+      <rect x="191" y="191" width="26" height="24" rx="3" stroke="#101318" strokeWidth="1.5" />
+      <text
+        x="204"
+        y="208"
+        textAnchor="middle"
+        fill="#101318"
+        fontSize="14"
+        fontWeight="700"
+        fontFamily="'JetBrains Mono', monospace"
+      >
+        03
+      </text>
     </svg>
   );
 }
