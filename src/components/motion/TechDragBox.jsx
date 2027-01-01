@@ -16,12 +16,10 @@ const SPECKS = [
   { right: -10, bottom: 11, width: 5, height: 5 },
 ];
 
-const MAX_PULL = 26;
-
 /**
- * Tactile spring-back Tech measurement wrapper.
- * Uses GSAP quickTo directly on the DOM node (zero React re-renders per frame)
- * and springs cleanly back to origin on release so navigation links stay usable.
+ * Free-form draggable Tech measurement wrapper (zero React re-renders via GSAP).
+ * Elements stay wherever visitors drop them, and glide smoothly back to (0, 0)
+ * whenever the footer's "Reset Layout" event (`moonhack:footer-reset`) fires.
  */
 export default function TechDragBox({
   children,
@@ -31,33 +29,34 @@ export default function TechDragBox({
   dragEnabled = true,
 }) {
   const elRef = useRef(null);
-  const xToRef = useRef(null);
-  const yToRef = useRef(null);
+  const posRef = useRef({ x: 0, y: 0 });
   const dragRef = useRef(null);
   const justDraggedRef = useRef(false);
 
   useEffect(() => {
-    const el = elRef.current;
-    if (!el) return undefined;
-    xToRef.current = gsap.quickTo(el, "x", { duration: 0.12, ease: "power2.out" });
-    yToRef.current = gsap.quickTo(el, "y", { duration: 0.12, ease: "power2.out" });
+    const onReset = () => {
+      posRef.current = { x: 0, y: 0 };
+      const el = elRef.current;
+      if (!el) return;
+      const reduce = window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
+      gsap.to(el, {
+        x: 0,
+        y: 0,
+        duration: reduce ? 0 : 0.55,
+        ease: "power3.out",
+        overwrite: true,
+      });
+    };
+
+    window.addEventListener("moonhack:footer-reset", onReset);
     return () => {
-      gsap.killTweensOf(el);
+      window.removeEventListener("moonhack:footer-reset", onReset);
+      if (elRef.current) gsap.killTweensOf(elRef.current);
     };
   }, []);
 
-  const isReducedMotion = () =>
-    typeof window !== "undefined" &&
-    window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
-
-  const rubberband = (delta) => {
-    const sign = delta < 0 ? -1 : 1;
-    const abs = Math.abs(delta);
-    return sign * ((abs * MAX_PULL * 0.55) / (MAX_PULL + 0.55 * abs));
-  };
-
   const handlePointerDown = (event) => {
-    if (!dragEnabled || isReducedMotion()) return;
+    if (!dragEnabled) return;
     if (event.pointerType === "mouse" && event.button !== 0) return;
     if (dragRef.current) return;
     justDraggedRef.current = false;
@@ -65,6 +64,8 @@ export default function TechDragBox({
       id: event.pointerId,
       startX: event.clientX,
       startY: event.clientY,
+      originX: posRef.current.x,
+      originY: posRef.current.y,
       moved: false,
     };
     try {
@@ -82,11 +83,16 @@ export default function TechDragBox({
     if (!drag.moved && Math.hypot(dx, dy) > 4) {
       drag.moved = true;
       elRef.current?.classList.add("is-dragging");
+      window.dispatchEvent(new Event("moonhack:footer-moved"));
     }
     if (!drag.moved) return;
     event.preventDefault();
-    xToRef.current?.(rubberband(dx));
-    yToRef.current?.(rubberband(dy));
+    const nextX = drag.originX + dx;
+    const nextY = drag.originY + dy;
+    posRef.current = { x: nextX, y: nextY };
+    if (elRef.current) {
+      gsap.set(elRef.current, { x: nextX, y: nextY });
+    }
   };
 
   const handlePointerEnd = (event) => {
@@ -94,17 +100,7 @@ export default function TechDragBox({
     if (!drag || drag.id !== event.pointerId) return;
     if (drag.moved) justDraggedRef.current = true;
     dragRef.current = null;
-    const el = elRef.current;
-    el?.classList.remove("is-dragging");
-    if (el) {
-      gsap.to(el, {
-        x: 0,
-        y: 0,
-        duration: 0.5,
-        ease: "power3.out",
-        overwrite: true,
-      });
-    }
+    elRef.current?.classList.remove("is-dragging");
     try {
       event.currentTarget.releasePointerCapture(event.pointerId);
     } catch {

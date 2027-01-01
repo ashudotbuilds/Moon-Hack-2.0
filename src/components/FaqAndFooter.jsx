@@ -1,6 +1,6 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { motion, useReducedMotion } from "framer-motion";
-import { Globe, Instagram, Mail, MapPin, Plus } from "lucide-react";
+import { Globe, Instagram, Mail, MapPin, Plus, RotateCcw } from "lucide-react";
 import { EVENT, FAQS } from "@/config/moonhackConfig.js";
 import TechText from "@/components/reactbits/TechText.jsx";
 import ShapeGrid from "@/components/reactbits/ShapeGrid.jsx";
@@ -271,6 +271,21 @@ export function FaqSection() {
 
 export function Footer() {
   const shouldReduceMotion = useReducedMotion();
+  const [hasMoved, setHasMoved] = useState(false);
+  const [resetCount, setResetCount] = useState(0);
+
+  useEffect(() => {
+    const onMoved = () => setHasMoved(true);
+    window.addEventListener("moonhack:footer-moved", onMoved);
+    return () => window.removeEventListener("moonhack:footer-moved", onMoved);
+  }, []);
+
+  const handleResetLayout = () => {
+    window.dispatchEvent(new Event("moonhack:footer-reset"));
+    setResetCount((c) => c + 1);
+    setHasMoved(false);
+  };
+
   const mapUrl = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(
     EVENT.venue
   )}`;
@@ -354,6 +369,7 @@ export function Footer() {
             <span className="sr-only">MoonHack 2.0</span>
             <div className="h-[clamp(7rem,18vw,13.5rem)] w-full max-w-[1040px]">
               <TechText
+                key={resetCount}
                 text="MOONHACK 2.0"
                 fontFamily="'Archivo', 'Bricolage Grotesque', sans-serif"
                 fontWeight={700}
@@ -381,7 +397,7 @@ export function Footer() {
                 NAVIGATION
               </TechDragBox>
             </h2>
-            <ul className="mt-6 flex flex-wrap items-center justify-center gap-x-7 gap-y-4 sm:mt-7 sm:gap-x-10 lg:gap-x-14">
+            <ul className="mt-6 flex flex-wrap items-center justify-center gap-x-6 gap-y-4 sm:mt-7 sm:gap-x-8 lg:gap-x-9">
               {FOOTER_LINKS.map((link) => (
                 <li key={link.label}>
                   <a
@@ -489,6 +505,19 @@ export function Footer() {
               >
                 V3.6.4
               </TechDragBox>
+              <button
+                type="button"
+                onClick={handleResetLayout}
+                title="Drag any footer item freely — click to reset positions"
+                className={`focus-ring tactile-press inline-flex items-center gap-1.5 rounded-full border px-3 py-1 font-mono text-xs font-semibold uppercase tracking-[0.1em] transition-colors duration-150 ${
+                  hasMoved
+                    ? "border-[#101318] bg-[#101318] text-[#f2ede4] hover:bg-[#f07c2e] hover:border-[#f07c2e] hover:text-[#101318]"
+                    : "border-[#101318]/20 bg-[#f2ede4] text-[#49505a] hover:border-[#101318] hover:text-[#101318]"
+                }`}
+              >
+                <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
+                <span>Reset Layout</span>
+              </button>
             </div>
           </div>
         </div>

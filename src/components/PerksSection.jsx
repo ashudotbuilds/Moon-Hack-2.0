@@ -22,7 +22,6 @@ const CARD_PALETTES = [
     ink: "text-[#f2ede4]",
     body: "text-[#cdd6df]",
     iconBox: "bg-[#f2ede4] text-[#08253a]",
-    code: "text-[#38d9f5]",
     isDark: true,
     spotlight: "#38d9f5",
   },
@@ -32,7 +31,6 @@ const CARD_PALETTES = [
     ink: "text-[#08253a]",
     body: "text-[#163142]",
     iconBox: "bg-[#0a4f61] text-[#f2ede4]",
-    code: "text-[#0a4f61]",
     isDark: false,
   },
   {
@@ -41,7 +39,6 @@ const CARD_PALETTES = [
     ink: "text-[#101318]",
     body: "text-[#49505a]",
     iconBox: "bg-[#101318] text-[#f2ede4]",
-    code: "text-[#a94208]",
     isDark: false,
   },
   {
@@ -50,7 +47,6 @@ const CARD_PALETTES = [
     ink: "text-[#f2ede4]",
     body: "text-[#e3edf0]",
     iconBox: "bg-[#f2ede4] text-[#0a4f61]",
-    code: "text-[#f2ede4]",
     isDark: true,
     spotlight: "#f2ede4",
   },
@@ -63,30 +59,28 @@ function PerkCard({ perk, index, shouldReduceMotion }) {
   const isPrizes = perk.code === "03";
 
   const content = (
-    <div className="relative z-10 flex h-full flex-col justify-between p-6 md:p-7">
-      <div>
-        <div className="flex items-start justify-between gap-4">
-          <span
-            aria-hidden="true"
-            className={`inline-flex h-12 w-12 shrink-0 items-center justify-center rounded-xl ${palette.iconBox}`}
-          >
-            <Icon className="h-5 w-5" strokeWidth={2} />
-          </span>
-        </div>
-
-        <h3 className="mt-5 font-display text-2xl font-semibold leading-[1.12] tracking-[-0.02em] sm:text-[1.65rem]">
-          {perk.title}
-        </h3>
+    <div className="relative z-10 flex h-full min-h-[250px] flex-col p-7">
+      <div className="flex items-center justify-between gap-3">
+        <span
+          aria-hidden="true"
+          className={`inline-flex h-12 w-12 shrink-0 items-center justify-center rounded-xl ${palette.iconBox}`}
+        >
+          <Icon className="h-5 w-5" strokeWidth={2} />
+        </span>
 
         {isPrizes && (
-          <span className="mt-3 inline-flex items-center gap-1.5 rounded-full bg-[#101318] px-3 py-1 font-mono text-[11px] font-bold uppercase tracking-[0.12em] text-[#f07c2e]">
-            Sealed Bounty &middot; Revealing Soon
+          <span className="inline-flex items-center rounded-full bg-[#101318] px-3 py-1 font-mono text-xs font-bold uppercase tracking-[0.08em] text-[#f07c2e]">
+            Revealing Soon
           </span>
         )}
       </div>
 
+      <h3 className="mt-5 font-display text-2xl font-semibold leading-[1.15] tracking-[-0.02em]">
+        {perk.title}
+      </h3>
+
       <p
-        className={`mt-6 font-body text-[0.9375rem] leading-relaxed sm:text-base ${palette.body}`}
+        className={`mt-3 font-body text-[0.95rem] leading-relaxed ${palette.body}`}
       >
         {description}
       </p>
@@ -118,6 +112,7 @@ function PerkCard({ perk, index, shouldReduceMotion }) {
             style={{
               "--spotlight-card-surface": palette.surfaceHex,
               "--spotlight-card-border": "rgba(242, 237, 228, 0.14)",
+              padding: 0,
             }}
             className={`h-full rounded-3xl ${palette.ink}`}
           >
@@ -156,41 +151,33 @@ function FlagshipStageCard({ index, shouldReduceMotion }) {
           target="_blank"
           rel="noopener noreferrer"
           data-cursor="target"
-          className="focus-ring tactile-press group flex h-full flex-col justify-between rounded-3xl border border-[#101318]/15 bg-[#f07c2e] p-6 text-[#101318] transition-colors duration-200 hover:bg-[#f2ede4] md:p-7"
+          className="focus-ring tactile-press group flex h-full min-h-[250px] flex-col rounded-3xl border border-[#101318]/15 bg-[#f07c2e] p-7 text-[#101318] transition-colors duration-200 hover:bg-[#f2ede4]"
         >
-          <div>
-            <div className="flex items-start justify-between gap-4">
-              <span
-                aria-hidden="true"
-                className="inline-flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-[#101318] text-[#f2ede4]"
-              >
-                <ArrowUpRight className="h-5 w-5 transition-transform duration-200 group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />
-              </span>
-              <span className="font-mono text-[11px] font-bold uppercase tracking-[0.16em] text-[#101318]">
-                05
-              </span>
-            </div>
+          <span
+            aria-hidden="true"
+            className="inline-flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-[#101318] text-[#f2ede4]"
+          >
+            <ArrowUpRight className="h-5 w-5 transition-transform duration-200 group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />
+          </span>
 
-            <h3 className="mt-5 font-display text-2xl font-bold leading-[1.12] tracking-[-0.02em] sm:text-[1.65rem]">
-              Campus Flagship Stage
-            </h3>
-          </div>
+          <h3 className="mt-5 font-display text-2xl font-bold leading-[1.15] tracking-[-0.02em]">
+            Campus Flagship Stage
+          </h3>
 
-          <div className="mt-6 space-y-4">
-            <p className="font-body text-[0.9375rem] leading-relaxed text-[#101318]/90 sm:text-base">
-              Demo your working prototype live at{" "}
-              {EVENT?.university ?? "Medicaps University, Indore"} under{" "}
-              {EVENT?.umbrella ?? "Moonstone 2027"} and leave with real-world
-              portfolio proof.
-            </p>
-            <span className="inline-flex items-center gap-1.5 border-b border-[#101318]/40 pb-0.5 font-mono text-[11px] font-bold uppercase tracking-[0.14em] text-[#101318]">
-              <span>Claim your spot</span>
-              <ArrowUpRight
-                className="h-3.5 w-3.5 transition-transform duration-200 group-hover:-translate-y-0.5 group-hover:translate-x-0.5"
-                aria-hidden="true"
-              />
-            </span>
-          </div>
+          <p className="mt-3 font-body text-[0.95rem] leading-relaxed text-[#101318]/90">
+            Demo your working prototype live at{" "}
+            {EVENT?.university ?? "Medicaps University, Indore"} under{" "}
+            {EVENT?.umbrella ?? "Moonstone 2027"} and leave with real-world
+            portfolio proof.
+          </p>
+
+          <span className="mt-auto pt-5 inline-flex w-fit items-center gap-1.5 border-b border-[#101318]/40 pb-0.5 font-mono text-xs font-bold uppercase tracking-[0.12em] text-[#101318]">
+            <span>Claim your spot</span>
+            <ArrowUpRight
+              className="h-3.5 w-3.5 transition-transform duration-200 group-hover:-translate-y-0.5 group-hover:translate-x-0.5"
+              aria-hidden="true"
+            />
+          </span>
         </a>
       </TactileTilt>
     </motion.div>

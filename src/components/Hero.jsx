@@ -282,16 +282,6 @@ export default function Hero() {
         {/* Architectural 3D Orbital Rings + Indore Coordinates */}
         <HeroOrbitalBackdrop />
 
-        {/* Subtle Swiss Flight-Plan Header Margin Strip */}
-        <div
-          aria-hidden="true"
-          className="relative z-10 mx-auto hidden w-full max-w-7xl items-center justify-between border-b border-[#101318]/12 pb-2.5 font-mono text-[11px] font-medium uppercase tracking-[0.16em] text-[#49505a] lg:flex"
-        >
-          <span>MISSION // MH-02 &middot; {EVENT.umbrella}</span>
-          <span>HOST // {EVENT.host} &middot; {EVENT.university}</span>
-          <span>INDORE &middot; 22.6209&deg; N / 75.8036&deg; E</span>
-        </div>
-
         {/* Top Editorial Lockup */}
         <motion.div
           style={

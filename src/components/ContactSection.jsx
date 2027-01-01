@@ -251,15 +251,15 @@ export function ContactSection() {
                         return (
                           <li
                             key={person.name}
-                            className={`flex flex-wrap items-center justify-between gap-2.5 py-4 ${style.rule}`}
+                            className={`flex flex-col gap-2 py-4 ${style.rule}`}
                           >
-                            <div className="min-w-0">
+                            <div className="flex items-baseline justify-between gap-2">
                               <div className="font-display text-[17px] font-semibold leading-tight tracking-[-0.01em]">
                                 {person.name}
                               </div>
                               {person.role && (
                                 <div
-                                  className={`mt-1 font-mono text-[11px] uppercase tracking-[0.12em] ${style.muted}`}
+                                  className={`font-mono text-xs uppercase tracking-[0.08em] ${style.muted}`}
                                 >
                                   {person.role}
                                 </div>
@@ -267,7 +267,7 @@ export function ContactSection() {
                             </div>
 
                             {hasPhone ? (
-                              <div className="flex items-center gap-1.5">
+                              <div className="flex items-center justify-between gap-2">
                                 <a
                                   href={`tel:${sanitizeTel(person.phone)}`}
                                   className={`inline-flex shrink-0 items-center gap-1.5 font-mono text-xs font-semibold tabular-nums transition-colors ${style.phone}`}
@@ -286,7 +286,7 @@ export function ContactSection() {
                               </div>
                             ) : (
                               <span
-                                className={`shrink-0 rounded-full px-2.5 py-1 font-mono text-[11px] font-medium tracking-[0.06em] ${style.tba}`}
+                                className={`w-fit rounded-full px-2.5 py-1 font-mono text-xs font-medium tracking-[0.06em] ${style.tba}`}
                               >
                                 TBA
                               </span>
