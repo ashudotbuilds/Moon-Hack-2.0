@@ -362,7 +362,7 @@ export default function Hero() {
           <LunarReliefCanvas
             phaseOffset={hoveredPhase}
             eclipseProgress={eclipseProgress}
-            className="h-[250px] w-full max-w-[460px] sm:h-[320px] lg:h-[440px]"
+            className="h-[290px] w-full max-w-[520px] sm:h-[360px] lg:h-[460px]"
           />
         </div>
       </div>

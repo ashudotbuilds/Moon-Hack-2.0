@@ -1,151 +1,222 @@
 import { useEffect, useRef, useState } from "react";
 import * as THREE from "three";
 
-const VERTEX_SHADER = `
-  varying vec3 vObjPos;
-  varying vec3 vNormalWorld;
-  varying vec3 vViewPos;
+/**
+ * Deterministic PRNG so the lunar geography is consistent across renders.
+ */
+function mulberry32(seed) {
+  let a = seed >>> 0;
+  return function next() {
+    a |= 0;
+    a = (a + 0x6d2b79f5) | 0;
+    let t = Math.imul(a ^ (a >>> 15), 1 | a);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
 
-  void main() {
-    vObjPos = normalize(position);
-    vNormalWorld = normalize(normalMatrix * normal);
-    vec4 mvPos = modelViewMatrix * vec4(position, 1.0);
-    vViewPos = -mvPos.xyz;
-    gl_Position = projectionMatrix * mvPos;
-  }
-`;
+/**
+ * Generates realistic equirectangular lunar albedo + bump textures on offscreen canvases:
+ * - Soft organic lunar maria (basalt seas)
+ * - Genuine circular impact craters (bowl depression, raised rim, faint ejecta)
+ * - Subtle powdery regolith micro-grain
+ */
+function createLunarTextures() {
+  const width = 1024;
+  const height = 512;
 
-const FRAGMENT_SHADER = `
-  precision highp float;
+  const albedoCanvas = document.createElement("canvas");
+  albedoCanvas.width = width;
+  albedoCanvas.height = height;
+  const aCtx = albedoCanvas.getContext("2d");
 
-  uniform vec3 uLightDir;
-  uniform float uRoughness;
+  const bumpCanvas = document.createElement("canvas");
+  bumpCanvas.width = width;
+  bumpCanvas.height = height;
+  const bCtx = bumpCanvas.getContext("2d");
 
-  varying vec3 vObjPos;
-  varying vec3 vNormalWorld;
-  varying vec3 vViewPos;
+  const rand = mulberry32(20270130);
 
-  // Compact 3D Simplex Noise (Ashima Arts)
-  vec4 permute(vec4 x) { return mod(((x * 34.0) + 1.0) * x, 289.0); }
-  vec4 taylorInvSqrt(vec4 r) { return 1.79284291400159 - 0.85373472095314 * r; }
+  // 1. Base warm lunar highland regolith
+  aCtx.fillStyle = "#ddd6ca";
+  aCtx.fillRect(0, 0, width, height);
 
-  float snoise(vec3 v) {
-    const vec2 C = vec2(1.0 / 6.0, 1.0 / 3.0);
-    const vec4 D = vec4(0.0, 0.5, 1.0, 2.0);
-    vec3 i  = floor(v + dot(v, C.yyy));
-    vec3 x0 = v - i + dot(i, C.xxx);
-    vec3 g = step(x0.yzx, x0.xyz);
-    vec3 l = 1.0 - g;
-    vec3 i1 = min(g.xyz, l.zxy);
-    vec3 i2 = max(g.xyz, l.zxy);
-    vec3 x1 = x0 - i1 + C.xxx;
-    vec3 x2 = x0 - i2 + C.yyy;
-    vec3 x3 = x0 - D.yyy;
-    i = mod(i, 289.0);
-    vec4 p = permute(permute(permute(
-              i.z + vec4(0.0, i1.z, i2.z, 1.0))
-            + i.y + vec4(0.0, i1.y, i2.y, 1.0))
-            + i.x + vec4(0.0, i1.x, i2.x, 1.0));
-    float n_ = 1.0 / 7.0;
-    vec3 ns = n_ * D.wyz - D.xzx;
-    vec4 j = p - 49.0 * floor(p * ns.z * ns.z);
-    vec4 x_ = floor(j * ns.z);
-    vec4 y_ = floor(j - 7.0 * x_);
-    vec4 x = x_ * ns.x + ns.yyyy;
-    vec4 y = y_ * ns.x + ns.yyyy;
-    vec4 h = 1.0 - abs(x) - abs(y);
-    vec4 b0 = vec4(x.xy, y.xy);
-    vec4 b1 = vec4(x.zw, y.zw);
-    vec4 s0 = floor(b0) * 2.0 + 1.0;
-    vec4 s1 = floor(b1) * 2.0 + 1.0;
-    vec4 sh = -step(h, vec4(0.0));
-    vec4 a0 = b0.xzyw + s0.xzyw * sh.xxyy;
-    vec4 a1 = b1.xzyw + s1.xzyw * sh.zzww;
-    vec3 p0 = vec3(a0.xy, h.x);
-    vec3 p1 = vec3(a0.zw, h.y);
-    vec3 p2 = vec3(a1.xy, h.z);
-    vec3 p3 = vec3(a1.zw, h.w);
-    vec4 norm = taylorInvSqrt(vec4(dot(p0, p0), dot(p1, p1), dot(p2, p2), dot(p3, p3)));
-    p0 *= norm.x; p1 *= norm.y; p2 *= norm.z; p3 *= norm.w;
-    vec4 m = max(0.6 - vec4(dot(x0, x0), dot(x1, x1), dot(x2, x2), dot(x3, x3)), 0.0);
-    m = m * m;
-    return 42.0 * dot(m * m, vec4(dot(p0, x0), dot(p1, x1), dot(p2, x2), dot(p3, x3)));
-  }
+  bCtx.fillStyle = "#808080";
+  bCtx.fillRect(0, 0, width, height);
 
-  float lunarHeight(vec3 p) {
-    // Low-frequency maria basins
-    float maria = snoise(p * 1.45) * 0.5 + snoise(p * 2.9) * 0.25;
-    // Crater rim ridges (ridged multifractal)
-    float c1 = 1.0 - abs(snoise(p * 3.8 + vec3(1.7, -0.4, 2.3)));
-    float c2 = 1.0 - abs(snoise(p * 7.6 + vec3(-2.1, 1.3, -0.8)));
-    float c3 = 1.0 - abs(snoise(p * 15.2 + vec3(0.4, 2.7, -1.6)));
-    float craters = pow(c1, 2.4) * 0.42 + pow(c2, 2.2) * 0.22 + pow(c3, 1.9) * 0.09;
-    float fine = snoise(p * 26.0) * 0.035;
-    return maria * 0.26 + craters + fine;
-  }
+  // 2. Large soft lunar maria (basalt plains) — wrapped seamlessly across X seam
+  const drawWrappedRadial = (ctx, x, y, rX, rY, innerColor, outerColor) => {
+    for (const offset of [-width, 0, width]) {
+      ctx.save();
+      ctx.translate(x + offset, y);
+      ctx.scale(1, rY / rX);
+      const grad = ctx.createRadialGradient(0, 0, rX * 0.08, 0, 0, rX);
+      grad.addColorStop(0, innerColor);
+      grad.addColorStop(0.55, innerColor);
+      grad.addColorStop(1, outerColor);
+      ctx.fillStyle = grad;
+      ctx.beginPath();
+      ctx.arc(0, 0, rX, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+    }
+  };
 
-  float orenNayar(vec3 n, vec3 l, vec3 v, float rough) {
-    float nDotL = max(dot(n, l), 0.0);
-    float nDotV = max(dot(n, v), 0.0);
-    float sigma2 = rough * rough;
-    float A = 1.0 - 0.5 * (sigma2 / (sigma2 + 0.33));
-    float B = 0.45 * (sigma2 / (sigma2 + 0.09));
-    vec3 lProj = normalize(l - n * dot(n, l));
-    vec3 vProj = normalize(v - n * dot(n, v));
-    float gamma = max(dot(lProj, vProj), 0.0);
-    float alpha = max(acos(clamp(nDotL, -1.0, 1.0)), acos(clamp(nDotV, -1.0, 1.0)));
-    float beta = min(acos(clamp(nDotL, -1.0, 1.0)), acos(clamp(nDotV, -1.0, 1.0)));
-    return nDotL * (A + B * gamma * sin(alpha) * tan(beta));
+  // Sculpt realistic lunar seas (cluster on the front-facing hemisphere)
+  const mariaCount = 26;
+  for (let i = 0; i < mariaCount; i += 1) {
+    const x = rand() * width;
+    const y = height * (0.18 + rand() * 0.64);
+    const r = 48 + rand() * 115;
+    const squash = 0.55 + rand() * 0.45;
+    const alpha = 0.12 + rand() * 0.16;
+    drawWrappedRadial(
+      aCtx,
+      x,
+      y,
+      r,
+      r * squash,
+      `rgba(108, 104, 98, ${alpha.toFixed(3)})`,
+      "rgba(108, 104, 98, 0)"
+    );
+    drawWrappedRadial(
+      bCtx,
+      x,
+      y,
+      r,
+      r * squash,
+      "rgba(106, 106, 106, 0.14)",
+      "rgba(128, 128, 128, 0)"
+    );
   }
 
-  void main() {
-    vec3 baseN = normalize(vNormalWorld);
-    vec3 V = normalize(vViewPos);
-    vec3 L = normalize(uLightDir);
-
-    // Finite-difference surface normal perturbation in object space
-    float eps = 0.014;
-    vec3 up = abs(vObjPos.y) < 0.9 ? vec3(0.0, 1.0, 0.0) : vec3(1.0, 0.0, 0.0);
-    vec3 T = normalize(cross(up, vObjPos));
-    vec3 B = normalize(cross(vObjPos, T));
-
-    float hC = lunarHeight(vObjPos);
-    float hT = lunarHeight(normalize(vObjPos + T * eps));
-    float hB = lunarHeight(normalize(vObjPos + B * eps));
-
-    vec3 bumpN = normalize(baseN - (T * (hT - hC) + B * (hB - hC)) * 18.0);
-    float diffuse = orenNayar(bumpN, L, V, uRoughness);
-    float macroNL = dot(baseN, L);
-
-    // Subtle maria albedo difference
-    float albedoNoise = smoothstep(-0.35, 0.55, snoise(vObjPos * 1.55));
-    vec3 highlands = vec3(0.922, 0.894, 0.843); // #ebe4d7 warm cream stone
-    vec3 midSlope  = vec3(0.755, 0.720, 0.665); // dusty stone
-    vec3 mariaDark = vec3(0.565, 0.545, 0.515); // quiet basalt
-    vec3 litBase   = mix(mariaDark, mix(midSlope, highlands, smoothstep(0.2, 0.85, hC)), albedoNoise);
-
-    // Deep ink umbra with cool earthshine crater relief
-    vec3 umbraInk  = vec3(0.063, 0.075, 0.094); // #101318
-    vec3 earthshine = vec3(0.115, 0.145, 0.188);
-    vec3 darkSide = mix(umbraInk, earthshine, smoothstep(0.0, 0.7, hC) * 0.65);
-
-    // Sharp terminator blend + razor-thin burnt-orange mineral grazing warmth
-    float termMask = smoothstep(-0.08, 0.12, macroNL);
-    float warmBand = smoothstep(-0.06, 0.05, macroNL) * (1.0 - smoothstep(0.05, 0.22, macroNL));
-    vec3 warmAccent = vec3(0.84, 0.36, 0.08); // subtle mineral amber
-
-    vec3 litColor = litBase * (0.14 + 0.96 * diffuse);
-    vec3 color = mix(darkSide, litColor, termMask);
-    color += warmAccent * warmBand * 0.28 * smoothstep(0.15, 0.85, hC);
-
-    // Crisp hairline ink contour along silhouette so lit limb reads cleanly on #f2ede4 cream
-    float fresnel = 1.0 - max(dot(baseN, V), 0.0);
-    float limbEdge = smoothstep(0.74, 0.98, fresnel);
-    color = mix(color, umbraInk, limbEdge * 0.48);
-
-    gl_FragColor = vec4(color, 1.0);
+  // Subtle bright highland mottling
+  for (let i = 0; i < 36; i += 1) {
+    const x = rand() * width;
+    const y = rand() * height;
+    const r = 30 + rand() * 75;
+    drawWrappedRadial(
+      aCtx,
+      x,
+      y,
+      r,
+      r * (0.65 + rand() * 0.35),
+      "rgba(244, 240, 232, 0.12)",
+      "rgba(244, 240, 232, 0)"
+    );
   }
-`;
+
+  // 3. Genuine circular impact craters (latitude-compensated so they stay round on sphere)
+  const drawCrater = (x, y, radius, depth) => {
+    const lat = (y / height - 0.5) * Math.PI;
+    const cosLat = Math.max(0.28, Math.cos(lat));
+    const rx = radius / cosLat;
+    const ry = radius;
+
+    for (const offset of [-width, 0, width]) {
+      const cx = x + offset;
+      if (cx + rx * 1.6 < 0 || cx - rx * 1.6 > width) continue;
+
+      // Subtle bright ejecta halo on larger craters
+      if (radius > 16) {
+        aCtx.save();
+        aCtx.translate(cx, y);
+        aCtx.scale(rx / ry, 1);
+        const ejecta = aCtx.createRadialGradient(0, 0, ry * 0.85, 0, 0, ry * 1.9);
+        ejecta.addColorStop(0, `rgba(242, 237, 228, ${(depth * 0.16).toFixed(3)})`);
+        ejecta.addColorStop(1, "rgba(242, 237, 228, 0)");
+        aCtx.fillStyle = ejecta;
+        aCtx.beginPath();
+        aCtx.arc(0, 0, ry * 1.9, 0, Math.PI * 2);
+        aCtx.fill();
+        aCtx.restore();
+      }
+
+      // Albedo crater bowl + subtle rim
+      aCtx.save();
+      aCtx.translate(cx, y);
+      aCtx.scale(rx / ry, 1);
+      const aGrad = aCtx.createRadialGradient(0, 0, 0, 0, 0, ry * 1.2);
+      aGrad.addColorStop(0, `rgba(128, 122, 114, ${(depth * 0.28).toFixed(3)})`);
+      aGrad.addColorStop(0.66, `rgba(145, 139, 130, ${(depth * 0.2).toFixed(3)})`);
+      aGrad.addColorStop(0.86, `rgba(245, 241, 234, ${(depth * 0.24).toFixed(3)})`);
+      aGrad.addColorStop(1, "rgba(245, 241, 234, 0)");
+      aCtx.fillStyle = aGrad;
+      aCtx.beginPath();
+      aCtx.arc(0, 0, ry * 1.2, 0, Math.PI * 2);
+      aCtx.fill();
+      aCtx.restore();
+
+      // Bump map: depressed floor + bright raised rim ring
+      bCtx.save();
+      bCtx.translate(cx, y);
+      bCtx.scale(rx / ry, 1);
+      const bGrad = bCtx.createRadialGradient(0, 0, 0, 0, 0, ry * 1.25);
+      bGrad.addColorStop(0, `rgba(60, 60, 60, ${(depth * 0.55).toFixed(3)})`);
+      bGrad.addColorStop(0.62, `rgba(82, 82, 82, ${(depth * 0.45).toFixed(3)})`);
+      bGrad.addColorStop(0.84, `rgba(220, 220, 220, ${(depth * 0.55).toFixed(3)})`);
+      bGrad.addColorStop(0.95, `rgba(175, 175, 175, ${(depth * 0.25).toFixed(3)})`);
+      bGrad.addColorStop(1, "rgba(128, 128, 128, 0)");
+      bCtx.fillStyle = bGrad;
+      bCtx.beginPath();
+      bCtx.arc(0, 0, ry * 1.25, 0, Math.PI * 2);
+      bCtx.fill();
+      bCtx.restore();
+    }
+  };
+
+  // Large hero craters
+  for (let i = 0; i < 24; i += 1) {
+    drawCrater(
+      rand() * width,
+      height * (0.12 + rand() * 0.76),
+      15 + rand() * 24,
+      0.65 + rand() * 0.35
+    );
+  }
+  // Medium craters
+  for (let i = 0; i < 95; i += 1) {
+    drawCrater(
+      rand() * width,
+      height * (0.08 + rand() * 0.84),
+      5 + rand() * 11,
+      0.45 + rand() * 0.35
+    );
+  }
+  // Micro-craters
+  for (let i = 0; i < 260; i += 1) {
+    drawCrater(
+      rand() * width,
+      height * (0.06 + rand() * 0.88),
+      1.8 + rand() * 3.8,
+      0.3 + rand() * 0.3
+    );
+  }
+
+  // 4. Fine powdery lunar dust grain
+  const imgData = aCtx.getImageData(0, 0, width, height);
+  const data = imgData.data;
+  for (let i = 0; i < data.length; i += 4) {
+    const grain = (rand() - 0.5) * 10;
+    data[i] = Math.min(255, Math.max(0, data[i] + grain));
+    data[i + 1] = Math.min(255, Math.max(0, data[i + 1] + grain));
+    data[i + 2] = Math.min(255, Math.max(0, data[i + 2] + grain));
+  }
+  aCtx.putImageData(imgData, 0, 0);
+
+  const albedoTex = new THREE.CanvasTexture(albedoCanvas);
+  albedoTex.colorSpace = THREE.SRGBColorSpace;
+  albedoTex.wrapS = THREE.RepeatWrapping;
+  albedoTex.wrapT = THREE.ClampToEdgeWrapping;
+  albedoTex.anisotropy = 4;
+
+  const bumpTex = new THREE.CanvasTexture(bumpCanvas);
+  bumpTex.wrapS = THREE.RepeatWrapping;
+  bumpTex.wrapT = THREE.ClampToEdgeWrapping;
+  bumpTex.anisotropy = 4;
+
+  return { albedoTex, bumpTex };
+}
 
 function StaticMoonFallback() {
   return (
@@ -153,8 +224,8 @@ function StaticMoonFallback() {
       aria-hidden="true"
       className="relative flex h-full w-full items-center justify-center"
     >
-      <div className="relative h-64 w-64 rounded-full bg-[#101318] sm:h-72 sm:w-72 lg:h-80 lg:w-80 overflow-hidden">
-        <div className="absolute -left-12 -top-8 h-full w-full rounded-full bg-[#dfd7c8]" />
+      <div className="relative h-56 w-56 rounded-full bg-[#101318] sm:h-64 sm:w-64 lg:h-72 lg:w-72 overflow-hidden">
+        <div className="absolute -left-10 -top-6 h-full w-full rounded-full bg-[#dfd7c8]" />
         <span className="absolute right-8 top-10 h-2.5 w-2.5 rounded-full bg-[#f07c2e]" />
       </div>
     </div>
@@ -162,11 +233,8 @@ function StaticMoonFallback() {
 }
 
 /**
- * Interactive procedural Three.js Lunar Relief Sculpture.
- * - Oren-Nayar dusty regolith shading with real-time crater normal perturbation
- * - Click-and-drag inertia rotation
- * - Pointer-reactive sunlight angle + external phaseOffset / eclipseProgress props
- * - Pauses rAF automatically offscreen / hidden tab / prefers-reduced-motion
+ * Physically-lit interactive Three.js Moon with procedural circular-crater lunar textures
+ * and unclipped orbital ring.
  */
 export function LunarReliefCanvas({
   phaseOffset = 0,
@@ -208,54 +276,87 @@ export function LunarReliefCanvas({
       window.matchMedia?.("(pointer: fine)").matches ?? false;
 
     const scene = new THREE.Scene();
-    const initialW = container.clientWidth || 400;
-    const initialH = container.clientHeight || 400;
-    const camera = new THREE.PerspectiveCamera(34, initialW / initialH, 0.1, 20);
-    camera.position.set(0, 0, 4.75);
+    const initialW = container.clientWidth || 440;
+    const initialH = container.clientHeight || 440;
+
+    // Fit full 1.56-radius orbital ring cleanly inside frustum at every aspect ratio
+    const FOV = 32;
+    const camera = new THREE.PerspectiveCamera(FOV, initialW / initialH, 0.1, 25);
+
+    const fitCamera = (w, h) => {
+      const aspect = Math.max(0.5, w / Math.max(1, h));
+      camera.aspect = aspect;
+      const vFovRad = (FOV * Math.PI) / 180;
+      const hFovRad = 2 * Math.atan(Math.tan(vFovRad / 2) * aspect);
+      const minHalfFov = Math.min(vFovRad / 2, hFovRad / 2);
+      // Bounding radius covers 1.54 ring + 0.04 satellite + generous padding
+      const fitRadius = 1.72;
+      camera.position.set(0, 0, fitRadius / Math.sin(minHalfFov));
+      camera.updateProjectionMatrix();
+    };
+    fitCamera(initialW, initialH);
 
     renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
     renderer.setSize(initialW, initialH);
     renderer.setClearColor(0x000000, 0);
+    renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    renderer.toneMappingExposure = 1.08;
     renderer.domElement.style.display = "block";
     renderer.domElement.style.width = "100%";
     renderer.domElement.style.height = "100%";
     container.appendChild(renderer.domElement);
 
-    // Moon Sphere
-    const moonGeo = new THREE.SphereGeometry(1.26, 96, 96);
-    const lightDir = new THREE.Vector3(-0.78, 0.28, 0.56).normalize();
-    const moonMat = new THREE.ShaderMaterial({
-      vertexShader: VERTEX_SHADER,
-      fragmentShader: FRAGMENT_SHADER,
-      uniforms: {
-        uLightDir: { value: lightDir.clone() },
-        uRoughness: { value: 0.86 },
-      },
+    // Procedural lunar albedo & crater bump map
+    const { albedoTex, bumpTex } = createLunarTextures();
+
+    const moonRadius = 1.06;
+    const moonGeo = new THREE.SphereGeometry(moonRadius, 96, 96);
+    const moonMat = new THREE.MeshStandardMaterial({
+      map: albedoTex,
+      bumpMap: bumpTex,
+      bumpScale: 0.024,
+      roughness: 0.94,
+      metalness: 0.0,
     });
     const moonMesh = new THREE.Mesh(moonGeo, moonMat);
-    moonMesh.rotation.set(0.12, -0.4, 0.08);
+    moonMesh.rotation.set(0.14, -0.55, 0.08);
     scene.add(moonMesh);
 
-    // Hairline Architectural Orbital Ring + Signal Orange Satellite Node
+    // Physical lighting: warm solar key + deep cool earthshine fill + subtle amber rim
+    const keyLight = new THREE.DirectionalLight(0xfff7eb, 2.75);
+    keyLight.position.set(-4.2, 1.5, 2.6);
+    scene.add(keyLight);
+
+    const earthshine = new THREE.HemisphereLight(0x465872, 0x0b0e13, 0.24);
+    scene.add(earthshine);
+
+    const rimLight = new THREE.DirectionalLight(0xf07c2e, 0.42);
+    rimLight.position.set(3.2, -1.0, -2.8);
+    scene.add(rimLight);
+
+    // Unclipped tilted hairline orbital ring + signal orange satellite node
     const orbitGroup = new THREE.Group();
-    orbitGroup.rotation.set(0.38, -0.1, -0.24);
+    orbitGroup.rotation.set(0.42, -0.08, -0.22);
+
+    const ringRadius = 1.48;
     const ringPoints = [];
-    const ringSegments = 128;
-    const ringRadius = 1.6;
+    const ringSegments = 160;
     for (let i = 0; i < ringSegments; i += 1) {
       const a = (i / ringSegments) * Math.PI * 2;
-      ringPoints.push(new THREE.Vector3(Math.cos(a) * ringRadius, 0, Math.sin(a) * ringRadius));
+      ringPoints.push(
+        new THREE.Vector3(Math.cos(a) * ringRadius, 0, Math.sin(a) * ringRadius)
+      );
     }
     const ringGeo = new THREE.BufferGeometry().setFromPoints(ringPoints);
     const ringMat = new THREE.LineBasicMaterial({
       color: 0x101318,
       transparent: true,
-      opacity: 0.24,
+      opacity: 0.26,
     });
     const orbitRing = new THREE.LineLoop(ringGeo, ringMat);
     orbitGroup.add(orbitRing);
 
-    const satGeo = new THREE.SphereGeometry(0.036, 16, 16);
+    const satGeo = new THREE.SphereGeometry(0.038, 18, 18);
     const satMat = new THREE.MeshBasicMaterial({ color: 0xf07c2e });
     const satMesh = new THREE.Mesh(satGeo, satMat);
     orbitGroup.add(satMesh);
@@ -269,9 +370,9 @@ export function LunarReliefCanvas({
     let velX = 0;
     let cursorAz = 0;
     let cursorEl = 0;
-    let currentAz = -0.82;
+    let currentAz = -0.92;
     let currentEl = 0.28;
-    let satAngle = 0.72;
+    let satAngle = 0.65;
     let visible = true;
     let tabVisible = !document.hidden;
     let rafId = 0;
@@ -288,18 +389,19 @@ export function LunarReliefCanvas({
 
     const updateLight = (dt) => {
       const eclipse = Math.max(0, Math.min(1, eclipseRef.current || 0));
-      const targetAz = -0.82 + cursorAz + (phaseRef.current || 0) - eclipse * 1.4;
-      const targetEl = 0.28 + cursorEl - eclipse * 0.22;
+      const targetAz = -0.92 + cursorAz + (phaseRef.current || 0) - eclipse * 1.5;
+      const targetEl = 0.28 + cursorEl - eclipse * 0.2;
       const alpha = 1 - Math.exp(-4.8 * dt);
       currentAz += (targetAz - currentAz) * alpha;
       currentEl += (targetEl - currentEl) * alpha;
 
+      const dist = 5.5;
       const cosEl = Math.cos(currentEl);
-      moonMat.uniforms.uLightDir.value.set(
-        Math.sin(currentAz) * cosEl,
-        Math.sin(currentEl),
-        Math.cos(currentAz) * cosEl
-      ).normalize();
+      keyLight.position.set(
+        Math.sin(currentAz) * cosEl * dist,
+        Math.sin(currentEl) * dist,
+        Math.cos(currentAz) * cosEl * dist
+      );
     };
 
     const renderOnce = () => {
@@ -322,14 +424,14 @@ export function LunarReliefCanvas({
         const decay = Math.exp(-3.2 * dt);
         velY *= decay;
         velX *= decay;
-        moonMesh.rotation.y += velY + 0.045 * dt;
+        moonMesh.rotation.y += velY + 0.055 * dt;
         moonMesh.rotation.x = Math.max(
           -0.6,
           Math.min(0.6, moonMesh.rotation.x + velX)
         );
       }
 
-      satAngle += dt * 0.34;
+      satAngle += dt * 0.36;
       updateSatellite();
       updateLight(dt);
       renderOnce();
@@ -343,7 +445,6 @@ export function LunarReliefCanvas({
       rafId = requestAnimationFrame(tick);
     };
 
-    // Pointer drag handlers
     const onPointerDown = (e) => {
       if (reduceMotion) return;
       isDragging = true;
@@ -360,19 +461,18 @@ export function LunarReliefCanvas({
     };
 
     const onPointerMove = (e) => {
-      if (isDragging) {
-        const dx = e.clientX - lastX;
-        const dy = e.clientY - lastY;
-        lastX = e.clientX;
-        lastY = e.clientY;
-        velY = dx * 0.007;
-        velX = dy * 0.005;
-        moonMesh.rotation.y += velY;
-        moonMesh.rotation.x = Math.max(
-          -0.6,
-          Math.min(0.6, moonMesh.rotation.x + velX)
-        );
-      }
+      if (!isDragging) return;
+      const dx = e.clientX - lastX;
+      const dy = e.clientY - lastY;
+      lastX = e.clientX;
+      lastY = e.clientY;
+      velY = dx * 0.007;
+      velX = dy * 0.005;
+      moonMesh.rotation.y += velY;
+      moonMesh.rotation.x = Math.max(
+        -0.6,
+        Math.min(0.6, moonMesh.rotation.x + velX)
+      );
     };
 
     const onPointerUp = (e) => {
@@ -388,8 +488,8 @@ export function LunarReliefCanvas({
 
     const onWindowMove = (e) => {
       if (reduceMotion || !isFinePointer || isDragging) return;
-      cursorAz = (e.clientX / window.innerWidth - 0.5) * 0.72;
-      cursorEl = -(e.clientY / window.innerHeight - 0.5) * 0.36;
+      cursorAz = (e.clientX / window.innerWidth - 0.5) * 0.65;
+      cursorEl = -(e.clientY / window.innerHeight - 0.5) * 0.32;
     };
 
     const onVisibility = () => {
@@ -400,8 +500,7 @@ export function LunarReliefCanvas({
     const resizeObserver = new ResizeObserver((entries) => {
       const rect = entries[0]?.contentRect;
       if (!rect || rect.width === 0 || rect.height === 0) return;
-      camera.aspect = rect.width / rect.height;
-      camera.updateProjectionMatrix();
+      fitCamera(rect.width, rect.height);
       renderer.setSize(rect.width, rect.height);
       if (reduceMotion) renderOnce();
     });
@@ -436,6 +535,8 @@ export function LunarReliefCanvas({
       window.removeEventListener("pointercancel", onPointerUp);
       window.removeEventListener("pointermove", onWindowMove);
       document.removeEventListener("visibilitychange", onVisibility);
+      albedoTex.dispose();
+      bumpTex.dispose();
       moonGeo.dispose();
       moonMat.dispose();
       ringGeo.dispose();
@@ -452,7 +553,7 @@ export function LunarReliefCanvas({
   return (
     <div
       ref={mountRef}
-      aria-label="Interactive 3D lunar relief sculpture — drag to rotate"
+      aria-label="Interactive 3D Moon — drag to rotate"
       className={`relative touch-pan-y select-none ${className}`.trim()}
     >
       {webglFailed && <StaticMoonFallback />}
