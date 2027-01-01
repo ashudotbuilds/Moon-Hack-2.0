@@ -438,32 +438,53 @@ export function Footer() {
             </div>
           </div>
 
-          {/* Official Partner Logos */}
+          {/* Official Partner Logos (Draggable with TechDragBox) */}
           <div
             aria-label="Medicaps University, Moonstone 2027, and Techno Clubs"
             className="mx-auto mt-12 flex max-w-2xl flex-wrap items-center justify-center gap-x-8 gap-y-5 border-t border-[#101318]/12 pt-10 sm:mt-14 sm:gap-x-12"
           >
-            <img
-              src="/assets/logos/medicaps-university.png"
-              alt="Medicaps University"
-              loading="lazy"
-              decoding="async"
-              className="h-8 w-auto select-none object-contain opacity-85 brightness-0 sm:h-9"
-            />
-            <img
-              src="/assets/logos/moonstone-3.png"
-              alt="Moonstone 2027"
-              loading="lazy"
-              decoding="async"
-              className="h-7 w-auto select-none object-contain sm:h-9"
-            />
-            <img
-              src="/assets/logos/techno-clubs.png"
-              alt="Techno Clubs, Medicaps University"
-              loading="lazy"
-              decoding="async"
-              className="h-11 w-auto select-none object-contain opacity-90 sm:h-12"
-            />
+            <TechDragBox
+              className="items-center justify-center p-1"
+              frameClassName="-inset-x-2 -inset-y-1.5"
+            >
+              <img
+                src="/assets/logos/medicaps-university.png"
+                alt="Medicaps University"
+                loading="lazy"
+                decoding="async"
+                draggable={false}
+                onDragStart={(event) => event.preventDefault()}
+                className="h-8 w-auto select-none object-contain opacity-85 brightness-0 sm:h-9"
+              />
+            </TechDragBox>
+            <TechDragBox
+              className="items-center justify-center p-1"
+              frameClassName="-inset-x-2 -inset-y-1.5"
+            >
+              <img
+                src="/assets/logos/moonstone-3.png"
+                alt="Moonstone 2027"
+                loading="lazy"
+                decoding="async"
+                draggable={false}
+                onDragStart={(event) => event.preventDefault()}
+                className="h-7 w-auto select-none object-contain sm:h-9"
+              />
+            </TechDragBox>
+            <TechDragBox
+              className="items-center justify-center p-1"
+              frameClassName="-inset-x-2 -inset-y-1.5"
+            >
+              <img
+                src="/assets/logos/techno-clubs.png"
+                alt="Techno Clubs, Medicaps University"
+                loading="lazy"
+                decoding="async"
+                draggable={false}
+                onDragStart={(event) => event.preventDefault()}
+                className="h-11 w-auto select-none object-contain opacity-90 sm:h-12"
+              />
+            </TechDragBox>
           </div>
 
           {/* Copyright */}
