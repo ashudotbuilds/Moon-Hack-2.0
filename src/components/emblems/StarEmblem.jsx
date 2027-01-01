@@ -2,7 +2,11 @@
  * MoonHack 2.0 — Core Coding Hackathon Emblem.
  * Crescent moon disk framed by crisp < / > code brackets and orbital ring.
  */
-export function StarEmblem({ className = "w-full h-full" }) {
+export function StarEmblem({
+  className = "w-full h-full",
+  showBadge = true,
+  badgeText = "05",
+}) {
   return (
     <svg
       xmlns="http://www.w3.org/2000/svg"
@@ -30,19 +34,23 @@ export function StarEmblem({ className = "w-full h-full" }) {
       <path d="M180 56 L182 62 L188 64 L182 66 L180 72 L178 66 L172 64 L178 62 Z" fill="#f2ede4" />
       <circle cx="58" cy="168" r="3.5" fill="#38d9f5" />
 
-      <rect x="188" y="188" width="32" height="30" rx="5" fill="#f07c2e" />
-      <rect x="191" y="191" width="26" height="24" rx="3" stroke="#101318" strokeWidth="1.5" />
-      <text
-        x="204"
-        y="208"
-        textAnchor="middle"
-        fill="#101318"
-        fontSize="14"
-        fontWeight="700"
-        fontFamily="'JetBrains Mono', monospace"
-      >
-        05
-      </text>
+      {showBadge && (
+        <g>
+          <rect x="188" y="188" width="32" height="30" rx="5" fill="#f07c2e" />
+          <rect x="191" y="191" width="26" height="24" rx="3" stroke="#101318" strokeWidth="1.5" />
+          <text
+            x="204"
+            y="208"
+            textAnchor="middle"
+            fill="#101318"
+            fontSize="14"
+            fontWeight="700"
+            fontFamily="'JetBrains Mono', monospace"
+          >
+            {badgeText}
+          </text>
+        </g>
+      )}
     </svg>
   );
 }

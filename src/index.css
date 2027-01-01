@@ -16,6 +16,8 @@
   --color-muted-light: #b8c2cc;
   --color-muted-dark: #49505a;
   --ease-editorial: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-out-strong: cubic-bezier(0.23, 1, 0.32, 1);
+  --ease-in-out-strong: cubic-bezier(0.77, 0, 0.175, 1);
 }
 
 @layer base {
@@ -27,8 +29,28 @@
     text-rendering: optimizeLegibility;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
+    -webkit-tap-highlight-color: transparent;
+    -webkit-text-size-adjust: 100%;
     scrollbar-width: thin;
     scrollbar-color: #49505a #0b0e13;
+  }
+
+  a,
+  button,
+  [role="button"] {
+    touch-action: manipulation;
+  }
+
+  button,
+  [role="button"] {
+    user-select: none;
+    -webkit-user-select: none;
+  }
+
+  input,
+  textarea,
+  select {
+    font-size: 16px;
   }
 
   body {
@@ -92,6 +114,65 @@
   .transition-editorial {
     transition-duration: 320ms;
     transition-timing-function: var(--ease-editorial);
+  }
+
+  .tactile-press {
+    transition-property: transform;
+    transition-duration: 140ms;
+    transition-timing-function: var(--ease-out-strong);
+  }
+
+  .tactile-press:active {
+    transform: scale(0.97);
+  }
+}
+
+/* Boarding Pass 3D flip helpers */
+.pass-perspective {
+  perspective: 1600px;
+}
+
+.pass-inner {
+  position: relative;
+  transform-style: preserve-3d;
+  transition: transform 0.65s var(--ease-editorial);
+}
+
+.pass-inner.is-flipped {
+  transform: rotateY(180deg);
+}
+
+.pass-face {
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+}
+
+.pass-face-back {
+  transform: rotateY(180deg);
+}
+
+/* Directional hover band for Audience roster (pointer-fine only) */
+.roster-wipe {
+  clip-path: inset(50% 0 50% 0);
+  transition: clip-path 240ms var(--ease-editorial);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .roster-row:hover .roster-wipe {
+    clip-path: inset(0% 0 0% 0);
+  }
+}
+
+.roster-row:focus-visible .roster-wipe {
+  clip-path: inset(0% 0 0% 0);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pass-inner {
+    transition-duration: 0.01ms !important;
+  }
+  .roster-wipe {
+    transition: none;
   }
 }
 

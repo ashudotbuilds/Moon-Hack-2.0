@@ -47,7 +47,7 @@ export default function HeroOrbitalBackdrop() {
       {/* Subtle drifting architectural watermark behind hero lockup */}
       <motion.div
         style={shouldReduceMotion ? undefined : { x: watermarkX }}
-        className="absolute inset-x-0 top-[34%] -translate-y-1/2 text-center whitespace-nowrap font-display text-[clamp(7rem,22vw,20rem)] font-black uppercase leading-none tracking-[-0.05em] text-[#101318]/[0.03]"
+        className="hidden"
       >
         MOONHACK
       </motion.div>
@@ -82,10 +82,10 @@ export default function HeroOrbitalBackdrop() {
       {/* Minimal hairline orbital corner crosshairs */}
       <span className="absolute left-[7%] top-[24%] hidden h-5 w-5 border-l border-t border-[#101318]/20 md:block" />
       <span className="absolute right-[7%] top-[24%] hidden h-5 w-5 border-r border-t border-[#0c7f99]/35 md:block" />
-      <span className="absolute bottom-[36%] left-[12%] hidden font-mono text-[11px] tracking-[0.2em] text-[#49505a]/45 lg:block">
+      <span className="absolute bottom-[36%] left-[12%] hidden font-mono text-xs tracking-[0.18em] text-[#49505a] lg:block">
         22.6209° N · 75.8036° E
       </span>
-      <span className="absolute bottom-[36%] right-[12%] hidden font-mono text-[11px] tracking-[0.2em] text-[#49505a]/45 lg:block">
+      <span className="absolute bottom-[36%] right-[12%] hidden font-mono text-xs tracking-[0.18em] text-[#49505a] lg:block">
         ORBIT // 2.0
       </span>
     </div>

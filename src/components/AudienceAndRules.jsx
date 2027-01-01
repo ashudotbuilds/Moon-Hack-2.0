@@ -1,7 +1,8 @@
+import { useState } from "react";
 import { motion, useReducedMotion } from "framer-motion";
-import { Check } from "lucide-react";
+import { ArrowRight, CheckCheck } from "lucide-react";
 import { KineticHeading } from "@/components/motion/KineticHeading.jsx";
-import { AUDIENCE, DIFFERENTIATORS, RULES } from "@/config/moonhackConfig.js";
+import { AUDIENCE, DIFFERENTIATORS, EVENT, RULES } from "@/config/moonhackConfig.js";
 
 const EASE_EDITORIAL = [0.22, 1, 0.36, 1];
 const VIEWPORT_CONFIG = { once: true, amount: "some" };
@@ -20,7 +21,7 @@ function getDiffCellClasses(idx) {
     lgColumn = "lg:border-l lg:border-[#101318]/15 lg:pl-7 lg:pr-0";
   }
 
-  return `border-t border-[#101318]/15 py-7 sm:py-9 ${smColumn} ${lgColumn}`;
+  return `group relative border-t border-[#101318]/15 py-7 sm:py-9 ${smColumn} ${lgColumn}`;
 }
 
 export function AudienceAndRules() {
@@ -29,7 +30,29 @@ export function AudienceAndRules() {
   const differentiators = Array.isArray(DIFFERENTIATORS) ? DIFFERENTIATORS : [];
   const rules = Array.isArray(RULES) ? RULES : [];
 
-  const getRevealProps = (delay = 0, yOffset = 18) =>
+  const [checkedRules, setCheckedRules] = useState(() => new Set());
+  const allVerified = rules.length > 0 && checkedRules.size === rules.length;
+
+  const toggleRule = (key) => {
+    setCheckedRules((prev) => {
+      const next = new Set(prev);
+      if (next.has(key)) next.delete(key);
+      else next.add(key);
+      return next;
+    });
+  };
+
+  const toggleAllRules = () => {
+    if (allVerified) {
+      setCheckedRules(new Set());
+    } else {
+      setCheckedRules(
+        new Set(rules.map((r, i) => r.num ?? String(i + 1).padStart(2, "0")))
+      );
+    }
+  };
+
+  const getRevealProps = (delay = 0, yOffset = 16) =>
     shouldReduceMotion
       ? { initial: false, animate: { opacity: 1, y: 0 } }
       : {
@@ -37,7 +60,7 @@ export function AudienceAndRules() {
           whileInView: { opacity: 1, y: 0 },
           viewport: VIEWPORT_CONFIG,
           transition: {
-            duration: 0.52,
+            duration: 0.48,
             delay,
             ease: EASE_EDITORIAL,
           },
@@ -50,7 +73,7 @@ export function AudienceAndRules() {
     >
       <div className="mx-auto max-w-[1440px] rounded-[2rem] bg-[#f2ede4] px-6 py-20 text-[#101318] sm:rounded-[2.5rem] sm:px-10 sm:py-24 md:px-14 lg:px-20 lg:py-28">
         {/* ------------------------------------------------------------------ */}
-        {/* 1. Who Should Build                                                */}
+        {/* 1. Who Belongs on the Floor (Directional Ink Hover Band)           */}
         {/* ------------------------------------------------------------------ */}
         {audience.length > 0 && (
           <div>
@@ -63,7 +86,7 @@ export function AudienceAndRules() {
                 />
               </div>
               <motion.p
-                {...getRevealProps(0.1, 14)}
+                {...getRevealProps(0.08, 12)}
                 className="max-w-md text-pretty text-base leading-relaxed text-[#49505a] lg:col-span-4 lg:col-start-9 lg:pb-1"
               >
                 MoonHack 2.0 brings together passionate students eager to explore
@@ -73,29 +96,52 @@ export function AudienceAndRules() {
             </div>
 
             <ol className="mt-14 border-b border-[#101318]/15 lg:mt-16">
-              {audience.map((item, idx) => (
-                <motion.li
-                  key={item.title ?? idx}
-                  {...getRevealProps(idx * 0.045, 16)}
-                  className="group grid grid-cols-1 items-baseline gap-y-2 border-t border-[#101318]/15 py-6 sm:py-8 md:grid-cols-12 md:gap-x-8"
-                >
-                  <span className="font-mono text-sm font-bold tabular-nums tracking-[0.12em] text-[#49505a] transition-colors duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:text-[#a94208] md:col-span-1">
-                    {String(idx + 1).padStart(2, "0")}
-                  </span>
-                  <h3 className="font-display text-2xl font-semibold leading-tight tracking-[-0.02em] text-[#101318] transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:translate-x-2 motion-reduce:transform-none sm:text-3xl md:col-span-5">
-                    {item.title}
-                  </h3>
-                  <p className="max-w-xl text-pretty text-sm leading-relaxed text-[#49505a] sm:text-base md:col-span-6">
-                    {item.text}
-                  </p>
-                </motion.li>
-              ))}
+              {audience.map((item, idx) => {
+                const num = String(idx + 1).padStart(2, "0");
+                return (
+                  <motion.li
+                    key={item.title ?? idx}
+                    {...getRevealProps(idx * 0.04, 14)}
+                    className="roster-row relative overflow-hidden border-t border-[#101318]/15"
+                  >
+                    {/* Base Light Row */}
+                    <div className="grid grid-cols-1 items-baseline gap-y-2 px-2 py-6 sm:px-4 sm:py-8 md:grid-cols-12 md:gap-x-8">
+                      <span className="font-mono text-sm font-bold tabular-nums tracking-[0.12em] text-[#49505a] md:col-span-1">
+                        {num}
+                      </span>
+                      <h3 className="font-display text-2xl font-semibold leading-tight tracking-[-0.02em] text-[#101318] sm:text-3xl md:col-span-5">
+                        {item.title}
+                      </h3>
+                      <p className="max-w-xl text-pretty text-sm leading-relaxed text-[#49505a] sm:text-base md:col-span-6">
+                        {item.text}
+                      </p>
+                    </div>
+
+                    {/* Pointer-Fine Directional Ink Wipe Overlay */}
+                    <div
+                      aria-hidden="true"
+                      className="roster-wipe pointer-events-none absolute inset-0 hidden grid-cols-1 items-baseline gap-y-2 bg-[#101318] px-4 py-8 text-[#f2ede4] md:grid md:grid-cols-12 md:gap-x-8"
+                    >
+                      <span className="font-mono text-sm font-bold tabular-nums tracking-[0.12em] text-[#f07c2e] md:col-span-1">
+                        {num}
+                      </span>
+                      <span className="font-display text-2xl font-semibold leading-tight tracking-[-0.02em] text-[#f2ede4] sm:text-3xl md:col-span-5">
+                        {item.title}
+                      </span>
+                      <span className="flex max-w-xl items-center justify-between gap-4 text-pretty text-sm leading-relaxed text-[#b8c2cc] sm:text-base md:col-span-6">
+                        <span>{item.text}</span>
+                        <ArrowRight className="h-5 w-5 shrink-0 text-[#f07c2e]" />
+                      </span>
+                    </div>
+                  </motion.li>
+                );
+              })}
             </ol>
           </div>
         )}
 
         {/* ------------------------------------------------------------------ */}
-        {/* 2. What Makes It Different                                         */}
+        {/* 2. What Makes It Different (With 01–08 Indices & Hover Rule)       */}
         {/* ------------------------------------------------------------------ */}
         {differentiators.length > 0 && (
           <div
@@ -113,7 +159,7 @@ export function AudienceAndRules() {
                 />
               </div>
               <motion.p
-                {...getRevealProps(0.1, 14)}
+                {...getRevealProps(0.08, 12)}
                 className="max-w-md text-pretty text-base leading-relaxed text-[#49505a] lg:col-span-4 lg:col-start-9 lg:pb-1"
               >
                 Built for makers who want more than a certificate—hands-on
@@ -126,10 +172,18 @@ export function AudienceAndRules() {
               {differentiators.map((item, idx) => (
                 <motion.article
                   key={item.code ?? item.title ?? idx}
-                  {...getRevealProps((idx % 4) * 0.05, 16)}
+                  {...getRevealProps((idx % 4) * 0.05, 14)}
                   className={getDiffCellClasses(idx)}
                 >
-                  <h3 className="font-display text-xl font-semibold leading-[1.2] tracking-[-0.02em] text-[#101318]">
+                  {/* Animated Top Accent Draw Rule on Hover */}
+                  <span
+                    aria-hidden="true"
+                    className="pointer-events-none absolute inset-x-0 top-[-1px] h-[2px] origin-left scale-x-0 bg-[#f07c2e] transition-transform duration-200 ease-editorial group-hover:scale-x-100"
+                  />
+                  <div className="flex items-center justify-end font-mono text-xs text-[#49505a]">
+                    <span className="h-1.5 w-1.5 rounded-full bg-[#101318]/20 transition-colors duration-200 group-hover:bg-[#f07c2e]" />
+                  </div>
+                  <h3 className="mt-2 font-display text-xl font-semibold leading-[1.2] tracking-[-0.02em] text-[#101318]">
                     {item.title}
                   </h3>
                   <p className="mt-3 text-pretty text-sm leading-relaxed text-[#49505a]">
@@ -142,7 +196,7 @@ export function AudienceAndRules() {
         )}
 
         {/* ------------------------------------------------------------------ */}
-        {/* 3. Participant Rules & Eligibility                                 */}
+        {/* 3. Interactive Pre-Flight Readiness Checklist & Clearance Stamp    */}
         {/* ------------------------------------------------------------------ */}
         {rules.length > 0 && (
           <div
@@ -153,57 +207,170 @@ export function AudienceAndRules() {
                 : ""
             } scroll-mt-24 grid gap-12 lg:grid-cols-12 lg:items-start lg:gap-16`}
           >
-            <div className="lg:col-span-4">
+            <div className="lg:sticky lg:top-28 lg:col-span-4">
               <KineticHeading
                 as="h2"
                 text="Rules & eligibility."
                 className="font-display text-4xl font-semibold leading-[1.0] tracking-[-0.03em] text-[#101318] sm:text-5xl"
               />
               <motion.p
-                {...getRevealProps(0.1, 14)}
+                {...getRevealProps(0.08, 12)}
                 className="mt-5 max-w-sm text-pretty text-sm leading-relaxed text-[#49505a] sm:text-base"
               >
-                Clear ground rules to keep the sprint fair, original, and
-                focused on shipping working demos.
+                Click each protocol to verify your squad&rsquo;s readiness for
+                launch day.
               </motion.p>
+
+              {/* Live Verification Meter */}
+              <div className="mt-6 border-y border-[#101318]/15 py-4">
+                <div className="flex items-center justify-between gap-2 font-mono text-[11px] font-bold uppercase tracking-[0.12em]">
+                  <span className="text-[#101318] tabular-nums">
+                    {checkedRules.size} / {rules.length} Verified
+                  </span>
+                  <button
+                    type="button"
+                    onClick={toggleAllRules}
+                    className="focus-ring tactile-press rounded-md border border-[#101318]/20 bg-[#f2ede4] px-2.5 py-1 text-[11px] font-bold uppercase tracking-[0.08em] text-[#101318] transition-colors duration-150 hover:border-[#f07c2e] hover:text-[#a94208]"
+                  >
+                    {allVerified ? "Reset" : "Verify All"}
+                  </button>
+                </div>
+                <div className="mt-2.5 h-1.5 w-full overflow-hidden rounded-full bg-[#101318]/10">
+                  <motion.div
+                    className="h-full origin-left rounded-full bg-[#f07c2e]"
+                    animate={{
+                      scaleX: rules.length ? checkedRules.size / rules.length : 0,
+                    }}
+                    transition={{
+                      duration: shouldReduceMotion ? 0 : 0.28,
+                      ease: EASE_EDITORIAL,
+                    }}
+                  />
+                </div>
+              </div>
             </div>
 
-            <ul className="grid grid-cols-1 border-b border-[#101318]/15 sm:grid-cols-2 sm:gap-x-10 lg:col-span-8 lg:gap-x-12">
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:col-span-8">
               {rules.map((rule, idx) => {
+                const key = rule.num ?? String(idx + 1).padStart(2, "0");
+                const isChecked = checkedRules.has(key);
                 const isOrange = idx % 2 === 0;
                 return (
-                  <motion.li
-                    key={rule.num ?? rule.title ?? idx}
-                    {...getRevealProps(idx * 0.04, 14)}
-                    className="flex items-start gap-4 border-t border-[#101318]/15 py-6 sm:py-7"
+                  <motion.button
+                    key={key}
+                    type="button"
+                    role="checkbox"
+                    aria-checked={isChecked}
+                    onClick={() => toggleRule(key)}
+                    {...getRevealProps(idx * 0.035, 12)}
+                    className={`focus-ring tactile-press flex w-full flex-col justify-between rounded-2xl border p-5 text-left transition-colors duration-150 sm:p-6 ${
+                      isChecked
+                        ? "border-[#101318] bg-[#ebe4d8]"
+                        : "border-[#101318]/15 bg-[#f7f3ec] hover:border-[#101318]/35"
+                    }`}
                   >
-                    <span
-                      aria-hidden="true"
-                      className={`mt-0.5 inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-full ${
-                        isOrange
-                          ? "bg-[#f07c2e] text-[#101318]"
-                          : "bg-[#08253a] text-[#f2ede4]"
-                      }`}
-                    >
-                      <Check size={13} strokeWidth={3} />
-                    </span>
-                    <div className="min-w-0">
-                      <div className="flex flex-wrap items-baseline gap-x-2.5 gap-y-0.5">
-                        <span className="font-mono text-[11px] font-bold tabular-nums tracking-[0.14em] text-[#49505a]">
-                          {rule.num ?? String(idx + 1).padStart(2, "0")}
-                        </span>
-                        <h3 className="font-display text-lg font-semibold leading-snug tracking-[-0.015em] text-[#101318]">
-                          {rule.title}
-                        </h3>
+                    <div className="flex w-full items-start gap-3.5">
+                      <span
+                        aria-hidden="true"
+                        className={`mt-0.5 inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-full border transition-colors duration-150 ${
+                          isChecked
+                            ? isOrange
+                              ? "border-[#f07c2e] bg-[#f07c2e] text-[#101318]"
+                              : "border-[#08253a] bg-[#08253a] text-[#f2ede4]"
+                            : "border-[#101318]/30 bg-transparent text-transparent"
+                        }`}
+                      >
+                        <svg viewBox="0 0 16 16" className="h-3.5 w-3.5 fill-none">
+                          <motion.path
+                            d="M3.2 8.4L6.4 11.6L12.8 4.8"
+                            stroke="currentColor"
+                            strokeWidth="2.4"
+                            strokeLinecap="round"
+                            strokeLinejoin="round"
+                            initial={false}
+                            animate={{ pathLength: isChecked ? 1 : 0 }}
+                            transition={{
+                              duration: shouldReduceMotion ? 0 : 0.22,
+                              ease: EASE_EDITORIAL,
+                            }}
+                          />
+                        </svg>
+                      </span>
+                      <div className="min-w-0 flex-1">
+                        <div className="flex flex-wrap items-baseline gap-x-2 gap-y-0.5">
+                          <span className="font-mono text-[11px] font-bold tabular-nums tracking-[0.12em] text-[#49505a]">
+                            {key}
+                          </span>
+                          <h3 className="font-display text-lg font-semibold leading-snug tracking-[-0.015em] text-[#101318]">
+                            {rule.title}
+                          </h3>
+                        </div>
+                        <p className="mt-1.5 text-pretty text-sm leading-relaxed text-[#49505a]">
+                          {rule.text}
+                        </p>
                       </div>
-                      <p className="mt-1.5 text-pretty text-sm leading-relaxed text-[#49505a]">
-                        {rule.text}
-                      </p>
                     </div>
-                  </motion.li>
+                  </motion.button>
                 );
               })}
-            </ul>
+
+              {/* 8th Balanced Slot: Pre-Flight Clearance Stamp Panel */}
+              <div className="relative flex min-h-[168px] flex-col justify-between overflow-hidden rounded-xl bg-[#101318] p-5 text-[#f2ede4] sm:p-6">
+                <div className="flex items-start justify-between gap-2">
+                  <span className="font-mono text-[11px] font-bold uppercase tracking-[0.14em] text-[#38d9f5]">
+                    Flight Clearance
+                  </span>
+                  <CheckCheck
+                    className={`h-4 w-4 transition-colors duration-200 ${
+                      allVerified ? "text-[#f07c2e]" : "text-white/30"
+                    }`}
+                    aria-hidden="true"
+                  />
+                </div>
+
+                <div className="my-3 space-y-1 font-mono text-xs leading-relaxed text-[#d2d9e1]">
+                  <p>Fee: {EVENT.fee}</p>
+                  <p>{EVENT.teamRule}</p>
+                  <p>Valid College ID compulsory</p>
+                </div>
+
+                {allVerified ? (
+                  <motion.div
+                    initial={
+                      shouldReduceMotion
+                        ? { opacity: 1, scale: 1 }
+                        : { opacity: 0, scale: 1.3, rotate: -10 }
+                    }
+                    animate={{ opacity: 1, scale: 1, rotate: -3 }}
+                    transition={
+                      shouldReduceMotion
+                        ? { duration: 0 }
+                        : { type: "spring", duration: 0.42, bounce: 0.16 }
+                    }
+                    className="pointer-events-none absolute right-4 top-1/2 -translate-y-1/2 rounded-lg border-2 border-[#f07c2e] bg-[#101318]/92 px-3 py-1.5 font-mono text-[11px] font-bold uppercase tracking-[0.14em] text-[#f07c2e]"
+                  >
+                    Cleared
+                  </motion.div>
+                ) : null}
+
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <button
+                    type="button"
+                    onClick={toggleAllRules}
+                    className="focus-ring tactile-press rounded-lg border border-white/20 bg-white/[0.06] px-3 py-1.5 font-mono text-[11px] font-bold uppercase tracking-[0.1em] text-[#f2ede4] transition-colors duration-150 hover:border-[#f07c2e]"
+                  >
+                    {allVerified ? "Clear Stamp" : "Stamp Clearance"}
+                  </button>
+                  <a
+                    href="#register"
+                    className="focus-ring inline-flex items-center gap-1 font-mono text-[11px] font-bold uppercase tracking-[0.12em] text-[#f07c2e] hover:text-[#f2ede4]"
+                  >
+                    <span>Register</span>
+                    <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+                  </a>
+                </div>
+              </div>
+            </div>
           </div>
         )}
       </div>

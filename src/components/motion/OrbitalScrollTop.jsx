@@ -39,28 +39,48 @@ export function OrbitalScrollTop() {
 
   return (
     <>
-      {/* Rotating text ring uses mix-blend-difference directly against the page
-          (no transform/opacity/backdrop-filter ancestor) so letters flip
-          instantly per-pixel between white on dark and black on light. */}
-      {visible && (
-        <div
-          aria-hidden="true"
-          className="pointer-events-none fixed bottom-5 right-5 z-50 h-[92px] w-[92px] mix-blend-difference sm:bottom-6 sm:right-6"
-        >
-          <CircularText
-            text="MOONSTONE 2027 · MOONHACK 2.0 · "
-            spinDuration={22}
-            onHover="speedUp"
-            direction="clockwise"
-            size={BADGE_SIZE}
-            fontSize={8}
-            fontWeight={700}
-            color="#ffffff"
-            hoverTilt={0}
-            className="font-mono uppercase"
-          />
-        </div>
-      )}
+      {/* Rotating text ring uses mix-blend-difference directly against the page */}
+      <AnimatePresence>
+        {visible && (
+          <motion.div
+            key="orbital-scroll-top-ring"
+            aria-hidden="true"
+            initial={
+              prefersReducedMotion
+                ? { opacity: 0 }
+                : { opacity: 0, scale: 0.9 }
+            }
+            animate={
+              prefersReducedMotion
+                ? { opacity: 1 }
+                : { opacity: 1, scale: 1 }
+            }
+            exit={
+              prefersReducedMotion
+                ? { opacity: 0 }
+                : { opacity: 0, scale: 0.9 }
+            }
+            transition={{
+              duration: prefersReducedMotion ? 0.14 : 0.24,
+              ease: EASE_OUT_EXPO,
+            }}
+            className="pointer-events-none fixed bottom-5 right-5 z-50 h-[92px] w-[92px] mix-blend-difference sm:bottom-6 sm:right-6"
+          >
+            <CircularText
+              text="MOONSTONE 2027 · MOONHACK 2.0 · "
+              spinDuration={22}
+              onHover="speedUp"
+              direction="clockwise"
+              size={BADGE_SIZE}
+              fontSize={8}
+              fontWeight={700}
+              color="#ffffff"
+              hoverTilt={0}
+              className="font-mono uppercase"
+            />
+          </motion.div>
+        )}
+      </AnimatePresence>
 
       {/* Center scroll-to-top button + orange progress ring stays crisp on all surfaces */}
       <AnimatePresence>

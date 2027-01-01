@@ -1,27 +1,30 @@
 import { useEffect, useRef, useState } from "react";
 import { motion, useMotionValue, useSpring } from "framer-motion";
 
-const INTERACTIVE_SELECTOR = 'a, button, [data-cursor="hover"]';
+const INTERACTIVE_SELECTOR =
+  'a, button, [role="button"], [role="checkbox"], input, [data-cursor="target"], [data-cursor="hover"]';
 const FINE_POINTER_QUERY = "(pointer: fine)";
 const REDUCED_MOTION_QUERY = "(prefers-reduced-motion: reduce)";
 
 const SPRING_CONFIG = {
-  stiffness: 500,
-  damping: 40,
-  mass: 0.3,
+  stiffness: 520,
+  damping: 38,
+  mass: 0.28,
 };
 
-const INDICATOR_TRANSITION = {
+const RETICLE_TRANSITION = {
   duration: 0.18,
   ease: [0.22, 1, 0.36, 1],
 };
-
-const REST_RING_SCALE = 10 / 24;
 
 function isCursorTarget(target) {
   return target instanceof Element && Boolean(target.closest(INTERACTIVE_SELECTOR));
 }
 
+/**
+ * Precision Telemetry Reticle Cursor (desktop fine-pointer + non-reduced-motion only).
+ * Rests as a crisp 8px dot; snaps into a 28px 4-corner bracket reticle over interactive targets.
+ */
 export function AmbientCursor() {
   const [enabled, setEnabled] = useState(false);
   const [isVisible, setIsVisible] = useState(false);
@@ -99,9 +102,7 @@ export function AmbientCursor() {
     };
 
     const handlePointerOver = (event) => {
-      if (event.pointerType === "touch") {
-        return;
-      }
+      if (event.pointerType === "touch") return;
       setIsHovering(isCursorTarget(event.target));
     };
 
@@ -122,9 +123,7 @@ export function AmbientCursor() {
     };
 
     const handleVisibilityChange = () => {
-      if (document.hidden) {
-        hideCursor();
-      }
+      if (document.hidden) hideCursor();
     };
 
     document.addEventListener("pointermove", handlePointerMove, { passive: true });
@@ -159,27 +158,35 @@ export function AmbientCursor() {
       style={{ x: springX, y: springY }}
       initial={false}
       animate={{ opacity: isVisible ? 1 : 0 }}
-      transition={{ duration: 0.14, ease: INDICATOR_TRANSITION.ease }}
+      transition={{ duration: 0.14, ease: RETICLE_TRANSITION.ease }}
     >
-      <div className="relative flex h-[24px] w-[24px] -translate-x-1/2 -translate-y-1/2 items-center justify-center">
+      <div className="relative flex h-[28px] w-[28px] -translate-x-1/2 -translate-y-1/2 items-center justify-center">
+        {/* Core dot */}
         <motion.span
-          className="absolute h-[10px] w-[10px] rounded-full bg-[#f2ede4]"
+          className="absolute h-[8px] w-[8px] rounded-full bg-[#f2ede4]"
           initial={false}
           animate={{
-            opacity: isHovering ? 0 : 1,
-            scale: isHovering ? 0.4 : isPressed ? 0.8 : 1,
+            opacity: isHovering ? 0.25 : 1,
+            scale: isHovering ? 0.45 : isPressed ? 0.72 : 1,
           }}
-          transition={INDICATOR_TRANSITION}
+          transition={RETICLE_TRANSITION}
         />
+
+        {/* 4-Corner Telemetry Bracket Reticle */}
         <motion.span
-          className="absolute h-[24px] w-[24px] rounded-full border-[1.5px] border-[#f2ede4]"
+          className="absolute inset-0"
           initial={false}
           animate={{
             opacity: isHovering ? 1 : 0,
-            scale: isHovering ? (isPressed ? 0.88 : 1) : REST_RING_SCALE,
+            scale: isHovering ? (isPressed ? 0.86 : 1) : 0.62,
           }}
-          transition={INDICATOR_TRANSITION}
-        />
+          transition={RETICLE_TRANSITION}
+        >
+          <span className="absolute left-0 top-0 h-[7px] w-[7px] border-l-[1.5px] border-t-[1.5px] border-[#f2ede4]" />
+          <span className="absolute right-0 top-0 h-[7px] w-[7px] border-r-[1.5px] border-t-[1.5px] border-[#f2ede4]" />
+          <span className="absolute bottom-0 left-0 h-[7px] w-[7px] border-b-[1.5px] border-l-[1.5px] border-[#f2ede4]" />
+          <span className="absolute bottom-0 right-0 h-[7px] w-[7px] border-b-[1.5px] border-r-[1.5px] border-[#f2ede4]" />
+        </motion.span>
       </div>
     </motion.div>
   );

@@ -1,7 +1,9 @@
-import { motion, useReducedMotion } from "framer-motion";
-import { Mail, Phone } from "lucide-react";
+import { useEffect, useRef, useState } from "react";
+import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
+import { Check, Copy, Mail, Phone } from "lucide-react";
 import { CONTACTS, EVENT } from "@/config/moonhackConfig.js";
 import KineticHeading from "@/components/motion/KineticHeading.jsx";
+import TactileTilt from "@/components/motion/TactileTilt.jsx";
 
 const EASE_EDITORIAL = [0.22, 1, 0.36, 1];
 
@@ -73,14 +75,18 @@ const CARD_STYLES = {
     rule: "border-t border-[#101318]/15",
     tba: "text-[#49505a] bg-[#101318]/[0.06]",
     phone: "text-[#101318] hover:text-[#a94208]",
+    copyBtn: "border-[#101318]/20 text-[#49505a] hover:border-[#f07c2e] hover:text-[#101318]",
+    channel: "CH-01",
     Icon: ParticipantsIcon,
   },
   sponsors: {
     surface: "bg-[#08253a] text-[#f2ede4]",
-    muted: "text-[#b8c2cc]",
+    muted: "text-[#d2e4ee]",
     rule: "border-t border-[#f2ede4]/15",
-    tba: "text-[#b8c2cc] bg-[#f2ede4]/10",
+    tba: "text-[#d2e4ee] bg-[#f2ede4]/10",
     phone: "text-[#38d9f5] hover:text-[#f2ede4]",
+    copyBtn: "border-white/25 text-[#d2e4ee] hover:border-[#38d9f5] hover:text-[#f2ede4]",
+    channel: "CH-02",
     Icon: SponsorsIcon,
   },
   overall: {
@@ -89,12 +95,71 @@ const CARD_STYLES = {
     rule: "border-t border-[#f2ede4]/20",
     tba: "text-[#e3edf0] bg-[#08253a]/45",
     phone: "text-[#f2ede4] hover:text-[#f07c2e]",
+    copyBtn: "border-white/25 text-[#e3edf0] hover:border-[#f07c2e] hover:text-[#f2ede4]",
+    channel: "CH-03",
     Icon: OverallIcon,
   },
 };
 
 function sanitizeTel(phone) {
   return String(phone).replace(/[^+\d]/g, "");
+}
+
+function CopyButton({ value, label, className = "" }) {
+  const [copied, setCopied] = useState(false);
+  const timerRef = useRef(0);
+  const shouldReduceMotion = useReducedMotion();
+
+  useEffect(() => {
+    return () => window.clearTimeout(timerRef.current);
+  }, []);
+
+  const handleCopy = async () => {
+    try {
+      await navigator.clipboard.writeText(value);
+      setCopied(true);
+      window.clearTimeout(timerRef.current);
+      timerRef.current = window.setTimeout(() => setCopied(false), 1800);
+    } catch {
+      /* clipboard permission optional */
+    }
+  };
+
+  return (
+    <button
+      type="button"
+      onClick={handleCopy}
+      aria-label={copied ? `${label} copied` : `Copy ${label}`}
+      className={`focus-ring tactile-press inline-flex h-8 shrink-0 items-center justify-center gap-1 rounded-lg border px-2 font-mono text-[11px] font-bold uppercase tracking-[0.06em] transition-colors duration-150 ${className}`.trim()}
+    >
+      <AnimatePresence mode="wait" initial={false}>
+        {copied ? (
+          <motion.span
+            key="copied"
+            initial={shouldReduceMotion ? { opacity: 1 } : { opacity: 0, scale: 0.9 }}
+            animate={{ opacity: 1, scale: 1 }}
+            exit={{ opacity: 0 }}
+            transition={{ duration: 0.14 }}
+            className="inline-flex items-center gap-1 text-[#f07c2e]"
+          >
+            <Check className="h-3.5 w-3.5" aria-hidden="true" />
+            <span>Copied</span>
+          </motion.span>
+        ) : (
+          <motion.span
+            key="copy"
+            initial={shouldReduceMotion ? { opacity: 1 } : { opacity: 0, scale: 0.9 }}
+            animate={{ opacity: 1, scale: 1 }}
+            exit={{ opacity: 0 }}
+            transition={{ duration: 0.14 }}
+            className="inline-flex items-center"
+          >
+            <Copy className="h-3.5 w-3.5" aria-hidden="true" />
+          </motion.span>
+        )}
+      </AnimatePresence>
+    </button>
+  );
 }
 
 export function ContactSection() {
@@ -117,18 +182,21 @@ export function ContactSection() {
             text="Get in Touch"
             className="font-display text-4xl font-semibold leading-[1.02] tracking-[-0.025em] text-[#f2ede4] sm:text-5xl"
           />
-          <p className="mt-4 max-w-xl text-pretty font-body text-sm leading-relaxed text-[#b8c2cc] sm:text-base">
-            Have a question before kickoff? Reach out directly to the right team,
-            or email{" "}
+          <div className="mt-4 flex flex-wrap items-center justify-center gap-2 text-pretty font-body text-sm leading-relaxed text-[#b8c2cc] sm:text-base">
+            <span>Have a question before kickoff? Email</span>
             <a
               href={`mailto:${EVENT.contactEmail}`}
-              className="inline-flex items-center gap-1.5 font-medium text-[#f2ede4] underline decoration-[#f07c2e] decoration-2 underline-offset-4 transition-colors hover:text-[#f07c2e] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#f07c2e]"
+              className="focus-ring inline-flex items-center gap-1.5 font-medium text-[#f2ede4] underline decoration-[#f07c2e] decoration-2 underline-offset-4 transition-colors hover:text-[#f07c2e]"
             >
               <Mail className="h-3.5 w-3.5" aria-hidden="true" />
               <span>{EVENT.contactEmail}</span>
             </a>
-            .
-          </p>
+            <CopyButton
+              value={EVENT.contactEmail}
+              label="email address"
+              className="border-white/20 bg-[#151b24] text-[#b8c2cc] hover:border-[#f07c2e] hover:text-[#f2ede4]"
+            />
+          </div>
         </div>
 
         <div className="mt-12 grid grid-cols-1 gap-5 md:grid-cols-3 md:gap-6">
@@ -137,73 +205,99 @@ export function ContactSection() {
             const { Icon } = style;
 
             return (
-              <motion.article
+              <motion.div
                 key={group.id}
                 initial={shouldReduceMotion ? false : { opacity: 0, y: 18 }}
                 whileInView={{ opacity: 1, y: 0 }}
                 viewport={{ once: true, amount: "some" }}
                 transition={{
-                  duration: shouldReduceMotion ? 0 : 0.46,
+                  duration: shouldReduceMotion ? 0 : 0.44,
                   delay: shouldReduceMotion ? 0 : idx * 0.06,
                   ease: EASE_EDITORIAL,
                 }}
-                whileHover={
-                  shouldReduceMotion
-                    ? undefined
-                    : { y: -4, transition: { duration: 0.22, ease: EASE_EDITORIAL } }
-                }
-                className={`flex flex-col rounded-3xl p-7 sm:p-8 will-change-transform ${style.surface}`}
+                className="h-full"
               >
-                <div className="flex items-center gap-4">
-                  <Icon />
-                  <h3 className="font-display text-xl font-bold leading-tight tracking-[-0.02em]">
-                    {group.label}
-                  </h3>
-                </div>
-
-                <p className={`mt-4 text-pretty font-body text-sm leading-relaxed ${style.muted}`}>
-                  {group.desc}
-                </p>
-
-                <ul className="mt-6 flex-1">
-                  {group.people.map((person) => {
-                    const hasPhone = Boolean(person.phone && person.phone.trim());
-                    return (
-                      <li
-                        key={person.name}
-                        className={`flex flex-wrap items-center justify-between gap-3 py-4 ${style.rule}`}
-                      >
-                        <div className="min-w-0">
-                          <div className="font-display text-[17px] font-semibold leading-tight tracking-[-0.01em]">
-                            {person.name}
-                          </div>
-                          {person.role && (
-                            <div className={`mt-1 font-mono text-[11px] uppercase tracking-[0.12em] ${style.muted}`}>
-                              {person.role}
-                            </div>
-                          )}
-                        </div>
-
-                        {hasPhone ? (
-                          <a
-                            href={`tel:${sanitizeTel(person.phone)}`}
-                            className={`inline-flex shrink-0 items-center gap-1.5 font-mono text-xs font-semibold tabular-nums transition-colors ${style.phone}`}
-                          >
-                            <Phone className="h-3.5 w-3.5" aria-hidden="true" />
-                            <span>{person.phone}</span>
-                          </a>
-                        ) : (
+                <TactileTilt maxTilt={3.5} className="h-full">
+                  <article
+                    className={`flex h-full flex-col rounded-3xl p-7 sm:p-8 ${style.surface}`}
+                  >
+                    <div className="flex items-start justify-between gap-3">
+                      <div className="flex items-center gap-4">
+                        <Icon />
+                        <div>
                           <span
-                            className={`shrink-0 rounded-full px-2.5 py-1 font-mono text-[11px] font-medium tracking-[0.06em] ${style.tba}`}
+                            className={`block font-mono text-[11px] font-bold uppercase tracking-[0.14em] ${style.muted}`}
                           >
-                            TBA
+                            {style.channel}
                           </span>
-                        )}
-                      </li>
-                    );
-                  })}
-                </ul>
-              </motion.article>
+                          <h3 className="font-display text-xl font-bold leading-tight tracking-[-0.02em]">
+                            {group.label}
+                          </h3>
+                        </div>
+                      </div>
+                    </div>
+
+                    <p
+                      className={`mt-4 text-pretty font-body text-sm leading-relaxed ${style.muted}`}
+                    >
+                      {group.desc}
+                    </p>
+
+                    <ul className="mt-6 flex-1">
+                      {group.people.map((person) => {
+                        const hasPhone = Boolean(
+                          person.phone && person.phone.trim()
+                        );
+                        return (
+                          <li
+                            key={person.name}
+                            className={`flex flex-wrap items-center justify-between gap-2.5 py-4 ${style.rule}`}
+                          >
+                            <div className="min-w-0">
+                              <div className="font-display text-[17px] font-semibold leading-tight tracking-[-0.01em]">
+                                {person.name}
+                              </div>
+                              {person.role && (
+                                <div
+                                  className={`mt-1 font-mono text-[11px] uppercase tracking-[0.12em] ${style.muted}`}
+                                >
+                                  {person.role}
+                                </div>
+                              )}
+                            </div>
+
+                            {hasPhone ? (
+                              <div className="flex items-center gap-1.5">
+                                <a
+                                  href={`tel:${sanitizeTel(person.phone)}`}
+                                  className={`inline-flex shrink-0 items-center gap-1.5 font-mono text-xs font-semibold tabular-nums transition-colors ${style.phone}`}
+                                >
+                                  <Phone
+                                    className="h-3.5 w-3.5"
+                                    aria-hidden="true"
+                                  />
+                                  <span>{person.phone}</span>
+                                </a>
+                                <CopyButton
+                                  value={person.phone}
+                                  label={`${person.name}'s phone number`}
+                                  className={style.copyBtn}
+                                />
+                              </div>
+                            ) : (
+                              <span
+                                className={`shrink-0 rounded-full px-2.5 py-1 font-mono text-[11px] font-medium tracking-[0.06em] ${style.tba}`}
+                              >
+                                TBA
+                              </span>
+                            )}
+                          </li>
+                        );
+                      })}
+                    </ul>
+                  </article>
+                </TactileTilt>
+              </motion.div>
             );
           })}
         </div>

@@ -1,4 +1,5 @@
-import { useRef, useState } from "react";
+import { useEffect, useRef } from "react";
+import { gsap } from "gsap";
 
 const CORNERS = [
   { left: -2, top: -2 },
@@ -15,10 +16,12 @@ const SPECKS = [
   { right: -10, bottom: 11, width: 5, height: 5 },
 ];
 
+const MAX_PULL = 26;
+
 /**
- * Wraps a whole word/element with a hover-only Tech measurement frame.
- * Nothing animates until hovered/focused; the frame then appears around the
- * entire element and the element can be dragged around as one unit.
+ * Tactile spring-back Tech measurement wrapper.
+ * Uses GSAP quickTo directly on the DOM node (zero React re-renders per frame)
+ * and springs cleanly back to origin on release so navigation links stay usable.
  */
 export default function TechDragBox({
   children,
@@ -27,19 +30,34 @@ export default function TechDragBox({
   accentColor = "#f07c2e",
   dragEnabled = true,
 }) {
-  const [offset, setOffset] = useState({ x: 0, y: 0 });
-  const [dragging, setDragging] = useState(false);
-  const offsetRef = useRef(offset);
+  const elRef = useRef(null);
+  const xToRef = useRef(null);
+  const yToRef = useRef(null);
   const dragRef = useRef(null);
   const justDraggedRef = useRef(false);
 
-  const updateOffset = (next) => {
-    offsetRef.current = next;
-    setOffset(next);
+  useEffect(() => {
+    const el = elRef.current;
+    if (!el) return undefined;
+    xToRef.current = gsap.quickTo(el, "x", { duration: 0.12, ease: "power2.out" });
+    yToRef.current = gsap.quickTo(el, "y", { duration: 0.12, ease: "power2.out" });
+    return () => {
+      gsap.killTweensOf(el);
+    };
+  }, []);
+
+  const isReducedMotion = () =>
+    typeof window !== "undefined" &&
+    window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
+
+  const rubberband = (delta) => {
+    const sign = delta < 0 ? -1 : 1;
+    const abs = Math.abs(delta);
+    return sign * ((abs * MAX_PULL * 0.55) / (MAX_PULL + 0.55 * abs));
   };
 
   const handlePointerDown = (event) => {
-    if (!dragEnabled) return;
+    if (!dragEnabled || isReducedMotion()) return;
     if (event.pointerType === "mouse" && event.button !== 0) return;
     if (dragRef.current) return;
     justDraggedRef.current = false;
@@ -47,14 +65,12 @@ export default function TechDragBox({
       id: event.pointerId,
       startX: event.clientX,
       startY: event.clientY,
-      originX: offsetRef.current.x,
-      originY: offsetRef.current.y,
       moved: false,
     };
     try {
       event.currentTarget.setPointerCapture(event.pointerId);
     } catch {
-      /* pointer capture is best-effort */
+      /* best effort */
     }
   };
 
@@ -65,11 +81,12 @@ export default function TechDragBox({
     const dy = event.clientY - drag.startY;
     if (!drag.moved && Math.hypot(dx, dy) > 4) {
       drag.moved = true;
-      setDragging(true);
+      elRef.current?.classList.add("is-dragging");
     }
     if (!drag.moved) return;
     event.preventDefault();
-    updateOffset({ x: drag.originX + dx, y: drag.originY + dy });
+    xToRef.current?.(rubberband(dx));
+    yToRef.current?.(rubberband(dy));
   };
 
   const handlePointerEnd = (event) => {
@@ -77,29 +94,36 @@ export default function TechDragBox({
     if (!drag || drag.id !== event.pointerId) return;
     if (drag.moved) justDraggedRef.current = true;
     dragRef.current = null;
-    setDragging(false);
+    const el = elRef.current;
+    el?.classList.remove("is-dragging");
+    if (el) {
+      gsap.to(el, {
+        x: 0,
+        y: 0,
+        duration: 0.5,
+        ease: "power3.out",
+        overwrite: true,
+      });
+    }
     try {
       event.currentTarget.releasePointerCapture(event.pointerId);
     } catch {
-      /* pointer capture is best-effort */
+      /* best effort */
     }
   };
 
   const handleClickCapture = (event) => {
     if (!justDraggedRef.current) return;
+    justDraggedRef.current = false;
     event.preventDefault();
     event.stopPropagation();
   };
 
   return (
     <span
-      className={`tech-word inline-flex select-none touch-pan-y ${
-        dragging ? "is-dragging" : ""
-      } ${className}`.trim()}
-      style={{
-        "--tech-word-accent": accentColor,
-        transform: `translate3d(${offset.x}px, ${offset.y}px, 0)`,
-      }}
+      ref={elRef}
+      className={`tech-word inline-flex select-none touch-pan-y ${className}`.trim()}
+      style={{ "--tech-word-accent": accentColor }}
       draggable={false}
       onPointerDown={handlePointerDown}
       onPointerMove={handlePointerMove}

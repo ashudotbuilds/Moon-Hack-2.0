@@ -3,6 +3,7 @@ import IntroShutter from "@/components/motion/IntroShutter.jsx";
 import ScrollProgressRail from "@/components/motion/ScrollProgressRail.jsx";
 import AmbientCursor from "@/components/motion/AmbientCursor.jsx";
 import OrbitalScrollTop from "@/components/motion/OrbitalScrollTop.jsx";
+import ClickSpark from "@/components/reactbits/ClickSpark.jsx";
 import Navbar from "@/components/Navbar.jsx";
 import Hero from "@/components/Hero.jsx";
 import Manifesto from "@/components/Manifesto.jsx";
@@ -111,32 +112,40 @@ export default function App() {
   }
 
   return (
-    <div className="relative min-h-screen bg-[#0b0e13] text-[#f2ede4] overflow-x-clip">
-      <IntroShutter />
-      <ScrollProgressRail />
-      <AmbientCursor />
-      <Navbar route={route} />
-      <main id="main">
-        {route === "organisers" ? (
-          <OrganisersPage />
-        ) : (
-          <>
-            <Hero />
-            <Manifesto />
-            <OrbitalBand />
-            <AboutSection />
-            <TracksSection />
-            <TimelineSection />
-            <PerksSection />
-            <AudienceAndRules />
-            <RegisterSection />
-            <FaqSection />
-            <ContactSection />
-          </>
-        )}
-      </main>
-      <Footer />
-      <OrbitalScrollTop />
-    </div>
+    <ClickSpark
+      sparkColor={["#f07c2e", "#f2ede4"]}
+      sparkSize={8}
+      sparkRadius={18}
+      sparkCount={8}
+      duration={320}
+    >
+      <div className="relative min-h-screen bg-[#0b0e13] text-[#f2ede4] overflow-x-clip">
+        <IntroShutter />
+        <ScrollProgressRail />
+        <AmbientCursor />
+        <Navbar route={route} />
+        <main id="main">
+          {route === "organisers" ? (
+            <OrganisersPage />
+          ) : (
+            <>
+              <Hero />
+              <Manifesto />
+              <OrbitalBand />
+              <AboutSection />
+              <TracksSection />
+              <TimelineSection />
+              <PerksSection />
+              <AudienceAndRules />
+              <RegisterSection />
+              <FaqSection />
+              <ContactSection />
+            </>
+          )}
+        </main>
+        <Footer />
+        <OrbitalScrollTop />
+      </div>
+    </ClickSpark>
   );
 }

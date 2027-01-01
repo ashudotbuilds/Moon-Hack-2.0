@@ -2,7 +2,11 @@
  * MoonHack 2.0 — Track 03: Smart Campus & Social Impact Emblem.
  * University campus hall crowned by smart-sensor arcs and flanked by sustainability leaves.
  */
-export function SignalEmblem({ className = "w-full h-full" }) {
+export function SignalEmblem({
+  className = "w-full h-full",
+  showBadge = true,
+  badgeText = "03",
+}) {
   return (
     <svg
       xmlns="http://www.w3.org/2000/svg"
@@ -38,19 +42,23 @@ export function SignalEmblem({ className = "w-full h-full" }) {
       <path d="M192 164 C210 158, 218 138, 212 118 C194 124, 184 144, 192 164 Z" fill="#f07c2e" />
       <path d="M194 160 L206 134" stroke="#101318" strokeWidth="2" strokeLinecap="round" />
 
-      <rect x="188" y="188" width="32" height="30" rx="5" fill="#f07c2e" />
-      <rect x="191" y="191" width="26" height="24" rx="3" stroke="#101318" strokeWidth="1.5" />
-      <text
-        x="204"
-        y="208"
-        textAnchor="middle"
-        fill="#101318"
-        fontSize="14"
-        fontWeight="700"
-        fontFamily="'JetBrains Mono', monospace"
-      >
-        04
-      </text>
+      {showBadge && (
+        <g>
+          <rect x="188" y="188" width="32" height="30" rx="5" fill="#f07c2e" />
+          <rect x="191" y="191" width="26" height="24" rx="3" stroke="#101318" strokeWidth="1.5" />
+          <text
+            x="204"
+            y="208"
+            textAnchor="middle"
+            fill="#101318"
+            fontSize="14"
+            fontWeight="700"
+            fontFamily="'JetBrains Mono', monospace"
+          >
+            {badgeText}
+          </text>
+        </g>
+      )}
     </svg>
   );
 }

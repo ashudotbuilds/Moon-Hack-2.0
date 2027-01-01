@@ -239,7 +239,7 @@ const CurvedLoop = ({
       typeof IntersectionObserver !== 'undefined'
         ? new IntersectionObserver(([entry]) => {
             visible = entry.isIntersecting;
-            if (visible && !frame) {
+            if (visible && !frame && !reduceMotion) {
               last = 0;
               scrollRef.current.level = 0;
               frame = requestAnimationFrame(tick);
@@ -247,7 +247,9 @@ const CurvedLoop = ({
           })
         : null;
     if (observer && jacketRef.current) observer.observe(jacketRef.current);
-    frame = requestAnimationFrame(tick);
+    if (!reduceMotion) {
+      frame = requestAnimationFrame(tick);
+    }
 
     return () => {
       cancelAnimationFrame(frame);
@@ -314,7 +316,7 @@ const CurvedLoop = ({
   return (
     <div
       ref={jacketRef}
-      className="min-h-screen flex items-center justify-center w-full"
+      className="py-2 flex items-center justify-center w-full"
       style={{
         visibility: ready ? 'visible' : 'hidden',
         cursor: interactive ? (dragging ? 'grabbing' : 'grab') : 'auto',
@@ -334,7 +336,7 @@ const CurvedLoop = ({
     >
       <svg
         ref={svgRef}
-        className="select-none w-full overflow-visible block aspect-[100/12] uppercase leading-none fill-current"
+        className="select-none w-full overflow-visible block aspect-[100/12] leading-none fill-current"
         viewBox={geometry.viewBox}
         style={{
           fontSize,
