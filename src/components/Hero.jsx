@@ -1,223 +1,135 @@
 ﻿import { useEffect, useMemo, useRef, useState } from "react";
-import {
-  motion,
-  useReducedMotion,
-  useScroll,
-  useSpring,
-  useTransform,
-} from "framer-motion";
-import { ArrowRight, ArrowUpRight } from "lucide-react";
+import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
+import { gsap } from "gsap";
+import { SplitText } from "gsap/SplitText";
+import { ScrollTrigger } from "gsap/ScrollTrigger";
+import { ArrowDownRight } from "lucide-react";
 import { EVENT } from "@/config/moonhackConfig.js";
-import KineticHeading from "@/components/motion/KineticHeading.jsx";
 import MagneticButton from "@/components/motion/MagneticButton.jsx";
-import HeroOrbitalBackdrop from "@/components/motion/HeroOrbitalBackdrop.jsx";
-import TactileTilt from "@/components/motion/TactileTilt.jsx";
-import DecryptedText from "@/components/reactbits/DecryptedText.jsx";
-import LunarCountdown from "@/components/reactbits/LunarCountdown.jsx";
-import PixelTransition from "@/components/reactbits/PixelTransition.jsx";
-import OrbitEmblem from "@/components/emblems/OrbitEmblem.jsx";
-import CraterEmblem from "@/components/emblems/CraterEmblem.jsx";
-import SignalEmblem from "@/components/emblems/SignalEmblem.jsx";
-import LaunchEmblem from "@/components/emblems/LaunchEmblem.jsx";
-import StarEmblem from "@/components/emblems/StarEmblem.jsx";
+import LunarReliefCanvas from "@/components/motion/LunarReliefCanvas.jsx";
 
-const EASE_EDITORIAL = [0.22, 1, 0.36, 1];
+gsap.registerPlugin(SplitText, ScrollTrigger);
 
-const EMBLEMS = [
-  {
-    id: "ai-automation",
-    code: "TRK 01",
-    title: "AI & Automation",
-    hook: "Agents, copilots & workflows",
-    href: "#tracks",
-    trackId: "ai-automation",
-    Component: OrbitEmblem,
-    fallbackBg: "bg-[#08253a]",
-    backSurface: "bg-[#08253a] text-[#f2ede4]",
-    accent: "text-[#38d9f5]",
-  },
-  {
-    id: "web-cloud",
-    code: "TRK 02",
-    title: "Web & Cloud",
-    hook: "Scalable apps & APIs",
-    href: "#tracks",
-    trackId: "web-cloud",
-    Component: CraterEmblem,
-    fallbackBg: "bg-[#0a4f61]",
-    backSurface: "bg-[#0a4f61] text-[#f2ede4]",
-    accent: "text-[#f2ede4]",
-  },
-  {
-    id: "smart-campus",
-    code: "TRK 03",
-    title: "Smart Campus",
-    hook: "Impact & civic systems",
-    href: "#tracks",
-    trackId: "smart-campus",
-    Component: SignalEmblem,
-    fallbackBg: "bg-[#101318]",
-    backSurface: "bg-[#101318] text-[#f2ede4]",
-    accent: "text-[#38d9f5]",
-  },
-  {
-    id: "open-innovation",
-    code: "TRK 04",
-    title: "Open Innovation",
-    hook: "IoT, Web3, AR & wild bets",
-    href: "#tracks",
-    trackId: "open-innovation",
-    Component: LaunchEmblem,
-    fallbackBg: "bg-[#f07c2e]",
-    backSurface: "bg-[#f07c2e] text-[#101318]",
-    accent: "text-[#101318]",
-  },
-  {
-    id: "finale",
-    code: "FINALE 05",
-    title: "12H Live Sprint",
-    hook: "30 Jan · MII + Q Block",
-    href: "#register",
-    trackId: null,
-    Component: StarEmblem,
-    fallbackBg: "bg-[#08253a]",
-    backSurface: "bg-[#08253a] text-[#f2ede4]",
-    accent: "text-[#f07c2e]",
-  },
-];
+const DIGIT_SPRING = { type: "spring", duration: 0.28, bounce: 0 };
 
-const DESKTOP_MEDIA = "(min-width: 1024px)";
+function getTimeLeft(targetMs) {
+  if (!Number.isFinite(targetMs)) {
+    return { days: 0, hours: 0, minutes: 0, seconds: 0, expired: true };
+  }
+  const diff = Math.max(0, targetMs - Date.now());
+  if (diff <= 0) {
+    return { days: 0, hours: 0, minutes: 0, seconds: 0, expired: true };
+  }
+  const totalSeconds = Math.floor(diff / 1000);
+  return {
+    days: Math.floor(totalSeconds / 86400),
+    hours: Math.floor((totalSeconds % 86400) / 3600),
+    minutes: Math.floor((totalSeconds % 3600) / 60),
+    seconds: totalSeconds % 60,
+    expired: false,
+  };
+}
 
-function useIsDesktop() {
-  const [isDesktop, setIsDesktop] = useState(() => {
-    if (typeof window === "undefined") return true;
-    return window.matchMedia(DESKTOP_MEDIA).matches;
-  });
+function InlineDigit({ value, reduceMotion }) {
+  return (
+    <span className="relative inline-flex h-[1.15em] w-[0.62em] items-center justify-center overflow-hidden tabular-nums">
+      <AnimatePresence initial={false}>
+        <motion.span
+          key={value}
+          initial={reduceMotion ? false : { y: "100%", opacity: 0 }}
+          animate={{ y: "0%", opacity: 1 }}
+          exit={reduceMotion ? { opacity: 0 } : { y: "-100%", opacity: 0 }}
+          transition={reduceMotion ? { duration: 0 } : DIGIT_SPRING}
+          className="absolute inset-0 flex items-center justify-center leading-none"
+        >
+          {value}
+        </motion.span>
+      </AnimatePresence>
+    </span>
+  );
+}
+
+function InlineCountdown({ targetISO, reduceMotion }) {
+  const targetMs = useMemo(() => Date.parse(targetISO), [targetISO]);
+  const [timeLeft, setTimeLeft] = useState(() => getTimeLeft(targetMs));
 
   useEffect(() => {
-    if (typeof window === "undefined") return undefined;
-    const mql = window.matchMedia(DESKTOP_MEDIA);
-    const update = (e) => setIsDesktop(e.matches);
-    setIsDesktop(mql.matches);
-    mql.addEventListener("change", update);
-    return () => mql.removeEventListener("change", update);
-  }, []);
+    if (!Number.isFinite(targetMs)) return undefined;
+    const tick = () => {
+      const next = getTimeLeft(targetMs);
+      setTimeLeft(next);
+      return next.expired;
+    };
+    if (tick()) return undefined;
+    const id = window.setInterval(() => {
+      if (tick()) window.clearInterval(id);
+    }, 1000);
+    return () => window.clearInterval(id);
+  }, [targetMs]);
 
-  return isDesktop;
-}
+  const pad = (n) => String(n).padStart(2, "0");
+  const dStr = pad(timeLeft.days);
+  const hStr = pad(timeLeft.hours);
+  const mStr = pad(timeLeft.minutes);
+  const sStr = pad(timeLeft.seconds);
 
-function formatEventDateParts(iso) {
-  const date = new Date(iso);
-  if (Number.isNaN(date.getTime())) {
-    return { dayMonth: "30 JAN", year: "2027" };
-  }
-  const parts = new Intl.DateTimeFormat("en-GB", {
-    day: "2-digit",
-    month: "short",
-    year: "numeric",
-    timeZone: "Asia/Kolkata",
-  }).formatToParts(date);
-  const get = (type) => parts.find((p) => p.type === type)?.value ?? "";
-  return {
-    dayMonth: `${get("day")} ${get("month").toUpperCase()}`,
-    year: get("year"),
-  };
-}
-
-function EmblemCard({
-  emblem,
-  index,
-  progress,
-  enableScrollCascade,
-  shouldReduceMotion,
-  shutterReady,
-}) {
-  const { Component, fallbackBg, backSurface, accent, code, title, hook, href, trackId } =
-    emblem;
-  const yOffsetEnd = (index - 4) * 26;
-  const scaleEnd = 0.95 - index * 0.015;
-
-  const scrollY = useTransform(progress, [0, 1], [0, yOffsetEnd]);
-  const scrollScale = useTransform(progress, [0, 1], [1, scaleEnd]);
-
-  const handleClick = () => {
-    if (trackId) {
-      window.dispatchEvent(
-        new CustomEvent("moonhack:select-track", { detail: { trackId } })
-      );
-    }
-  };
+  const ariaLabel = timeLeft.expired
+    ? "Kickoff window reached"
+    : `Countdown to MoonHack 2.0: ${timeLeft.days} days, ${timeLeft.hours} hours, ${timeLeft.minutes} minutes, ${timeLeft.seconds} seconds remaining`;
 
   return (
-    <motion.div
-      style={
-        enableScrollCascade
-          ? { y: scrollY, scale: scrollScale, transformOrigin: "center bottom" }
-          : undefined
-      }
-      className="w-[44vw] min-w-[152px] max-w-[196px] shrink-0 snap-start md:w-full md:min-w-0 md:max-w-none"
+    <span
+      role="timer"
+      aria-live="off"
+      aria-label={ariaLabel}
+      className="hero-ledger-ink inline-flex items-baseline gap-1 font-mono text-lg font-bold leading-none tracking-[-0.02em] text-[#101318] transition-colors duration-200 sm:text-xl"
     >
-      <motion.div
-        initial={shouldReduceMotion ? false : { opacity: 0, y: 24, scale: 0.96 }}
-        animate={shutterReady ? { opacity: 1, y: 0, scale: 1 } : { opacity: 0, y: 24, scale: 0.96 }}
-        transition={{
-          duration: shouldReduceMotion ? 0 : 0.56,
-          delay: shouldReduceMotion ? 0 : 0.24 + index * 0.055,
-          ease: EASE_EDITORIAL,
-        }}
-      >
-        <TactileTilt maxTilt={5}>
-          <a
-            href={href}
-            onClick={handleClick}
-            data-cursor="target"
-            aria-label={`${code}: ${title} — ${hook}`}
-            className={`focus-ring tactile-press group block aspect-square w-full overflow-hidden rounded-2xl border border-[#101318]/15 ${fallbackBg} shadow-[0_10px_26px_-16px_rgba(16,19,24,0.34)]`}
-          >
-            <PixelTransition
-              gridSize={6}
-              pixelColor={index === 3 ? "#101318" : "#f07c2e"}
-              animationStepDuration={0.2}
-              aspectRatio="100%"
-              className="h-full w-full"
-              firstContent={<Component className="block h-full w-full" />}
-              secondContent={
-                <div
-                  className={`flex h-full w-full flex-col justify-between p-3.5 text-left sm:p-4 ${backSurface}`}
-                >
-                  <div className="flex items-center justify-between gap-2">
-                    <span className={`font-mono text-[11px] font-bold uppercase tracking-[0.12em] ${accent}`}>
-                      {code}
-                    </span>
-                    <ArrowUpRight className="h-4 w-4 shrink-0 opacity-85" aria-hidden="true" />
-                  </div>
-                  <div>
-                    <p className="font-display text-sm font-bold leading-tight tracking-[-0.02em] sm:text-base">
-                      {title}
-                    </p>
-                    <p className="mt-1 font-body text-[11px] leading-snug opacity-80 sm:text-xs">
-                      {hook}
-                    </p>
-                  </div>
-                  <span className="font-mono text-[11px] font-bold uppercase tracking-[0.12em] opacity-90">
-                    {trackId ? "Inspect →" : "Register →"}
-                  </span>
-                </div>
-              }
-            />
-          </a>
-        </TactileTilt>
-      </motion.div>
-    </motion.div>
+      <span className="inline-flex items-center">
+        {dStr.split("").map((ch, i) => (
+          <InlineDigit key={`d-${dStr.length}-${i}`} value={ch} reduceMotion={reduceMotion} />
+        ))}
+        <span className="ml-0.5 text-xs font-medium opacity-75">d</span>
+      </span>
+      <span aria-hidden="true" className="opacity-45">:</span>
+      <span className="inline-flex items-center">
+        {hStr.split("").map((ch, i) => (
+          <InlineDigit key={`h-${i}`} value={ch} reduceMotion={reduceMotion} />
+        ))}
+        <span className="ml-0.5 text-xs font-medium opacity-75">h</span>
+      </span>
+      <span aria-hidden="true" className="opacity-45">:</span>
+      <span className="inline-flex items-center">
+        {mStr.split("").map((ch, i) => (
+          <InlineDigit key={`m-${i}`} value={ch} reduceMotion={reduceMotion} />
+        ))}
+        <span className="ml-0.5 text-xs font-medium opacity-75">m</span>
+      </span>
+      <span aria-hidden="true" className="opacity-45">:</span>
+      <span className="hero-ledger-accent inline-flex items-center text-[#a94208] transition-colors duration-200">
+        {sStr.split("").map((ch, i) => (
+          <InlineDigit key={`s-${i}`} value={ch} reduceMotion={reduceMotion} />
+        ))}
+        <span className="ml-0.5 text-xs font-medium opacity-85">s</span>
+      </span>
+    </span>
   );
 }
 
 export default function Hero() {
   const heroRef = useRef(null);
-  const shouldReduceMotion = useReducedMotion();
-  const isDesktop = useIsDesktop();
+  const titleRef = useRef(null);
+  const moonWrapRef = useRef(null);
+  const ledgerRuleRef = useRef(null);
+  const subRef = useRef(null);
+  const ctaRef = useRef(null);
+  const ledgerCellsRef = useRef(null);
+  const splitCharsRef = useRef([]);
 
-  // Wait for IntroShutter curtains to open so hero entrance plays visibly
+  const shouldReduceMotion = useReducedMotion();
+  const [hoveredPhase, setHoveredPhase] = useState(0);
+  const [eclipseProgress, setEclipseProgress] = useState(0);
+
+  // Sync entrance with IntroShutter curtains parting
   const [shutterReady, setShutterReady] = useState(() => {
     if (typeof window === "undefined") return true;
     return Boolean(window.__moonhackShutterDone);
@@ -237,275 +149,327 @@ export default function Hero() {
     };
   }, [shouldReduceMotion]);
 
-  const enableScrollCascade = !shouldReduceMotion && isDesktop;
+  // GSAP 3.15 SplitText entrance choreography + subtle eclipse handoff
+  useEffect(() => {
+    const hero = heroRef.current;
+    const title = titleRef.current;
+    if (!hero || !title) return undefined;
 
-  const { scrollYProgress } = useScroll({
-    target: heroRef,
-    offset: ["start start", "end end"],
-  });
+    const ctx = gsap.context(() => {
+      const mm = gsap.matchMedia();
 
-  const smoothProgress = useSpring(scrollYProgress, {
-    stiffness: 180,
-    damping: 32,
-    restDelta: 0.001,
-  });
+      mm.add("(prefers-reduced-motion: no-preference)", () => {
+        if (!shutterReady) {
+          gsap.set([title, subRef.current, ctaRef.current, moonWrapRef.current], {
+            autoAlpha: 0,
+          });
+          if (ledgerRuleRef.current) {
+            gsap.set(ledgerRuleRef.current, { scaleX: 0 });
+          }
+          if (ledgerCellsRef.current) {
+            gsap.set(ledgerCellsRef.current.children, { autoAlpha: 0, y: 12 });
+          }
+          return;
+        }
 
-  const lockupY = useTransform(smoothProgress, [0, 0.72], [0, -52]);
-  const lockupOpacity = useTransform(smoothProgress, [0, 0.68], [1, 0.08]);
+        const lines = title.querySelectorAll(".hero-split-line");
+        const split = SplitText.create(lines, {
+          type: "chars",
+          mask: "chars",
+        });
+        splitCharsRef.current = split.chars || [];
 
-  const dateParts = useMemo(
-    () => formatEventDateParts(EVENT.startISO),
-    [EVENT.startISO]
-  );
+        const tl = gsap.timeline({ defaults: { ease: "power4.out" } });
 
-  const universityWords = useMemo(() => {
-    const primary = EVENT.university.split(",")[0]?.trim() ?? EVENT.university;
-    const parts = primary.split(/\s+/);
-    if (parts.length <= 1) return [primary.toUpperCase(), ""];
-    return [parts[0].toUpperCase(), parts.slice(1).join(" ").toUpperCase()];
-  }, [EVENT.university]);
+        tl.set(title, { autoAlpha: 1 })
+          .fromTo(
+            moonWrapRef.current,
+            { autoAlpha: 0, scale: 0.94 },
+            { autoAlpha: 1, scale: 1, duration: 0.78, ease: "power3.out" },
+            0
+          )
+          .fromTo(
+            split.chars,
+            { yPercent: 108 },
+            { yPercent: 0, duration: 0.7, stagger: { each: 0.024, from: "start" } },
+            0.05
+          )
+          .fromTo(
+            ledgerRuleRef.current,
+            { scaleX: 0 },
+            { scaleX: 1, duration: 0.62, ease: "power3.out" },
+            0.12
+          )
+          .fromTo(
+            subRef.current,
+            { autoAlpha: 0, y: 12 },
+            { autoAlpha: 1, y: 0, duration: 0.5, ease: "power3.out" },
+            0.22
+          )
+          .fromTo(
+            ctaRef.current,
+            { autoAlpha: 0, y: 12 },
+            { autoAlpha: 1, y: 0, duration: 0.48, ease: "power3.out" },
+            0.28
+          );
+
+        if (ledgerCellsRef.current) {
+          tl.fromTo(
+            ledgerCellsRef.current.children,
+            { autoAlpha: 0, y: 12 },
+            {
+              autoAlpha: 1,
+              y: 0,
+              duration: 0.45,
+              stagger: { each: 0.045, from: "start" },
+              ease: "power3.out",
+            },
+            0.3
+          );
+        }
+
+        // Scroll eclipse sweep into Manifesto
+        ScrollTrigger.create({
+          trigger: hero,
+          start: "top top",
+          end: "bottom top",
+          scrub: 0.25,
+          onUpdate: (self) => {
+            setEclipseProgress(self.progress);
+          },
+        });
+      });
+
+      mm.add("(prefers-reduced-motion: reduce)", () => {
+        gsap.set(
+          [title, subRef.current, ctaRef.current, moonWrapRef.current],
+          { autoAlpha: 1, clearProps: "transform" }
+        );
+        if (ledgerRuleRef.current) {
+          gsap.set(ledgerRuleRef.current, { scaleX: 1 });
+        }
+        if (ledgerCellsRef.current) {
+          gsap.set(ledgerCellsRef.current.children, { autoAlpha: 1, y: 0 });
+        }
+      });
+    }, hero);
+
+    return () => {
+      splitCharsRef.current = [];
+      ctx.revert();
+    };
+  }, [shutterReady]);
+
+  // Subtle proximity character lift over display wordmark (desktop fine-pointer)
+  const handleTitlePointerMove = (e) => {
+    if (shouldReduceMotion || e.pointerType === "touch") return;
+    const chars = splitCharsRef.current;
+    if (!chars.length) return;
+    const pointerX = e.clientX;
+    chars.forEach((charEl) => {
+      const rect = charEl.getBoundingClientRect();
+      const centerX = rect.left + rect.width / 2;
+      const dist = Math.abs(pointerX - centerX);
+      const lift = dist < 110 ? -((1 - dist / 110) * 5) : 0;
+      gsap.to(charEl, {
+        y: lift,
+        duration: 0.26,
+        ease: "power2.out",
+        overwrite: "auto",
+      });
+    });
+  };
+
+  const handleTitlePointerLeave = () => {
+    const chars = splitCharsRef.current;
+    if (!chars.length) return;
+    gsap.to(chars, {
+      y: 0,
+      duration: 0.38,
+      ease: "power3.out",
+      overwrite: "auto",
+    });
+  };
 
   return (
     <section
       ref={heroRef}
       id="top"
       aria-label="MoonHack 2.0 Hero"
-      className={`relative z-10 w-full bg-[#f2ede4] text-[#101318] overflow-clip ${
-        enableScrollCascade ? "lg:h-[146svh]" : ""
-      }`}
+      className="relative z-10 flex min-h-[100svh] w-full flex-col justify-between overflow-x-clip bg-[#f2ede4] text-[#101318]"
     >
-      <div
-        className={`relative flex min-h-[100svh] w-full flex-col justify-between gap-7 px-5 pb-8 pt-24 sm:px-8 sm:pb-10 sm:pt-28 lg:gap-6 lg:pb-8 lg:pt-20 xl:pb-10 xl:pt-24 ${
-          enableScrollCascade ? "lg:sticky lg:top-0 lg:min-h-[100svh]" : ""
-        }`}
-      >
-        {/* Architectural 3D Orbital Rings + Indore Coordinates */}
-        <HeroOrbitalBackdrop />
-
-        {/* Top Editorial Lockup */}
-        <motion.div
-          style={
-            enableScrollCascade
-              ? { y: lockupY, opacity: lockupOpacity }
-              : undefined
-          }
-          className="relative z-10 mx-auto grid w-full max-w-7xl flex-1 grid-cols-1 items-center gap-8 lg:grid-cols-[minmax(0,1.22fr)_minmax(0,0.78fr)] lg:gap-10"
-        >
-          {/* Left: Oversized Display Wordmark + Parameter Bar */}
-          <div className="flex flex-col items-center text-center lg:items-start lg:text-left">
-            <h1
-              aria-label={EVENT.name}
-              className="font-display font-bold uppercase leading-[0.84] tracking-[-0.04em] text-[#101318] select-none"
-            >
-              <span className="block text-[clamp(3.65rem,12.5vw,8.2rem)] sm:text-[clamp(4.6rem,11.5vw,8.2rem)] lg:text-[clamp(4.6rem,8.8vw,8.4rem)]">
-                {shutterReady ? (
-                  <KineticHeading
-                    as="span"
-                    immediate
-                    lines={["MOON"]}
-                    aria-hidden="true"
-                  />
-                ) : (
-                  <span className="inline-block opacity-0">MOON</span>
-                )}
-              </span>
-
-              <span className="relative mt-[0.02em] flex items-end justify-center lg:justify-start">
-                <span className="block text-[clamp(3.65rem,12.5vw,8.2rem)] sm:text-[clamp(4.6rem,11.5vw,8.2rem)] lg:text-[clamp(4.6rem,8.8vw,8.4rem)]">
-                  {shutterReady ? (
-                    <KineticHeading
-                      as="span"
-                      immediate
-                      delay={0.07}
-                      lines={["HACK"]}
-                      aria-hidden="true"
-                    />
-                  ) : (
-                    <span className="inline-block opacity-0">HACK</span>
-                  )}
-                </span>
-                <motion.span
-                  aria-hidden="true"
-                  initial={
-                    shouldReduceMotion
-                      ? false
-                      : { opacity: 0, y: 18, scale: 0.96 }
-                  }
-                  animate={
-                    shutterReady
-                      ? { opacity: 1, y: 0, scale: 1 }
-                      : { opacity: 0, y: 18, scale: 0.96 }
-                  }
-                  transition={{
-                    duration: shouldReduceMotion ? 0 : 0.62,
-                    delay: shouldReduceMotion ? 0 : 0.14,
-                    ease: EASE_EDITORIAL,
-                  }}
-                  className="ml-[0.12em] inline-block font-display text-[clamp(2.8rem,9.2vw,6.6rem)] font-bold not-italic leading-[0.84] tracking-[-0.04em] text-[#a94208] sm:text-[clamp(3.55rem,8.6vw,6.6rem)] lg:text-[clamp(3.5rem,6.8vw,6.8rem)]"
-                >
-                  2.0
-                </motion.span>
-              </span>
-            </h1>
-
-            <motion.p
-              initial={shouldReduceMotion ? false : { opacity: 0, y: 10 }}
-              animate={shutterReady ? { opacity: 1, y: 0 } : { opacity: 0, y: 10 }}
-              transition={{
-                duration: shouldReduceMotion ? 0 : 0.5,
-                delay: shouldReduceMotion ? 0 : 0.24,
-                ease: EASE_EDITORIAL,
-              }}
-              className="mt-5 max-w-xl font-mono text-[12px] font-medium leading-relaxed tracking-[0.06em] text-[#49505a] sm:mt-6 sm:text-[13px]"
-            >
-              {shutterReady ? (
-                <DecryptedText
-                  text={`${EVENT.tagline.replace(/\.$/, "")} · ${EVENT.subtitle}`}
-                  animateOn="inViewHover"
-                  speed={34}
-                  sequential
-                  revealDirection="start"
-                  scrambleColor="#a94208"
-                />
-              ) : (
-                `${EVENT.tagline.replace(/\.$/, "")} · ${EVENT.subtitle}`
-              )}
-            </motion.p>
-
-            {/* 3-Chip Archival Parameter Bar */}
-            <motion.ul
-              initial={shouldReduceMotion ? false : { opacity: 0, y: 12 }}
-              animate={shutterReady ? { opacity: 1, y: 0 } : { opacity: 0, y: 12 }}
-              transition={{
-                duration: shouldReduceMotion ? 0 : 0.48,
-                delay: shouldReduceMotion ? 0 : 0.3,
-                ease: EASE_EDITORIAL,
-              }}
-              aria-label="Key event details"
-              className="mt-6 flex flex-wrap items-center justify-center gap-2 lg:justify-start"
-            >
-              <li className="rounded-lg border border-[#101318]/18 bg-[#ebe4d8]/80 px-3 py-1.5 font-mono text-xs font-bold uppercase tracking-[0.08em] text-[#101318]">
-                12-Hour Sprint &middot; 9 AM&ndash;9 PM
-              </li>
-              <li className="rounded-lg border border-[#101318]/18 bg-[#ebe4d8]/80 px-3 py-1.5 font-mono text-xs font-bold uppercase tracking-[0.08em] text-[#101318]">
-                3&ndash;4 Members (Min 1 Girl)
-              </li>
-              <li className="rounded-lg border border-[#a94208]/35 bg-[#f7e4d4] px-3 py-1.5 font-mono text-xs font-bold uppercase tracking-[0.08em] text-[#a94208]">
-                Entry: {EVENT.fee}
-              </li>
-            </motion.ul>
-          </div>
-
-          {/* Right: Telemetry Instrument Bezel */}
-          <motion.div
-            initial={shouldReduceMotion ? false : { opacity: 0, y: 16, scale: 0.98 }}
-            animate={
-              shutterReady
-                ? { opacity: 1, y: 0, scale: 1 }
-                : { opacity: 0, y: 16, scale: 0.98 }
-            }
-            transition={{
-              duration: shouldReduceMotion ? 0 : 0.58,
-              delay: shouldReduceMotion ? 0 : 0.2,
-              ease: EASE_EDITORIAL,
-            }}
-            className="mx-auto w-full max-w-[440px] rounded-2xl border border-[#101318]/18 bg-[#ebe4d8]/92 p-5 text-left shadow-[0_18px_42px_-28px_rgba(16,19,24,0.35)] sm:p-6 lg:mx-0 lg:ml-auto"
+      {/* Main 12-Column Swiss Poster Stage */}
+      <div className="mx-auto grid w-full max-w-7xl flex-1 grid-cols-1 items-center gap-6 px-5 pt-24 pb-8 sm:px-8 sm:pt-28 lg:grid-cols-12 lg:gap-8 lg:pt-24 lg:pb-6">
+        {/* Left: Monumental Display Typography & Dual Actions */}
+        <div className="flex flex-col items-start text-left lg:col-span-7">
+          <h1
+            ref={titleRef}
+            aria-label={EVENT.name}
+            onPointerMove={handleTitlePointerMove}
+            onPointerLeave={handleTitlePointerLeave}
+            className="select-none font-display font-extrabold uppercase leading-[0.83] tracking-[-0.045em] text-[#101318]"
           >
-            {/* Status Header Bar */}
-            <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#101318]/15 pb-3 font-mono text-[11px] font-bold uppercase tracking-[0.12em]">
-              <span className="inline-flex items-center gap-2 text-[#101318]">
-                <span className="h-2 w-2 rounded-full bg-[#f07c2e]" aria-hidden="true" />
-                <span>Registrations Open</span>
+            <span className="hero-split-line block text-[clamp(4rem,13.5vw,9.2rem)]">
+              MOON
+            </span>
+            <span className="mt-[0.03em] flex items-end">
+              <span className="hero-split-line inline-block text-[clamp(4rem,13.5vw,9.2rem)]">
+                HACK
               </span>
-              <span className="text-[#a94208]">Stage 1: 18 Jan</span>
-            </div>
+              <span className="hero-split-line ml-[0.12em] inline-block text-[clamp(3.05rem,9.8vw,7rem)] text-[#a94208]">
+                2.0
+              </span>
+            </span>
+          </h1>
 
-            {/* Date + Venue Callout */}
-            <div className="mt-4 flex flex-col gap-1.5">
-              <p
-                aria-label={EVENT.dateLabel}
-                className="font-display text-[clamp(1.75rem,4vw,2.45rem)] font-bold uppercase leading-[0.96] tracking-[-0.03em]"
-              >
-                <span className="text-[#a94208]">{dateParts.dayMonth}</span>{" "}
-                <span className="text-[#101318]">{dateParts.year}</span>
-              </p>
+          <p
+            ref={subRef}
+            className="mt-5 max-w-[44ch] text-pretty font-body text-base leading-relaxed text-[#49505a] sm:mt-6 sm:text-lg"
+          >
+            Build beyond limits — a 12-hour on-campus hackathon where student
+            squads engineer and pitch working software prototypes.
+          </p>
 
-              <p
-                aria-label={EVENT.venue}
-                className="font-display text-lg font-bold uppercase leading-tight tracking-[-0.02em] text-[#101318] sm:text-xl"
-              >
-                <span>{universityWords[0]}</span>{" "}
-                {universityWords[1] && (
-                  <span className="text-[#0c6f8a]">{universityWords[1]}</span>
-                )}
-              </p>
-              <p className="font-mono text-xs font-medium uppercase tracking-[0.08em] text-[#49505a]">
-                {EVENT.venueShort}
-              </p>
-            </div>
-
-            {/* Rolling Odometer Countdown */}
-            <LunarCountdown
-              targetISO={EVENT.startISO}
-              variant="light"
-              label={`Countdown to ${EVENT.name}`}
-              className="mt-5"
+          {/* Disciplined 2-Action CTA Row */}
+          <div
+            ref={ctaRef}
+            className="mt-7 flex flex-wrap items-center gap-x-6 gap-y-4 sm:mt-8"
+          >
+            <MagneticButton
+              href={EVENT.registerUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              variant="dark"
+              slotLabel={EVENT.registrationsOpenLabel}
+              className="min-h-[48px] px-7 py-3.5 text-sm font-semibold"
             />
 
-            {/* Actions */}
-            <div className="mt-5 flex flex-wrap items-center gap-3">
-              <MagneticButton
-                href={EVENT.registerUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                variant="dark"
-                className="flex-1 sm:flex-none"
-                data-cursor="target"
-              >
-                <span>Register Squad</span>
-                <ArrowRight
-                  size={15}
-                  aria-hidden="true"
-                  className="transition-transform duration-200 ease-editorial group-hover:translate-x-1"
-                />
-              </MagneticButton>
-              <a
-                href="#tracks"
-                className="focus-ring tactile-press inline-flex min-h-[42px] items-center gap-1.5 rounded-full border border-[#101318]/25 bg-[#f2ede4] px-4 py-2 font-body text-sm font-semibold text-[#101318] transition-colors duration-150 hover:border-[#f07c2e] hover:text-[#a94208]"
-              >
-                Explore Tracks
-              </a>
-              <a
-                href="#timeline"
-                className="focus-ring rounded-sm border-b border-[#101318]/35 pb-0.5 font-mono text-[11px] font-bold uppercase tracking-[0.1em] text-[#49505a] transition-colors duration-150 hover:border-[#f07c2e] hover:text-[#101318]"
-              >
-                Flight Plan
-              </a>
-            </div>
-          </motion.div>
-        </motion.div>
-
-        {/* Bottom 5-Card Interactive Emblem Strip (01–05 with PixelTransition) */}
-        <div
-          aria-label="MoonHack 2.0 Emblem Series"
-          className="relative z-10 mx-auto w-full max-w-7xl"
-        >
-          <div className="no-scrollbar -mx-5 flex snap-x snap-mandatory gap-3 overflow-x-auto px-5 pb-1 sm:-mx-8 sm:px-8 md:mx-0 md:grid md:grid-cols-5 md:gap-3.5 md:overflow-visible md:px-0 md:pb-0 lg:gap-4">
-            {EMBLEMS.map((emblem, idx) => (
-              <EmblemCard
-                key={emblem.id}
-                emblem={emblem}
-                index={idx}
-                progress={smoothProgress}
-                enableScrollCascade={enableScrollCascade}
-                shouldReduceMotion={shouldReduceMotion}
-                shutterReady={shutterReady}
-              />
-            ))}
+            <a
+              href="#tracks"
+              className="focus-ring hero-link-rule inline-flex items-center gap-1.5 border-b border-[#101318]/35 pb-1 font-body text-sm font-semibold text-[#101318] transition-colors duration-200 hover:text-[#a94208]"
+            >
+              <span>Explore Tracks</span>
+              <ArrowDownRight className="h-4 w-4" aria-hidden="true" />
+            </a>
           </div>
-          <p className="mt-2.5 hidden text-right font-mono text-xs uppercase tracking-[0.1em] text-[#49505a] lg:block">
-            Hover emblems to inspect domains &middot; Click to jump
-          </p>
+        </div>
+
+        {/* Right: Interactive Procedural Three.js Lunar Relief Sculpture */}
+        <div
+          ref={moonWrapRef}
+          className="relative flex w-full items-center justify-center lg:col-span-5"
+        >
+          <LunarReliefCanvas
+            phaseOffset={hoveredPhase}
+            eclipseProgress={eclipseProgress}
+            className="h-[250px] w-full max-w-[460px] sm:h-[320px] lg:h-[440px]"
+          />
+        </div>
+      </div>
+
+      {/* Bottom Full-Bleed Architectural Event Ledger */}
+      <div className="relative w-full">
+        <div
+          ref={ledgerRuleRef}
+          aria-hidden="true"
+          className="h-px w-full origin-left bg-[#101318]/18"
+        />
+
+        <div
+          ref={ledgerCellsRef}
+          onPointerLeave={() => setHoveredPhase(0)}
+          className="mx-auto grid w-full max-w-7xl grid-cols-1 divide-y divide-[#101318]/15 sm:grid-cols-2 sm:divide-y-0 lg:grid-cols-4 lg:divide-x"
+        >
+          {/* Cell 1: Date & Sprint */}
+          <a
+            href="#timeline"
+            onPointerEnter={() => setHoveredPhase(-0.48)}
+            onFocus={() => setHoveredPhase(-0.48)}
+            className="hero-ledger-cell focus-ring relative flex flex-col justify-between gap-2 overflow-hidden rounded-none px-5 py-4 text-left sm:px-6 sm:py-5"
+          >
+            <span
+              aria-hidden="true"
+              className="hero-ledger-curtain pointer-events-none absolute inset-0 -z-0 bg-[#101318]"
+            />
+            <span className="hero-ledger-muted relative z-10 font-mono text-xs font-medium tracking-[0.02em] text-[#49505a] transition-colors duration-200">
+              Date &amp; Sprint
+            </span>
+            <span className="hero-ledger-ink relative z-10 font-display text-lg font-bold leading-tight tracking-[-0.02em] text-[#101318] transition-colors duration-200 sm:text-xl">
+              {EVENT.dateLabel}
+            </span>
+            <span className="hero-ledger-muted relative z-10 font-mono text-xs tracking-[0.02em] text-[#49505a] transition-colors duration-200">
+              {EVENT.timeLabel}
+            </span>
+          </a>
+
+          {/* Cell 2: Venue */}
+          <a
+            href="#register"
+            onPointerEnter={() => setHoveredPhase(-0.14)}
+            onFocus={() => setHoveredPhase(-0.14)}
+            className="hero-ledger-cell focus-ring relative flex flex-col justify-between gap-2 overflow-hidden rounded-none px-5 py-4 text-left sm:border-l sm:border-[#101318]/15 sm:px-6 sm:py-5 lg:border-l-0"
+          >
+            <span
+              aria-hidden="true"
+              className="hero-ledger-curtain pointer-events-none absolute inset-0 -z-0 bg-[#101318]"
+            />
+            <span className="hero-ledger-muted relative z-10 font-mono text-xs font-medium tracking-[0.02em] text-[#49505a] transition-colors duration-200">
+              Venue
+            </span>
+            <span className="hero-ledger-ink relative z-10 font-display text-lg font-bold leading-tight tracking-[-0.02em] text-[#101318] transition-colors duration-200 sm:text-xl">
+              Medicaps University
+            </span>
+            <span className="hero-ledger-muted relative z-10 font-mono text-xs tracking-[0.02em] text-[#49505a] transition-colors duration-200">
+              {EVENT.venueShort}
+            </span>
+          </a>
+
+          {/* Cell 3: Squad & Fee */}
+          <a
+            href="#rules"
+            onPointerEnter={() => setHoveredPhase(0.24)}
+            onFocus={() => setHoveredPhase(0.24)}
+            className="hero-ledger-cell focus-ring relative flex flex-col justify-between gap-2 overflow-hidden rounded-none px-5 py-4 text-left sm:border-t sm:border-[#101318]/15 sm:px-6 sm:py-5 lg:border-t-0"
+          >
+            <span
+              aria-hidden="true"
+              className="hero-ledger-curtain pointer-events-none absolute inset-0 -z-0 bg-[#101318]"
+            />
+            <span className="hero-ledger-muted relative z-10 font-mono text-xs font-medium tracking-[0.02em] text-[#49505a] transition-colors duration-200">
+              Squad &amp; Entry
+            </span>
+            <span className="hero-ledger-accent relative z-10 font-display text-lg font-bold leading-tight tracking-[-0.02em] text-[#a94208] transition-colors duration-200 sm:text-xl">
+              {EVENT.fee}
+            </span>
+            <span className="hero-ledger-muted relative z-10 font-mono text-xs tracking-[0.02em] text-[#49505a] transition-colors duration-200">
+              {EVENT.teamRule}
+            </span>
+          </a>
+
+          {/* Cell 4: Live Countdown */}
+          <a
+            href="#register"
+            onPointerEnter={() => setHoveredPhase(0.62)}
+            onFocus={() => setHoveredPhase(0.62)}
+            className="hero-ledger-cell focus-ring relative flex flex-col justify-between gap-2 overflow-hidden rounded-none px-5 py-4 text-left sm:border-l sm:border-t sm:border-[#101318]/15 sm:px-6 sm:py-5 lg:border-l-0 lg:border-t-0"
+          >
+            <span
+              aria-hidden="true"
+              className="hero-ledger-curtain pointer-events-none absolute inset-0 -z-0 bg-[#101318]"
+            />
+            <span className="hero-ledger-muted relative z-10 font-mono text-xs font-medium tracking-[0.02em] text-[#49505a] transition-colors duration-200">
+              Kickoff Countdown
+            </span>
+            <div className="relative z-10">
+              <InlineCountdown
+                targetISO={EVENT.startISO}
+                reduceMotion={shouldReduceMotion}
+              />
+            </div>
+            <span className="hero-ledger-muted relative z-10 font-mono text-xs tracking-[0.02em] text-[#49505a] transition-colors duration-200">
+              Stage 1 closes 18 Jan
+            </span>
+          </a>
         </div>
       </div>
     </section>

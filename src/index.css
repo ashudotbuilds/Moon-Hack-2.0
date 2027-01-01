@@ -167,11 +167,83 @@
   clip-path: inset(0% 0 0% 0);
 }
 
+/* Swiss Hero Bottom Ledger upward ink curtain (GPU clip-path) */
+.hero-ledger-curtain {
+  clip-path: inset(100% 0 0 0);
+  transition: clip-path 220ms var(--ease-out-strong);
+}
+
+.hero-ledger-cell:focus-visible .hero-ledger-curtain {
+  clip-path: inset(0% 0 0 0);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .hero-ledger-cell:hover .hero-ledger-curtain {
+    clip-path: inset(0% 0 0 0);
+  }
+
+  .hero-ledger-cell:hover .hero-ledger-ink {
+    color: #f2ede4;
+  }
+
+  .hero-ledger-cell:hover .hero-ledger-muted {
+    color: #d2d9e1;
+  }
+
+  .hero-ledger-cell:hover .hero-ledger-accent {
+    color: #f07c2e;
+  }
+}
+
+.hero-ledger-cell:focus-visible .hero-ledger-ink {
+  color: #f2ede4;
+}
+
+.hero-ledger-cell:focus-visible .hero-ledger-muted {
+  color: #d2d9e1;
+}
+
+.hero-ledger-cell:focus-visible .hero-ledger-accent {
+  color: #f07c2e;
+}
+
+/* Directional bottom hairline link */
+.hero-link-rule {
+  position: relative;
+}
+
+.hero-link-rule::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -2px;
+  height: 1px;
+  background-color: #a94208;
+  transform: scaleX(0);
+  transform-origin: right center;
+  transition: transform 240ms var(--ease-editorial);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .hero-link-rule:hover::after {
+    transform: scaleX(1);
+    transform-origin: left center;
+  }
+}
+
+.hero-link-rule:focus-visible::after {
+  transform: scaleX(1);
+  transform-origin: left center;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .pass-inner {
     transition-duration: 0.01ms !important;
   }
-  .roster-wipe {
+  .roster-wipe,
+  .hero-ledger-curtain,
+  .hero-link-rule::after {
     transition: none;
   }
 }

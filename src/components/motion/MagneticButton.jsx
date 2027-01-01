@@ -5,6 +5,7 @@ import {
   useReducedMotion,
   useSpring,
 } from "framer-motion";
+import { ArrowUpRight } from "lucide-react";
 
 const MAX_PULL_PX = 6;
 const SPRING_CONFIG = { stiffness: 280, damping: 22, mass: 0.4 };
@@ -12,25 +13,25 @@ const SPRING_CONFIG = { stiffness: 280, damping: 22, mass: 0.4 };
 const VARIANT_STYLES = {
   primary: {
     surface:
-      "bg-[#f07c2e] text-[#101318] hover:text-[#f2ede4] focus-visible:text-[#f2ede4]",
+      "bg-[#f07c2e] text-[#101318] [@media(hover:hover)_and_(pointer:fine)]:hover:text-[#f2ede4] focus-visible:text-[#f2ede4]",
     wipe: "bg-[#101318]",
     focus: "focus-visible:outline-[#f07c2e]",
   },
   dark: {
     surface:
-      "bg-[#101318] text-[#f2ede4] hover:text-[#101318] focus-visible:text-[#101318]",
+      "bg-[#101318] text-[#f2ede4] [@media(hover:hover)_and_(pointer:fine)]:hover:text-[#101318] focus-visible:text-[#101318]",
     wipe: "bg-[#f07c2e]",
     focus: "focus-visible:outline-[#f07c2e]",
   },
   orange: {
     surface:
-      "bg-[#f07c2e] text-[#101318] hover:text-[#101318] focus-visible:text-[#101318]",
+      "bg-[#f07c2e] text-[#101318] [@media(hover:hover)_and_(pointer:fine)]:hover:text-[#101318] focus-visible:text-[#101318]",
     wipe: "bg-[#f2ede4]",
     focus: "focus-visible:outline-[#f2ede4]",
   },
   outline: {
     surface:
-      "border border-current bg-transparent hover:border-[#f07c2e] hover:text-[#101318] focus-visible:border-[#f07c2e] focus-visible:text-[#101318]",
+      "border border-current bg-transparent [@media(hover:hover)_and_(pointer:fine)]:hover:border-[#f07c2e] [@media(hover:hover)_and_(pointer:fine)]:hover:text-[#101318] focus-visible:border-[#f07c2e] focus-visible:text-[#101318]",
     wipe: "bg-[#f07c2e]",
     focus: "focus-visible:outline-[#f07c2e]",
   },
@@ -44,6 +45,7 @@ const MagneticButton = forwardRef(function MagneticButton(
     variant = "primary",
     className = "",
     children,
+    slotLabel,
     type,
     disabled = false,
     onPointerMove,
@@ -51,7 +53,7 @@ const MagneticButton = forwardRef(function MagneticButton(
     onBlur,
     ...rest
   },
-  forwardedRef,
+  forwardedRef
 ) {
   const localRef = useRef(null);
   const shouldReduceMotion = useReducedMotion();
@@ -70,7 +72,7 @@ const MagneticButton = forwardRef(function MagneticButton(
         forwardedRef.current = node;
       }
     },
-    [forwardedRef],
+    [forwardedRef]
   );
 
   const resetPosition = useCallback(() => {
@@ -102,7 +104,7 @@ const MagneticButton = forwardRef(function MagneticButton(
       rawX.set(Math.max(-MAX_PULL_PX, Math.min(MAX_PULL_PX, offsetX)));
       rawY.set(Math.max(-MAX_PULL_PX, Math.min(MAX_PULL_PX, offsetY)));
     },
-    [disabled, onPointerMove, rawX, rawY, shouldReduceMotion, springX, springY],
+    [disabled, onPointerMove, rawX, rawY, shouldReduceMotion, springX, springY]
   );
 
   const handlePointerLeave = useCallback(
@@ -110,7 +112,7 @@ const MagneticButton = forwardRef(function MagneticButton(
       onPointerLeave?.(event);
       resetPosition();
     },
-    [onPointerLeave, resetPosition],
+    [onPointerLeave, resetPosition]
   );
 
   const handleBlur = useCallback(
@@ -118,7 +120,7 @@ const MagneticButton = forwardRef(function MagneticButton(
       onBlur?.(event);
       resetPosition();
     },
-    [onBlur, resetPosition],
+    [onBlur, resetPosition]
   );
 
   const isButton = as === "button";
@@ -130,7 +132,7 @@ const MagneticButton = forwardRef(function MagneticButton(
   const classes = [
     "group relative isolate inline-flex cursor-pointer select-none items-center justify-center overflow-hidden rounded-full px-6 py-3",
     "font-body text-sm font-medium leading-none tracking-[0.01em] whitespace-nowrap no-underline",
-    "transition-colors duration-300 ease-[cubic-bezier(0.22,1,0.36,1)]",
+    "transition-colors duration-250 ease-[cubic-bezier(0.22,1,0.36,1)]",
     "focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2",
     styles.focus,
     styles.surface,
@@ -145,7 +147,7 @@ const MagneticButton = forwardRef(function MagneticButton(
     "transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)]",
     isDisabled
       ? ""
-      : "group-hover:translate-y-0 group-focus-visible:translate-y-0",
+      : "[@media(hover:hover)_and_(pointer:fine)]:group-hover:translate-y-0 group-focus-visible:translate-y-0",
     styles.wipe,
   ]
     .filter(Boolean)
@@ -160,15 +162,37 @@ const MagneticButton = forwardRef(function MagneticButton(
       onPointerLeave={handlePointerLeave}
       onBlur={handleBlur}
       style={shouldReduceMotion ? undefined : { x: springX, y: springY }}
-      whileTap={
-        shouldReduceMotion || isDisabled ? undefined : { scale: 0.97 }
-      }
+      whileTap={shouldReduceMotion || isDisabled ? undefined : { scale: 0.97 }}
       className={classes}
       {...rest}
     >
       <span aria-hidden="true" className={wipeClasses} />
       <span className="relative z-10 inline-flex items-center justify-center gap-2">
-        {children}
+        {slotLabel ? (
+          <>
+            <span className="sr-only">{slotLabel}</span>
+            <span
+              aria-hidden="true"
+              className="relative inline-flex h-[1.25em] flex-col overflow-hidden leading-[1.25em]"
+            >
+              <span className="block transition-transform duration-300 ease-[cubic-bezier(0.77,0,0.175,1)] [@media(hover:hover)_and_(pointer:fine)]:group-hover:-translate-y-full group-focus-visible:-translate-y-full">
+                {slotLabel}
+              </span>
+              <span className="block transition-transform duration-300 ease-[cubic-bezier(0.77,0,0.175,1)] [@media(hover:hover)_and_(pointer:fine)]:group-hover:-translate-y-full group-focus-visible:-translate-y-full">
+                {slotLabel}
+              </span>
+            </span>
+            <span
+              aria-hidden="true"
+              className="relative inline-flex h-4 w-4 shrink-0 overflow-hidden"
+            >
+              <ArrowUpRight className="h-4 w-4 transition-transform duration-250 ease-[cubic-bezier(0.22,1,0.36,1)] [@media(hover:hover)_and_(pointer:fine)]:group-hover:-translate-y-[115%] [@media(hover:hover)_and_(pointer:fine)]:group-hover:translate-x-[115%] group-focus-visible:-translate-y-[115%] group-focus-visible:translate-x-[115%]" />
+              <ArrowUpRight className="absolute inset-0 h-4 w-4 -translate-x-[115%] translate-y-[115%] transition-transform duration-250 ease-[cubic-bezier(0.22,1,0.36,1)] [@media(hover:hover)_and_(pointer:fine)]:group-hover:translate-x-0 [@media(hover:hover)_and_(pointer:fine)]:group-hover:translate-y-0 group-focus-visible:translate-x-0 group-focus-visible:translate-y-0" />
+            </span>
+          </>
+        ) : (
+          children
+        )}
       </span>
     </Component>
   );
