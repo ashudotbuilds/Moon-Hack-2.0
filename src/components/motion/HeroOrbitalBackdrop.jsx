@@ -82,9 +82,6 @@ export default function HeroOrbitalBackdrop() {
       {/* Minimal hairline orbital corner crosshairs */}
       <span className="absolute left-[7%] top-[24%] hidden h-5 w-5 border-l border-t border-[#101318]/20 md:block" />
       <span className="absolute right-[7%] top-[24%] hidden h-5 w-5 border-r border-t border-[#0c7f99]/35 md:block" />
-      <span className="absolute bottom-[36%] left-[12%] hidden font-mono text-xs tracking-[0.18em] text-[#49505a] lg:block">
-        22.6209° N · 75.8036° E
-      </span>
     </div>
   );
 }
