@@ -85,9 +85,6 @@ export default function HeroOrbitalBackdrop() {
       <span className="absolute bottom-[36%] left-[12%] hidden font-mono text-xs tracking-[0.18em] text-[#49505a] lg:block">
         22.6209° N · 75.8036° E
       </span>
-      <span className="absolute bottom-[36%] right-[12%] hidden font-mono text-xs tracking-[0.18em] text-[#49505a] lg:block">
-        ORBIT // 2.0
-      </span>
     </div>
   );
 }
