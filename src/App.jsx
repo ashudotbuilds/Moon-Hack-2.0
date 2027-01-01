@@ -1,7 +1,6 @@
 import { useEffect, useState } from "react";
 import IntroShutter from "@/components/motion/IntroShutter.jsx";
 import ScrollProgressRail from "@/components/motion/ScrollProgressRail.jsx";
-import AmbientCursor from "@/components/motion/AmbientCursor.jsx";
 import OrbitalScrollTop from "@/components/motion/OrbitalScrollTop.jsx";
 import ClickSpark from "@/components/reactbits/ClickSpark.jsx";
 import Navbar from "@/components/Navbar.jsx";
@@ -122,7 +121,6 @@ export default function App() {
       <div className="relative min-h-screen bg-[#0b0e13] text-[#f2ede4] overflow-x-clip">
         <IntroShutter />
         <ScrollProgressRail />
-        <AmbientCursor />
         <Navbar route={route} />
         <main id="main">
           {route === "organisers" ? (
