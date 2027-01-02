@@ -1,4 +1,4 @@
-import { useRef } from "react";
+import { useEffect, useRef } from "react";
 import {
   motion,
   useAnimationFrame,
@@ -17,6 +17,7 @@ function wrap(min, max, value) {
 
 /**
  * React Bits ScrollVelocity (GPU translateX marquee reacting to scroll speed).
+ * Pauses animation work completely via IntersectionObserver when off-screen.
  */
 export function ScrollVelocity({
   texts = ["MOONHACK 2.0", "30 JAN 2027"],
@@ -27,6 +28,8 @@ export function ScrollVelocity({
   itemClassName = "",
 }) {
   const shouldReduceMotion = useReducedMotion();
+  const containerRef = useRef(null);
+  const isVisibleRef = useRef(true);
   const baseX = useMotionValue(0);
   const { scrollY } = useScroll();
   const scrollVelocity = useVelocity(scrollY);
@@ -40,8 +43,21 @@ export function ScrollVelocity({
 
   const directionRef = useRef(1);
 
+  useEffect(() => {
+    const el = containerRef.current;
+    if (!el || typeof IntersectionObserver === "undefined") return undefined;
+    const io = new IntersectionObserver(
+      (entries) => {
+        isVisibleRef.current = entries.some((entry) => entry.isIntersecting);
+      },
+      { threshold: 0 }
+    );
+    io.observe(el);
+    return () => io.disconnect();
+  }, []);
+
   useAnimationFrame((_, delta) => {
-    if (shouldReduceMotion) return;
+    if (shouldReduceMotion || !isVisibleRef.current) return;
     let moveBy = directionRef.current * baseVelocity * (delta / 1000);
     const vf = velocityFactor.get();
     if (vf < 0) {
@@ -59,6 +75,7 @@ export function ScrollVelocity({
 
   return (
     <div
+      ref={containerRef}
       aria-hidden="true"
       className={`relative w-full overflow-hidden whitespace-nowrap select-none ${className}`.trim()}
     >

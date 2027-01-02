@@ -22,19 +22,48 @@ export function TrueFocus({
   const words = sentence.split(separator).filter(Boolean);
   const [currentIndex, setCurrentIndex] = useState(0);
   const [focusRect, setFocusRect] = useState({ x: 0, y: 0, width: 0, height: 0 });
+  const [isInView, setIsInView] = useState(
+    () => typeof IntersectionObserver === "undefined"
+  );
   const containerRef = useRef(null);
   const wordRefs = useRef([]);
+  const isInViewRef = useRef(isInView);
 
   useEffect(() => {
-    if (manualMode || shouldReduceMotion || words.length <= 1) return undefined;
+    const el = containerRef.current;
+    if (!el || typeof IntersectionObserver === "undefined") return undefined;
+    const io = new IntersectionObserver(
+      (entries) => {
+        const visible = entries.some((entry) => entry.isIntersecting);
+        isInViewRef.current = visible;
+        setIsInView(visible);
+      },
+      { threshold: 0 }
+    );
+    io.observe(el);
+    return () => io.disconnect();
+  }, []);
+
+  useEffect(() => {
+    if (manualMode || shouldReduceMotion || !isInView || words.length <= 1) {
+      return undefined;
+    }
     const interval = window.setInterval(() => {
       setCurrentIndex((prev) => (prev + 1) % words.length);
     }, (animationDuration + pauseBetweenAnimations) * 1000);
     return () => window.clearInterval(interval);
-  }, [manualMode, shouldReduceMotion, words.length, animationDuration, pauseBetweenAnimations]);
+  }, [
+    manualMode,
+    shouldReduceMotion,
+    isInView,
+    words.length,
+    animationDuration,
+    pauseBetweenAnimations,
+  ]);
 
   useEffect(() => {
     const updateRect = () => {
+      if (!isInViewRef.current) return;
       const parent = containerRef.current;
       const active = wordRefs.current[currentIndex];
       if (!parent || !active) return;
@@ -48,10 +77,12 @@ export function TrueFocus({
       });
     };
 
-    updateRect();
+    if (isInView) {
+      updateRect();
+    }
     window.addEventListener("resize", updateRect, { passive: true });
     return () => window.removeEventListener("resize", updateRect);
-  }, [currentIndex, words.length, sentence]);
+  }, [currentIndex, isInView, words.length, sentence]);
 
   if (words.length === 0) return null;
 

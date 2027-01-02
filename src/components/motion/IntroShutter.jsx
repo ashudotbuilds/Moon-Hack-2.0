@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { motion, useReducedMotion } from "framer-motion";
 import NeonText from "@/components/reactbits/NeonText.jsx";
 import MagicRings from "@/components/reactbits/MagicRings.jsx";
@@ -7,18 +7,64 @@ const EASE_EDITORIAL = [0.22, 1, 0.36, 1];
 const EASE_CURTAIN = [0.76, 0, 0.24, 1];
 
 const MOONSTONE_NEON_COLORS = ["#93c5fd", "#2563eb"];
+const INTRO_SEEN_KEY = "mh2_intro_seen";
+
+function readIntroSeen() {
+  try {
+    return Boolean(window.sessionStorage.getItem(INTRO_SEEN_KEY));
+  } catch {
+    return false;
+  }
+}
+
+function markIntroSeen() {
+  try {
+    window.sessionStorage.setItem(INTRO_SEEN_KEY, "1");
+  } catch {
+    /* sessionStorage unavailable */
+  }
+}
 
 /**
- * Refined, GPU-only split-curtain preloader for MoonHack 2.0 (~3.6s hold).
+ * Refined, GPU-only split-curtain preloader for MoonHack 2.0 (~1.55s first-visit hold).
+ * Skips immediately on repeat visits in the same session and supports instant Skip.
  * Features React Bits MagicRings + WebGL2 NeonText displaying "MOONSTONE 2.0".
  */
 export function IntroShutter() {
   const prefersReducedMotion = useReducedMotion();
+  const [alreadySeen] = useState(() =>
+    typeof window !== "undefined" ? readIntroSeen() : false
+  );
+  const [isMobile] = useState(() =>
+    typeof window !== "undefined" ? window.innerWidth < 768 : false
+  );
   // 0: enter NeonLogo + rule, 1: hold/fade, 2: part curtains, 3: unmount
-  const [phase, setPhase] = useState(0);
+  const [phase, setPhase] = useState(() => (alreadySeen ? 3 : 0));
+  const timersRef = useRef([]);
+
+  const clearTimers = useCallback(() => {
+    for (const id of timersRef.current) {
+      window.clearTimeout(id);
+    }
+    timersRef.current = [];
+  }, []);
+
+  const openShutter = useCallback(() => {
+    markIntroSeen();
+    setPhase((prev) => (prev >= 2 ? prev : 2));
+    window.__moonhackShutterDone = true;
+    window.dispatchEvent(new Event("moonhack:shutter-open"));
+  }, []);
+
+  const handleSkip = useCallback(() => {
+    clearTimers();
+    openShutter();
+    const unmountId = window.setTimeout(() => setPhase(3), 950);
+    timersRef.current.push(unmountId);
+  }, [clearTimers, openShutter]);
 
   useEffect(() => {
-    if (prefersReducedMotion) {
+    if (prefersReducedMotion || alreadySeen) {
       window.__moonhackShutterDone = true;
       window.dispatchEvent(new Event("moonhack:shutter-open"));
       setPhase(3);
@@ -26,23 +72,18 @@ export function IntroShutter() {
     }
 
     window.__moonhackShutterDone = false;
-    const t1 = window.setTimeout(() => setPhase(1), 3200);
+    const t1 = window.setTimeout(() => setPhase(1), 1350);
     const t2 = window.setTimeout(() => {
-      setPhase(2);
-      window.__moonhackShutterDone = true;
-      window.dispatchEvent(new Event("moonhack:shutter-open"));
-    }, 3600);
-    const t3 = window.setTimeout(() => setPhase(3), 4750);
+      openShutter();
+    }, 1550);
+    const t3 = window.setTimeout(() => setPhase(3), 2500);
+    timersRef.current = [t1, t2, t3];
 
-    return () => {
-      window.clearTimeout(t1);
-      window.clearTimeout(t2);
-      window.clearTimeout(t3);
-    };
-  }, [prefersReducedMotion]);
+    return clearTimers;
+  }, [prefersReducedMotion, alreadySeen, clearTimers, openShutter]);
 
   useEffect(() => {
-    if (prefersReducedMotion || phase >= 2) {
+    if (prefersReducedMotion || alreadySeen || phase >= 2) {
       return undefined;
     }
 
@@ -54,6 +95,9 @@ export function IntroShutter() {
     document.documentElement.style.overscrollBehavior = "none";
 
     const blockKeys = (event) => {
+      if (event.target?.closest?.("button, a, [role='button']")) {
+        return;
+      }
       if (
         event.key === "ArrowDown" ||
         event.key === "ArrowUp" ||
@@ -76,9 +120,9 @@ export function IntroShutter() {
       document.documentElement.style.overscrollBehavior = prevHtmlOverscroll;
       window.removeEventListener("keydown", blockKeys);
     };
-  }, [prefersReducedMotion, phase]);
+  }, [prefersReducedMotion, alreadySeen, phase]);
 
-  if (prefersReducedMotion || phase >= 3) {
+  if (prefersReducedMotion || alreadySeen || phase >= 3) {
     return null;
   }
 
@@ -87,48 +131,52 @@ export function IntroShutter() {
 
   return (
     <div
-      aria-hidden="true"
-      role="presentation"
+      role="region"
+      aria-label="MoonHack 2.0 introduction"
       className={`fixed inset-0 z-[100] h-[100svh] w-screen overflow-hidden ${
         isParting ? "pointer-events-none" : "pointer-events-auto touch-none overscroll-none"
       }`}
     >
       {/* Top solid curtain panel (pure transform, zero clip-path) */}
       <motion.div
+        aria-hidden="true"
         className="absolute inset-x-0 top-0 h-[50.5%] bg-[#0b0e13] will-change-transform"
         initial={{ y: "0%" }}
         animate={{ y: isParting ? "-101%" : "0%" }}
-        transition={{ duration: 1.05, ease: EASE_CURTAIN }}
+        transition={{ duration: 0.85, ease: EASE_CURTAIN }}
       />
 
       {/* Bottom solid curtain panel (pure transform, zero clip-path) */}
       <motion.div
+        aria-hidden="true"
         className="absolute inset-x-0 bottom-0 h-[50.5%] bg-[#0b0e13] will-change-transform"
         initial={{ y: "0%" }}
         animate={{ y: isParting ? "101%" : "0%" }}
-        transition={{ duration: 1.05, ease: EASE_CURTAIN }}
+        transition={{ duration: 0.85, ease: EASE_CURTAIN }}
       />
 
       {/* Hairline center seam that draws outward once, then clears as curtains part */}
       <motion.div
+        aria-hidden="true"
         className="pointer-events-none absolute inset-x-0 top-1/2 h-px origin-center bg-[#f2ede4]/20 will-change-transform"
         initial={{ scaleX: 0, opacity: 0 }}
         animate={{
           scaleX: isParting ? 1 : isLeaving ? 1 : 0,
           opacity: isParting ? 0 : isLeaving ? 1 : 0,
         }}
-        transition={{ duration: isParting ? 0.2 : 0.35, ease: EASE_EDITORIAL }}
+        transition={{ duration: isParting ? 0.18 : 0.28, ease: EASE_EDITORIAL }}
       />
 
       {/* Centered MagicRings backdrop + NeonLogo Preloader Lockup */}
       <motion.div
-        className="absolute inset-0 flex flex-col items-center justify-center px-4 sm:px-8 will-change-transform"
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center px-4 sm:px-8 will-change-transform"
         initial={{ opacity: 1, y: 0 }}
         animate={{
           opacity: isLeaving ? 0 : 1,
           y: isLeaving ? -12 : 0,
         }}
-        transition={{ duration: 0.34, ease: EASE_EDITORIAL }}
+        transition={{ duration: 0.26, ease: EASE_EDITORIAL }}
       >
         {/* Ambient WebGL2 MagicRings behind the MOONSTONE 2.0 wordmark */}
         <div
@@ -139,10 +187,10 @@ export function IntroShutter() {
             color="#1e40af"
             colorTwo="#60a5fa"
             motion="ripple"
-            ringCount={6}
+            ringCount={isMobile ? 4 : 6}
             speed={1.25}
             lineThickness={2}
-            glow={1.15}
+            glow={isMobile ? 0.9 : 1.15}
             baseRadius={0.28}
             radiusStep={0.095}
             expansion={0.1}
@@ -156,10 +204,10 @@ export function IntroShutter() {
           />
         </div>
 
-        <div className="relative z-10 h-[150px] w-full max-w-[920px] sm:h-[200px] md:h-[240px]">
+        <div className="pointer-events-auto relative z-10 h-[150px] w-full max-w-[920px] sm:h-[200px] md:h-[240px]">
           <NeonText
             text="MOONSTONE 2.0"
-            fontFamily="'Archivo', 'Bricolage Grotesque', sans-serif"
+            fontFamily="'Archivo', sans-serif"
             fontUrl=""
             fontWeight={800}
             tubes="outline"
@@ -185,20 +233,33 @@ export function IntroShutter() {
             className="h-full w-full origin-left bg-[#60a5fa] will-change-transform"
             initial={{ scaleX: 0 }}
             animate={{ scaleX: 1 }}
-            transition={{ duration: 3.0, ease: EASE_EDITORIAL }}
+            transition={{ duration: 1.3, ease: EASE_EDITORIAL }}
           />
         </div>
 
         {/* Quiet editorial caption */}
         <motion.p
-          className="pointer-events-none relative z-10 mt-4 font-mono text-[10px] uppercase tracking-[0.26em] text-[#f2ede4]/55 sm:text-[11px]"
+          className="pointer-events-none relative z-10 mt-4 font-mono text-[11px] uppercase tracking-[0.26em] text-[#f2ede4]/60"
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
-          transition={{ duration: 0.65, delay: 0.35, ease: EASE_EDITORIAL }}
+          transition={{ duration: 0.45, delay: 0.2, ease: EASE_EDITORIAL }}
         >
           MoonHack 2.0 &middot; Medicaps University, Indore
         </motion.p>
       </motion.div>
+
+      {/* Tactile Skip pill in bottom safe area */}
+      {phase < 2 && (
+        <div className="pointer-events-none absolute inset-x-0 bottom-0 z-20 flex justify-center pb-[max(1.5rem,env(safe-area-inset-bottom))] sm:justify-end sm:px-8">
+          <button
+            type="button"
+            onClick={handleSkip}
+            className="focus-ring pointer-events-auto inline-flex min-h-[40px] items-center justify-center rounded-full border border-[#f2ede4]/25 bg-[#0b0e13]/70 px-4 font-mono text-[11px] font-medium uppercase tracking-[0.14em] text-[#f2ede4]/85 backdrop-blur-sm transition-[transform,background-color,border-color,color] duration-150 hover:border-[#f2ede4]/50 hover:bg-[#f2ede4]/10 hover:text-[#f2ede4] active:scale-[0.96]"
+          >
+            Skip
+          </button>
+        </div>
+      )}
     </div>
   );
 }

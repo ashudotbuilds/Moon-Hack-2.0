@@ -166,7 +166,7 @@ function AnimatedPill({ token, total, progress }) {
   return (
     <motion.span
       style={{ scale: pillScale }}
-      className="relative inline-block align-baseline mx-[0.06em] px-[0.46em] py-[0.08em] font-semibold leading-[1.18] tracking-[-0.01em] max-w-full"
+      className="relative inline-block align-baseline mx-[0.03em] px-[0.38em] py-[0.06em] font-semibold leading-[1.18] tracking-[-0.01em] max-w-full sm:mx-[0.06em] sm:px-[0.46em] sm:py-[0.08em]"
     >
       {/* Always-legible cream text before highlighter sweep */}
       <span className="relative z-0 inline-block text-[#f2ede4]">
@@ -181,7 +181,7 @@ function AnimatedPill({ token, total, progress }) {
           backgroundColor: token.palette.bg,
           color: token.palette.ink,
         }}
-        className="pointer-events-none absolute inset-0 z-10 inline-flex items-center justify-center rounded-full px-[0.46em] py-[0.08em]"
+        className="pointer-events-none absolute inset-0 z-10 inline-flex items-center justify-center rounded-full px-[0.38em] py-[0.06em] sm:px-[0.46em] sm:py-[0.08em]"
       >
         {token.text}
       </motion.span>
@@ -223,7 +223,7 @@ function StaticParagraphs({ paragraphs, className }) {
       {paragraphs.map((items, pIndex) => (
         <p
           key={`p-${pIndex}`}
-          className={`leading-[1.95] ${pIndex > 0 ? "mt-[1.15em]" : ""}`}
+          className={`leading-[1.78] sm:leading-[1.95] ${pIndex > 0 ? "mt-[1.15em]" : ""}`}
         >
           {groupNoBreak(items).map((entry) => {
             if (entry.type === "br") {
@@ -242,7 +242,7 @@ function StaticParagraphs({ paragraphs, className }) {
                           backgroundColor: item.palette.bg,
                           color: item.palette.ink,
                         }}
-                        className="inline-block align-baseline mx-[0.08em] px-[0.56em] py-[0.12em] rounded-full font-semibold leading-[1.18] tracking-[-0.01em] max-w-full"
+                        className="inline-block align-baseline mx-[0.04em] px-[0.4em] py-[0.08em] rounded-full font-semibold leading-[1.18] tracking-[-0.01em] max-w-full sm:mx-[0.08em] sm:px-[0.56em] sm:py-[0.12em]"
                       >
                         {item.text}
                       </span>
@@ -278,7 +278,7 @@ function ScrollRevealParagraphs({ paragraphs, totalTokens, className }) {
       {paragraphs.map((items, pIndex) => (
         <p
           key={`p-${pIndex}`}
-          className={`leading-[1.95] ${pIndex > 0 ? "mt-[1.15em]" : ""}`}
+          className={`leading-[1.78] sm:leading-[1.95] ${pIndex > 0 ? "mt-[1.15em]" : ""}`}
         >
           {groupNoBreak(items).map((entry) => {
             if (entry.type === "br") {

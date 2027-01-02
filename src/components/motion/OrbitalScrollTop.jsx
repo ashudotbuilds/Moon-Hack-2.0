@@ -64,7 +64,7 @@ export function OrbitalScrollTop() {
               duration: prefersReducedMotion ? 0.14 : 0.24,
               ease: EASE_OUT_EXPO,
             }}
-            className="pointer-events-none fixed bottom-5 right-5 z-50 h-[92px] w-[92px] mix-blend-difference sm:bottom-6 sm:right-6"
+            className="pointer-events-none fixed bottom-5 right-5 z-50 hidden h-[92px] w-[92px] mix-blend-difference sm:bottom-6 sm:right-6 md:block"
           >
             <CircularText
               text="MOONSTONE 2027 · MOONHACK 2.0 · "
@@ -106,7 +106,7 @@ export function OrbitalScrollTop() {
               duration: prefersReducedMotion ? 0.15 : 0.28,
               ease: EASE_OUT_EXPO,
             }}
-            className="pointer-events-none fixed bottom-5 right-5 z-[51] flex h-[92px] w-[92px] items-center justify-center sm:bottom-6 sm:right-6"
+            className="pointer-events-none fixed bottom-5 right-5 z-[51] hidden h-[92px] w-[92px] items-center justify-center sm:bottom-6 sm:right-6 md:flex"
           >
             <motion.button
               type="button"
@@ -114,7 +114,7 @@ export function OrbitalScrollTop() {
               aria-label="Scroll back to top"
               whileHover={prefersReducedMotion ? undefined : { scale: 1.06 }}
               whileTap={prefersReducedMotion ? undefined : { scale: 0.94 }}
-              className="pointer-events-auto group relative flex h-12 w-12 items-center justify-center rounded-full border border-[#f2ede4]/20 bg-[#101318] text-[#f2ede4] shadow-[0_6px_18px_rgba(0,0,0,0.32)] transition-colors duration-200 hover:border-[#f07c2e]/70 hover:text-[#f07c2e] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#f07c2e]"
+              className="pointer-events-auto group relative flex h-12 w-12 items-center justify-center rounded-full border border-[#f2ede4]/20 bg-[#101318] text-[#f2ede4] shadow-[0_6px_18px_rgba(0,0,0,0.32)] transition-[border-color,color] duration-200 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#f07c2e] [@media(hover:hover)_and_(pointer:fine)]:hover:border-[#f07c2e]/70 [@media(hover:hover)_and_(pointer:fine)]:hover:text-[#f07c2e]"
             >
               <svg
                 aria-hidden="true"
@@ -144,7 +144,7 @@ export function OrbitalScrollTop() {
               </svg>
               <ArrowUp
                 aria-hidden="true"
-                className="h-4 w-4 transition-transform duration-200 group-hover:-translate-y-0.5"
+                className="h-4 w-4 transition-transform duration-200 [@media(hover:hover)_and_(pointer:fine)]:group-hover:-translate-y-0.5"
                 strokeWidth={2}
               />
             </motion.button>

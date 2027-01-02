@@ -318,7 +318,8 @@ const CurvedLoop = ({
       ref={jacketRef}
       className="py-2 flex items-center justify-center w-full"
       style={{
-        visibility: ready ? 'visible' : 'hidden',
+        opacity: ready ? 1 : 0,
+        transition: 'opacity 240ms cubic-bezier(0.23, 1, 0.32, 1)',
         cursor: interactive ? (dragging ? 'grabbing' : 'grab') : 'auto',
         touchAction: interactive ? 'pan-y' : 'auto',
         maskImage: mask,

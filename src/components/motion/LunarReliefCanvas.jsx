@@ -24,11 +24,15 @@ function StaticMoonFallback() {
 export function LunarReliefCanvas({
   phaseOffset = 0,
   eclipseProgress = 0,
+  eclipseProgressRef,
+  onInteract,
   className = "",
 }) {
   const mountRef = useRef(null);
   const phaseRef = useRef(phaseOffset);
   const eclipseRef = useRef(eclipseProgress);
+  const externalEclipseRef = useRef(eclipseProgressRef);
+  const onInteractRef = useRef(onInteract);
   const [webglFailed, setWebglFailed] = useState(false);
 
   useEffect(() => {
@@ -38,6 +42,14 @@ export function LunarReliefCanvas({
   useEffect(() => {
     eclipseRef.current = eclipseProgress;
   }, [eclipseProgress]);
+
+  useEffect(() => {
+    externalEclipseRef.current = eclipseProgressRef;
+  }, [eclipseProgressRef]);
+
+  useEffect(() => {
+    onInteractRef.current = onInteract;
+  }, [onInteract]);
 
   useEffect(() => {
     const container = mountRef.current;
@@ -59,10 +71,14 @@ export function LunarReliefCanvas({
       window.matchMedia?.("(prefers-reduced-motion: reduce)").matches ?? false;
     const isFinePointer =
       window.matchMedia?.("(pointer: fine)").matches ?? false;
+    const isCoarsePointer =
+      window.matchMedia?.("(pointer: coarse)").matches ?? false;
 
     const scene = new THREE.Scene();
     const initialW = container.clientWidth || 440;
     const initialH = container.clientHeight || 440;
+    const useLightMesh = initialW < 420 || isCoarsePointer;
+    const sphereSegments = useLightMesh ? 48 : 96;
 
     const FOV = 32;
     const camera = new THREE.PerspectiveCamera(FOV, initialW / initialH, 0.1, 25);
@@ -79,7 +95,9 @@ export function LunarReliefCanvas({
     };
     fitCamera(initialW, initialH);
 
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+    renderer.setPixelRatio(
+      Math.min(window.devicePixelRatio || 1, isCoarsePointer ? 1.5 : 2)
+    );
     renderer.setSize(initialW, initialH);
     renderer.setClearColor(0x000000, 0);
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
@@ -89,21 +107,27 @@ export function LunarReliefCanvas({
     renderer.domElement.style.height = "100%";
     container.appendChild(renderer.domElement);
 
+    let disposed = false;
+
     // Load official NASA LRO photographic albedo + LOLA elevation bump map
     const loader = new THREE.TextureLoader();
-    const albedoTex = loader.load("/assets/moon-lroc-albedo.jpg", () => {
-      if (reduceMotion) renderOnce();
+    const albedoTex = loader.load("/assets/moon-lroc-albedo.webp", () => {
+      if (!disposed && reduceMotion) renderOnce();
     });
     albedoTex.colorSpace = THREE.SRGBColorSpace;
     albedoTex.anisotropy = renderer.capabilities.getMaxAnisotropy();
 
-    const bumpTex = loader.load("/assets/moon-lroc-bump.jpg", () => {
-      if (reduceMotion) renderOnce();
+    const bumpTex = loader.load("/assets/moon-lroc-bump.webp", () => {
+      if (!disposed && reduceMotion) renderOnce();
     });
     bumpTex.anisotropy = renderer.capabilities.getMaxAnisotropy();
 
     const moonRadius = 1.08;
-    const moonGeo = new THREE.SphereGeometry(moonRadius, 96, 96);
+    const moonGeo = new THREE.SphereGeometry(
+      moonRadius,
+      sphereSegments,
+      sphereSegments
+    );
     const moonMat = new THREE.MeshStandardMaterial({
       map: albedoTex,
       bumpMap: bumpTex,
@@ -158,6 +182,7 @@ export function LunarReliefCanvas({
 
     // Interaction state (zero React state updates per frame)
     let isDragging = false;
+    let hasInteracted = false;
     let lastX = 0;
     let lastY = 0;
     let velY = 0;
@@ -182,7 +207,9 @@ export function LunarReliefCanvas({
     updateSatellite();
 
     const updateLight = (dt) => {
-      const eclipse = Math.max(0, Math.min(1, eclipseRef.current || 0));
+      const rawEclipse =
+        externalEclipseRef.current?.current ?? eclipseRef.current ?? 0;
+      const eclipse = Math.max(0, Math.min(1, rawEclipse));
       const targetAz = -0.94 + cursorAz + (phaseRef.current || 0) - eclipse * 1.5;
       const targetEl = 0.24 + cursorEl - eclipse * 0.2;
       const alpha = 1 - Math.exp(-4.8 * dt);
@@ -246,6 +273,10 @@ export function LunarReliefCanvas({
       lastY = e.clientY;
       velX = 0;
       velY = 0;
+      if (!hasInteracted) {
+        hasInteracted = true;
+        onInteractRef.current?.();
+      }
       container.style.cursor = "grabbing";
       try {
         container.setPointerCapture(e.pointerId);
@@ -267,6 +298,8 @@ export function LunarReliefCanvas({
         -0.6,
         Math.min(0.6, moonMesh.rotation.x + velX)
       );
+      cursorAz = Math.max(-0.55, Math.min(0.55, cursorAz + dx * 0.0022));
+      cursorEl = Math.max(-0.28, Math.min(0.28, cursorEl - dy * 0.0014));
     };
 
     const onPointerUp = (e) => {
@@ -320,6 +353,7 @@ export function LunarReliefCanvas({
     startLoop();
 
     return () => {
+      disposed = true;
       if (rafId) cancelAnimationFrame(rafId);
       resizeObserver.disconnect();
       io.disconnect();
