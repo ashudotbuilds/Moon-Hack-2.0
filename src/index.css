@@ -2,6 +2,24 @@
 @tailwind components;
 @tailwind utilities;
 
+@font-face {
+  font-family: "Archivo Fallback";
+  src: local("Arial"), local("Helvetica Neue"), local("Helvetica");
+  size-adjust: 102%;
+  ascent-override: 90%;
+  descent-override: 22%;
+  line-gap-override: 0%;
+}
+
+@font-face {
+  font-family: "Host Grotesk Fallback";
+  src: local("Arial"), local("Helvetica Neue"), local("Helvetica");
+  size-adjust: 100%;
+  ascent-override: 92%;
+  descent-override: 24%;
+  line-gap-override: 0%;
+}
+
 :root {
   --color-cream: #f2ede4;
   --color-ink: #101318;
@@ -22,17 +40,23 @@
 
 @layer base {
   html {
-    scroll-behavior: smooth;
     background-color: var(--color-void);
     color: var(--color-cream);
-    font-family: "Host Grotesk", "DM Sans", sans-serif;
+    font-family: "Host Grotesk", "Host Grotesk Fallback", "DM Sans", sans-serif;
+    overscroll-behavior-x: none;
     text-rendering: optimizeLegibility;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
     -webkit-tap-highlight-color: transparent;
     -webkit-text-size-adjust: 100%;
-    scrollbar-width: thin;
-    scrollbar-color: #49505a #0b0e13;
+  }
+
+  /* Firefox-only fallback so Chromium/Safari keep full ::-webkit-scrollbar styling */
+  @supports not selector(::-webkit-scrollbar) {
+    html {
+      scrollbar-width: thin;
+      scrollbar-color: rgba(240, 124, 46, 0.72) var(--color-void);
+    }
   }
 
   a,
@@ -56,6 +80,7 @@
   body {
     min-height: 100vh;
     overflow-x: hidden;
+    overscroll-behavior-x: none;
     background-color: var(--color-void);
     color: var(--color-cream);
   }
@@ -64,7 +89,7 @@
   h2,
   h3,
   h4 {
-    font-family: "Archivo", "Bricolage Grotesque", sans-serif;
+    font-family: "Archivo", "Archivo Fallback", "Bricolage Grotesque", sans-serif;
   }
 
   p {
@@ -77,22 +102,37 @@
   }
 
   ::-webkit-scrollbar {
-    width: 10px;
-    height: 10px;
+    width: 9px;
+    height: 9px;
   }
 
   ::-webkit-scrollbar-track {
     background: var(--color-void);
+    border-left: 1px solid rgba(242, 237, 228, 0.08);
   }
 
   ::-webkit-scrollbar-thumb {
-    background-color: var(--color-muted-dark);
+    background: linear-gradient(
+      180deg,
+      rgba(242, 237, 228, 0.36) 0%,
+      rgba(184, 194, 204, 0.24) 100%
+    );
     border: 2px solid var(--color-void);
     border-radius: 9999px;
   }
 
-  ::-webkit-scrollbar-thumb:hover {
-    background-color: var(--color-orange);
+  ::-webkit-scrollbar-thumb:active {
+    background: var(--color-orange);
+  }
+
+  ::-webkit-scrollbar-corner {
+    background: var(--color-void);
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    ::-webkit-scrollbar-thumb:hover {
+      background: linear-gradient(180deg, #f59b5c 0%, #f07c2e 100%);
+    }
   }
 }
 
@@ -127,13 +167,14 @@
   }
 }
 
-/* Boarding Pass 3D flip helpers */
+/* Boarding Pass 3D flip helpers (overlapping 1-cell grid prevents clipping) */
 .pass-perspective {
   perspective: 1600px;
 }
 
 .pass-inner {
   position: relative;
+  display: grid;
   transform-style: preserve-3d;
   transition: transform 0.65s var(--ease-editorial);
 }
@@ -143,6 +184,7 @@
 }
 
 .pass-face {
+  grid-area: 1 / 1;
   backface-visibility: hidden;
   -webkit-backface-visibility: hidden;
 }
@@ -152,6 +194,17 @@
 }
 
 /* Directional hover band for Audience roster (pointer-fine only) */
+.roster-row {
+  transition:
+    transform 140ms var(--ease-out-strong),
+    background-color 140ms var(--ease-out-strong);
+}
+
+.roster-row:active {
+  background-color: #ebe4d8;
+  transform: scale(0.992);
+}
+
 .roster-wipe {
   clip-path: inset(50% 0 50% 0);
   transition: clip-path 240ms var(--ease-editorial);
@@ -168,6 +221,17 @@
 }
 
 /* Swiss Hero Bottom Ledger upward ink curtain (GPU clip-path) */
+.hero-ledger-cell {
+  transition:
+    transform 140ms var(--ease-out-strong),
+    background-color 140ms var(--ease-out-strong);
+}
+
+.hero-ledger-cell:active {
+  background-color: #e6ddd0;
+  transform: scale(0.99);
+}
+
 .hero-ledger-curtain {
   clip-path: inset(100% 0 0 0);
   transition: clip-path 220ms var(--ease-out-strong);
@@ -237,20 +301,37 @@
   transform-origin: left center;
 }
 
-@media (prefers-reduced-motion: reduce) {
-  .pass-inner {
-    transition-duration: 0.01ms !important;
+@media (prefers-reduced-transparency: reduce) {
+  .mobile-dock-surface {
+    background-color: #101318 !important;
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
   }
-  .roster-wipe,
-  .hero-ledger-curtain,
-  .hero-link-rule::after {
-    transition: none;
+
+  .sm-drawer-cta {
+    background-color: #f07c2e !important;
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+  }
+
+  .moon-orbit-hint {
+    background-color: #101318 !important;
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  html {
-    scroll-behavior: auto;
+  .pass-inner {
+    transition-duration: 0.01ms !important;
+  }
+
+  .hero-ledger-cell,
+  .roster-row,
+  .roster-wipe,
+  .hero-ledger-curtain,
+  .hero-link-rule::after {
+    transition: none;
   }
 
   *,
