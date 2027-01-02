@@ -8,10 +8,10 @@ const EASE_EDITORIAL = [0.22, 1, 0.36, 1];
 const VIEWPORT_CONFIG = { once: true, amount: "some" };
 
 function getDiffCellClasses(idx) {
-  const smColumn =
+  const mobileColumn =
     idx % 2 === 1
-      ? "sm:border-l sm:border-[#101318]/15 sm:pl-7 sm:pr-0"
-      : "sm:border-l-0 sm:pl-0 sm:pr-7";
+      ? "border-l border-[#101318]/15 pl-3 pr-0 max-[340px]:border-l-0 max-[340px]:px-0 sm:pl-7 sm:pr-0"
+      : "border-l-0 pl-0 pr-3 max-[340px]:px-0 sm:pl-0 sm:pr-7";
 
   const lgMod = idx % 4;
   let lgColumn = "lg:border-l lg:border-[#101318]/15 lg:px-7";
@@ -21,7 +21,7 @@ function getDiffCellClasses(idx) {
     lgColumn = "lg:border-l lg:border-[#101318]/15 lg:pl-7 lg:pr-0";
   }
 
-  return `group relative border-t border-[#101318]/15 py-7 sm:py-9 ${smColumn} ${lgColumn}`;
+  return `group relative min-w-0 border-t border-[#101318]/15 py-5 sm:py-9 ${mobileColumn} ${lgColumn}`;
 }
 
 export function AudienceAndRules() {
@@ -30,10 +30,20 @@ export function AudienceAndRules() {
   const differentiators = Array.isArray(DIFFERENTIATORS) ? DIFFERENTIATORS : [];
   const rules = Array.isArray(RULES) ? RULES : [];
 
+  const [activeRow, setActiveRow] = useState(null);
   const [checkedRules, setCheckedRules] = useState(() => new Set());
   const allVerified = rules.length > 0 && checkedRules.size === rules.length;
 
+  const triggerHaptic = () => {
+    try {
+      navigator.vibrate?.(10);
+    } catch {
+      // Haptics unavailable on this device
+    }
+  };
+
   const toggleRule = (key) => {
+    triggerHaptic();
     setCheckedRules((prev) => {
       const next = new Set(prev);
       if (next.has(key)) next.delete(key);
@@ -43,6 +53,7 @@ export function AudienceAndRules() {
   };
 
   const toggleAllRules = () => {
+    triggerHaptic();
     if (allVerified) {
       setCheckedRules(new Set());
     } else {
@@ -69,9 +80,9 @@ export function AudienceAndRules() {
   return (
     <section
       id="audience"
-      className="relative z-10 bg-[#0b0e13] px-3 py-8 sm:px-5 sm:py-12 md:px-6 lg:px-8"
+      className="relative z-10 scroll-mt-20 bg-[#0b0e13] px-2.5 py-8 sm:px-5 sm:py-12 md:px-6 lg:px-8"
     >
-      <div className="mx-auto max-w-[1440px] rounded-[2rem] bg-[#f2ede4] px-6 py-20 text-[#101318] sm:rounded-[2.5rem] sm:px-10 sm:py-24 md:px-14 lg:px-20 lg:py-28">
+      <div className="mx-auto max-w-[1440px] rounded-[2rem] bg-[#f2ede4] px-4 py-14 text-[#101318] sm:rounded-[2.5rem] sm:px-10 sm:py-24 md:px-14 lg:px-20 lg:py-28">
         {/* ------------------------------------------------------------------ */}
         {/* 1. Who Belongs on the Floor (Directional Ink Hover Band)           */}
         {/* ------------------------------------------------------------------ */}
@@ -95,44 +106,52 @@ export function AudienceAndRules() {
               </motion.p>
             </div>
 
-            <ol className="mt-14 border-b border-[#101318]/15 lg:mt-16">
+            <ol className="mt-12 border-b border-[#101318]/15 lg:mt-16">
               {audience.map((item, idx) => {
-                const num = String(idx + 1).padStart(2, "0");
+                const isActive = activeRow === idx;
                 return (
                   <motion.li
                     key={item.title ?? idx}
                     {...getRevealProps(idx * 0.04, 14)}
                     className="roster-row relative overflow-hidden border-t border-[#101318]/15"
                   >
-                    {/* Base Light Row */}
-                    <div className="grid grid-cols-1 items-baseline gap-y-2 px-2 py-6 sm:px-4 sm:py-8 md:grid-cols-12 md:gap-x-8">
-                      <span className="font-mono text-sm font-bold tabular-nums tracking-[0.12em] text-[#49505a] md:col-span-1">
-                        {num}
-                      </span>
-                      <h3 className="font-display text-2xl font-semibold leading-tight tracking-[-0.02em] text-[#101318] sm:text-3xl md:col-span-5">
-                        {item.title}
-                      </h3>
-                      <p className="max-w-xl text-pretty text-sm leading-relaxed text-[#49505a] sm:text-base md:col-span-6">
-                        {item.text}
-                      </p>
-                    </div>
-
-                    {/* Pointer-Fine Directional Ink Wipe Overlay */}
-                    <div
-                      aria-hidden="true"
-                      className="roster-wipe pointer-events-none absolute inset-0 hidden grid-cols-1 items-baseline gap-y-2 bg-[#101318] px-4 py-8 text-[#f2ede4] md:grid md:grid-cols-12 md:gap-x-8"
+                    <button
+                      type="button"
+                      aria-pressed={isActive}
+                      onClick={() =>
+                        setActiveRow((prev) => (prev === idx ? null : idx))
+                      }
+                      className="focus-ring relative block min-h-[44px] w-full text-left transition-transform duration-150 ease-out active:scale-[0.99]"
                     >
-                      <span className="font-mono text-sm font-bold tabular-nums tracking-[0.12em] text-[#f07c2e] md:col-span-1">
-                        {num}
-                      </span>
-                      <span className="font-display text-2xl font-semibold leading-tight tracking-[-0.02em] text-[#f2ede4] sm:text-3xl md:col-span-5">
-                        {item.title}
-                      </span>
-                      <span className="flex max-w-xl items-center justify-between gap-4 text-pretty text-sm leading-relaxed text-[#b8c2cc] sm:text-base md:col-span-6">
-                        <span>{item.text}</span>
-                        <ArrowRight className="h-5 w-5 shrink-0 text-[#f07c2e]" />
-                      </span>
-                    </div>
+                      {/* Base Light Row */}
+                      <div className="grid grid-cols-1 items-baseline gap-y-1.5 px-2.5 py-5 sm:px-4 sm:py-8 md:grid-cols-12 md:gap-x-8">
+                        <h3 className="font-display text-xl font-semibold leading-tight tracking-[-0.02em] text-[#101318] sm:text-3xl md:col-span-5">
+                          {item.title}
+                        </h3>
+                        <p className="max-w-xl text-pretty text-sm leading-relaxed text-[#49505a] sm:text-base md:col-span-7">
+                          {item.text}
+                        </p>
+                      </div>
+
+                      {/* Responsive Tap & Pointer-Fine Directional Ink Wipe Overlay */}
+                      <div
+                        aria-hidden="true"
+                        style={
+                          isActive
+                            ? { clipPath: "inset(0% 0 0% 0)", opacity: 1 }
+                            : undefined
+                        }
+                        className="roster-wipe pointer-events-none absolute inset-0 grid grid-cols-1 items-baseline gap-y-1.5 bg-[#101318] px-2.5 py-5 text-[#f2ede4] sm:px-4 sm:py-8 md:grid-cols-12 md:gap-x-8"
+                      >
+                        <span className="font-display text-xl font-semibold leading-tight tracking-[-0.02em] text-[#f2ede4] sm:text-3xl md:col-span-5">
+                          {item.title}
+                        </span>
+                        <span className="flex max-w-xl items-center justify-between gap-3 text-pretty text-sm leading-relaxed text-[#d2d9e1] sm:text-base md:col-span-7">
+                          <span>{item.text}</span>
+                          <ArrowRight className="h-4 w-4 shrink-0 text-[#f07c2e] sm:h-5 sm:w-5" />
+                        </span>
+                      </div>
+                    </button>
                   </motion.li>
                 );
               })}
@@ -168,28 +187,25 @@ export function AudienceAndRules() {
               </motion.p>
             </div>
 
-            <div className="mt-14 grid grid-cols-1 border-b border-[#101318]/15 sm:grid-cols-2 lg:mt-16 lg:grid-cols-4">
+            <div className="mt-12 grid grid-cols-2 border-b border-[#101318]/15 max-[340px]:grid-cols-1 lg:mt-16 lg:grid-cols-4">
               {differentiators.map((item, idx) => (
-                <motion.article
-                  key={item.code ?? item.title ?? idx}
-                  {...getRevealProps((idx % 4) * 0.05, 14)}
-                  className={getDiffCellClasses(idx)}
-                >
-                  {/* Animated Top Accent Draw Rule on Hover */}
-                  <span
-                    aria-hidden="true"
-                    className="pointer-events-none absolute inset-x-0 top-[-1px] h-[2px] origin-left scale-x-0 bg-[#f07c2e] transition-transform duration-200 ease-editorial group-hover:scale-x-100"
-                  />
-                  <div className="flex items-center justify-end font-mono text-xs text-[#49505a]">
-                    <span className="h-1.5 w-1.5 rounded-full bg-[#101318]/20 transition-colors duration-200 group-hover:bg-[#f07c2e]" />
-                  </div>
-                  <h3 className="mt-2 font-display text-xl font-semibold leading-[1.2] tracking-[-0.02em] text-[#101318]">
-                    {item.title}
-                  </h3>
-                  <p className="mt-3 text-pretty text-sm leading-relaxed text-[#49505a]">
-                    {item.text}
-                  </p>
-                </motion.article>
+                  <motion.article
+                    key={item.code ?? item.title ?? idx}
+                    {...getRevealProps((idx % 4) * 0.05, 14)}
+                    className={getDiffCellClasses(idx)}
+                  >
+                    {/* Animated Top Accent Draw Rule on Hover (pointer-fine only) */}
+                    <span
+                      aria-hidden="true"
+                      className="pointer-events-none absolute inset-x-0 top-[-1px] h-[2px] origin-left scale-x-0 bg-[#f07c2e] transition-transform duration-200 ease-editorial [@media(hover:hover)_and_(pointer:fine)]:group-hover:scale-x-100"
+                    />
+                    <h3 className="break-words font-display text-[15px] font-semibold leading-snug tracking-[-0.02em] text-[#101318] sm:text-xl sm:leading-[1.2]">
+                      {item.title}
+                    </h3>
+                    <p className="mt-2 text-pretty text-[13px] leading-relaxed text-[#49505a] sm:mt-3 sm:text-sm">
+                      {item.text}
+                    </p>
+                  </motion.article>
               ))}
             </div>
           </div>
@@ -221,8 +237,8 @@ export function AudienceAndRules() {
                 launch day.
               </motion.p>
 
-              {/* Live Verification Meter */}
-              <div className="mt-6 border-y border-[#101318]/15 py-4">
+              {/* Live Verification Meter (Desktop sticky left column) */}
+              <div className="mt-6 hidden border-y border-[#101318]/15 py-4 lg:block">
                 <div className="flex items-center justify-between gap-2 font-mono text-[11px] font-bold uppercase tracking-[0.12em]">
                   <span className="text-[#101318] tabular-nums">
                     {checkedRules.size} / {rules.length} Verified
@@ -230,7 +246,7 @@ export function AudienceAndRules() {
                   <button
                     type="button"
                     onClick={toggleAllRules}
-                    className="focus-ring tactile-press rounded-md border border-[#101318]/20 bg-[#f2ede4] px-2.5 py-1 text-[11px] font-bold uppercase tracking-[0.08em] text-[#101318] transition-colors duration-150 hover:border-[#f07c2e] hover:text-[#a94208]"
+                    className="focus-ring inline-flex min-h-[44px] items-center rounded-md border border-[#101318]/20 bg-[#f2ede4] px-3 py-1.5 text-[11px] font-bold uppercase tracking-[0.08em] text-[#101318] transition-[border-color,color,transform] duration-150 ease-out active:scale-[0.97] [@media(hover:hover)_and_(pointer:fine)]:hover:border-[#f07c2e] [@media(hover:hover)_and_(pointer:fine)]:hover:text-[#a94208]"
                   >
                     {allVerified ? "Reset" : "Verify All"}
                   </button>
@@ -251,6 +267,41 @@ export function AudienceAndRules() {
             </div>
 
             <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:col-span-8">
+              {/* Mobile Sticky Compact Verification Bar */}
+              <div className="sticky top-[4.5rem] z-20 flex items-center gap-3 rounded-2xl border border-[#101318]/15 bg-[#f2ede4]/95 px-3.5 py-2 shadow-[0_8px_20px_-14px_rgba(16,19,24,0.4)] sm:col-span-2 lg:hidden">
+                <div className="min-w-0 flex-1">
+                  <div className="flex items-center justify-between gap-2 font-mono text-[11px] font-bold uppercase tracking-[0.08em] text-[#101318]">
+                    <span className="whitespace-nowrap tabular-nums">
+                      {checkedRules.size} / {rules.length} Verified
+                    </span>
+                    <span className="hidden text-[#a94208] sm:inline">
+                      {allVerified ? "Ready" : "Checklist"}
+                    </span>
+                  </div>
+                  <div className="mt-1.5 h-1.5 w-full overflow-hidden rounded-full bg-[#101318]/10">
+                    <motion.div
+                      className="h-full origin-left rounded-full bg-[#f07c2e]"
+                      animate={{
+                        scaleX: rules.length
+                          ? checkedRules.size / rules.length
+                          : 0,
+                      }}
+                      transition={{
+                        duration: shouldReduceMotion ? 0 : 0.28,
+                        ease: EASE_EDITORIAL,
+                      }}
+                    />
+                  </div>
+                </div>
+                <button
+                  type="button"
+                  onClick={toggleAllRules}
+                  className="focus-ring inline-flex min-h-[44px] shrink-0 items-center justify-center rounded-xl border border-[#101318]/20 bg-[#ebe4d8] px-3.5 font-mono text-[11px] font-bold uppercase tracking-[0.08em] text-[#101318] transition-[border-color,color,transform] duration-150 ease-out active:scale-[0.97] [@media(hover:hover)_and_(pointer:fine)]:hover:border-[#f07c2e] [@media(hover:hover)_and_(pointer:fine)]:hover:text-[#a94208]"
+                >
+                  {allVerified ? "Reset" : "Verify All"}
+                </button>
+              </div>
+
               {rules.map((rule, idx) => {
                 const key = rule.num ?? String(idx + 1).padStart(2, "0");
                 const isChecked = checkedRules.has(key);
@@ -263,10 +314,10 @@ export function AudienceAndRules() {
                     aria-checked={isChecked}
                     onClick={() => toggleRule(key)}
                     {...getRevealProps(idx * 0.035, 12)}
-                    className={`focus-ring tactile-press flex w-full flex-col justify-between rounded-2xl border p-5 text-left transition-colors duration-150 sm:p-6 ${
+                    className={`focus-ring flex min-h-[44px] w-full flex-col justify-between rounded-2xl border p-5 text-left transition-[border-color,background-color,transform] duration-150 ease-out active:scale-[0.985] sm:p-6 ${
                       isChecked
                         ? "border-[#101318] bg-[#ebe4d8]"
-                        : "border-[#101318]/15 bg-[#f7f3ec] hover:border-[#101318]/35"
+                        : "border-[#101318]/15 bg-[#f7f3ec] [@media(hover:hover)_and_(pointer:fine)]:hover:border-[#101318]/35"
                     }`}
                   >
                     <div className="flex w-full items-start gap-3.5">
@@ -297,14 +348,9 @@ export function AudienceAndRules() {
                         </svg>
                       </span>
                       <div className="min-w-0 flex-1">
-                        <div className="flex flex-wrap items-baseline gap-x-2 gap-y-0.5">
-                          <span className="font-mono text-[11px] font-bold tabular-nums tracking-[0.12em] text-[#49505a]">
-                            {key}
-                          </span>
-                          <h3 className="font-display text-lg font-semibold leading-snug tracking-[-0.015em] text-[#101318]">
-                            {rule.title}
-                          </h3>
-                        </div>
+                        <h3 className="font-display text-lg font-semibold leading-snug tracking-[-0.015em] text-[#101318]">
+                          {rule.title}
+                        </h3>
                         <p className="mt-1.5 text-pretty text-sm leading-relaxed text-[#49505a]">
                           {rule.text}
                         </p>
@@ -321,8 +367,10 @@ export function AudienceAndRules() {
                     Flight Clearance
                   </span>
                   <CheckCheck
-                    className={`h-4 w-4 transition-colors duration-200 ${
-                      allVerified ? "text-[#f07c2e]" : "text-white/30"
+                    className={`h-4 w-4 transition-[color,opacity] duration-200 ${
+                      allVerified
+                        ? "text-[#f07c2e] opacity-0 sm:opacity-100"
+                        : "text-white/30"
                     }`}
                     aria-hidden="true"
                   />
@@ -347,7 +395,7 @@ export function AudienceAndRules() {
                         ? { duration: 0 }
                         : { type: "spring", duration: 0.42, bounce: 0.16 }
                     }
-                    className="pointer-events-none absolute right-4 top-1/2 -translate-y-1/2 rounded-lg border-2 border-[#f07c2e] bg-[#101318]/92 px-3 py-1.5 font-mono text-[11px] font-bold uppercase tracking-[0.14em] text-[#f07c2e]"
+                    className="pointer-events-none absolute right-3 top-3 rounded-lg border-2 border-[#f07c2e] bg-[#101318]/95 px-2.5 py-1 font-mono text-[11px] font-bold uppercase tracking-[0.14em] text-[#f07c2e] sm:right-4 sm:top-1/2 sm:-translate-y-1/2 sm:px-3 sm:py-1.5"
                   >
                     Cleared
                   </motion.div>
@@ -357,13 +405,13 @@ export function AudienceAndRules() {
                   <button
                     type="button"
                     onClick={toggleAllRules}
-                    className="focus-ring tactile-press rounded-lg border border-white/20 bg-white/[0.06] px-3 py-1.5 font-mono text-[11px] font-bold uppercase tracking-[0.1em] text-[#f2ede4] transition-colors duration-150 hover:border-[#f07c2e]"
+                    className="focus-ring inline-flex min-h-[44px] items-center rounded-lg border border-white/20 bg-white/[0.06] px-3.5 py-2 font-mono text-[11px] font-bold uppercase tracking-[0.1em] text-[#f2ede4] transition-[border-color,transform] duration-150 ease-out active:scale-[0.97] [@media(hover:hover)_and_(pointer:fine)]:hover:border-[#f07c2e]"
                   >
                     {allVerified ? "Clear Stamp" : "Stamp Clearance"}
                   </button>
                   <a
                     href="#register"
-                    className="focus-ring inline-flex items-center gap-1 font-mono text-[11px] font-bold uppercase tracking-[0.12em] text-[#f07c2e] hover:text-[#f2ede4]"
+                    className="focus-ring inline-flex min-h-[44px] items-center gap-1 px-1 font-mono text-[11px] font-bold uppercase tracking-[0.12em] text-[#f07c2e] transition-colors duration-150 [@media(hover:hover)_and_(pointer:fine)]:hover:text-[#f2ede4]"
                   >
                     <span>Register</span>
                     <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />

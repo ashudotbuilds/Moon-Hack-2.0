@@ -68,9 +68,11 @@ const CARD_STYLES = {
     muted: "text-[#49505a]",
     rule: "border-t border-[#101318]/15",
     tba: "text-[#49505a] bg-[#101318]/[0.06]",
-    phone: "text-[#101318] hover:text-[#a94208]",
-    copyBtn: "border-[#101318]/20 text-[#49505a] hover:border-[#f07c2e] hover:text-[#101318]",
-    channel: "CH-01",
+    phone:
+      "text-[#101318] active:bg-[#101318]/[0.08] [@media(hover:hover)_and_(pointer:fine)]:hover:bg-[#101318]/[0.06] [@media(hover:hover)_and_(pointer:fine)]:hover:text-[#a94208]",
+    copyBtn:
+      "border-[#101318]/20 text-[#49505a] active:bg-[#101318]/[0.06] [@media(hover:hover)_and_(pointer:fine)]:hover:border-[#f07c2e] [@media(hover:hover)_and_(pointer:fine)]:hover:text-[#101318]",
+    copiedText: "text-[#a94208]",
     Icon: ParticipantsIcon,
   },
   sponsors: {
@@ -78,9 +80,11 @@ const CARD_STYLES = {
     muted: "text-[#d2e4ee]",
     rule: "border-t border-[#f2ede4]/15",
     tba: "text-[#d2e4ee] bg-[#f2ede4]/10",
-    phone: "text-[#38d9f5] hover:text-[#f2ede4]",
-    copyBtn: "border-white/25 text-[#d2e4ee] hover:border-[#38d9f5] hover:text-[#f2ede4]",
-    channel: "CH-02",
+    phone:
+      "text-[#38d9f5] active:bg-white/10 [@media(hover:hover)_and_(pointer:fine)]:hover:bg-white/[0.08] [@media(hover:hover)_and_(pointer:fine)]:hover:text-[#f2ede4]",
+    copyBtn:
+      "border-white/25 text-[#d2e4ee] active:bg-white/10 [@media(hover:hover)_and_(pointer:fine)]:hover:border-[#38d9f5] [@media(hover:hover)_and_(pointer:fine)]:hover:text-[#f2ede4]",
+    copiedText: "text-[#f07c2e]",
     Icon: SponsorsIcon,
   },
   overall: {
@@ -88,9 +92,11 @@ const CARD_STYLES = {
     muted: "text-[#d5e3e7]",
     rule: "border-t border-[#f2ede4]/20",
     tba: "text-[#e3edf0] bg-[#08253a]/45",
-    phone: "text-[#f2ede4] hover:text-[#f07c2e]",
-    copyBtn: "border-white/25 text-[#e3edf0] hover:border-[#f07c2e] hover:text-[#f2ede4]",
-    channel: "CH-03",
+    phone:
+      "text-[#f2ede4] active:bg-white/10 [@media(hover:hover)_and_(pointer:fine)]:hover:bg-white/[0.08] [@media(hover:hover)_and_(pointer:fine)]:hover:underline [@media(hover:hover)_and_(pointer:fine)]:hover:decoration-[#f07c2e] [@media(hover:hover)_and_(pointer:fine)]:hover:underline-offset-4",
+    copyBtn:
+      "border-white/25 text-[#e3edf0] active:bg-white/10 [@media(hover:hover)_and_(pointer:fine)]:hover:border-[#f07c2e] [@media(hover:hover)_and_(pointer:fine)]:hover:text-[#f2ede4]",
+    copiedText: "text-[#f2ede4]",
     Icon: OverallIcon,
   },
 };
@@ -99,7 +105,7 @@ function sanitizeTel(phone) {
   return String(phone).replace(/[^+\d]/g, "");
 }
 
-function CopyButton({ value, label, className = "" }) {
+function CopyButton({ value, label, className = "", copiedClassName = "text-[#f07c2e]" }) {
   const [copied, setCopied] = useState(false);
   const timerRef = useRef(0);
   const shouldReduceMotion = useReducedMotion();
@@ -111,6 +117,9 @@ function CopyButton({ value, label, className = "" }) {
   const handleCopy = async () => {
     try {
       await navigator.clipboard.writeText(value);
+      try {
+        navigator.vibrate?.(8);
+      } catch {}
       setCopied(true);
       window.clearTimeout(timerRef.current);
       timerRef.current = window.setTimeout(() => setCopied(false), 1800);
@@ -124,31 +133,32 @@ function CopyButton({ value, label, className = "" }) {
       type="button"
       onClick={handleCopy}
       aria-label={copied ? `${label} copied` : `Copy ${label}`}
-      className={`focus-ring tactile-press inline-flex h-8 shrink-0 items-center justify-center gap-1 rounded-lg border px-2 font-mono text-[11px] font-bold uppercase tracking-[0.06em] transition-colors duration-150 ${className}`.trim()}
+      className={`focus-ring tactile-press inline-flex min-h-[38px] min-w-[78px] shrink-0 items-center justify-center gap-1 rounded-lg border px-2.5 font-mono text-[11px] font-bold uppercase tracking-[0.06em] transition-[color,border-color,background-color,transform] duration-150 ${className}`.trim()}
     >
       <AnimatePresence mode="wait" initial={false}>
         {copied ? (
           <motion.span
             key="copied"
-            initial={shouldReduceMotion ? { opacity: 1 } : { opacity: 0, scale: 0.9 }}
+            initial={shouldReduceMotion ? { opacity: 1 } : { opacity: 0, scale: 0.92 }}
             animate={{ opacity: 1, scale: 1 }}
-            exit={{ opacity: 0 }}
-            transition={{ duration: 0.14 }}
-            className="inline-flex items-center gap-1 text-[#f07c2e]"
+            exit={{ opacity: 0, scale: shouldReduceMotion ? 1 : 0.92 }}
+            transition={{ duration: shouldReduceMotion ? 0 : 0.14 }}
+            className={`inline-flex items-center gap-1 ${copiedClassName}`}
           >
-            <Check className="h-3.5 w-3.5" aria-hidden="true" />
+            <Check className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
             <span>Copied</span>
           </motion.span>
         ) : (
           <motion.span
             key="copy"
-            initial={shouldReduceMotion ? { opacity: 1 } : { opacity: 0, scale: 0.9 }}
+            initial={shouldReduceMotion ? { opacity: 1 } : { opacity: 0, scale: 0.92 }}
             animate={{ opacity: 1, scale: 1 }}
-            exit={{ opacity: 0 }}
-            transition={{ duration: 0.14 }}
-            className="inline-flex items-center"
+            exit={{ opacity: 0, scale: shouldReduceMotion ? 1 : 0.92 }}
+            transition={{ duration: shouldReduceMotion ? 0 : 0.14 }}
+            className="inline-flex items-center gap-1"
           >
-            <Copy className="h-3.5 w-3.5" aria-hidden="true" />
+            <Copy className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+            <span>Copy</span>
           </motion.span>
         )}
       </AnimatePresence>
@@ -176,19 +186,20 @@ export function ContactSection() {
             text="Get in Touch"
             className="font-display text-4xl font-semibold leading-[1.02] tracking-[-0.025em] text-[#f2ede4] sm:text-5xl"
           />
-          <div className="mt-4 flex flex-wrap items-center justify-center gap-2 text-pretty font-body text-sm leading-relaxed text-[#b8c2cc] sm:text-base">
+          <div className="mt-4 flex max-w-full flex-wrap items-center justify-center gap-2 text-pretty font-body text-sm leading-relaxed text-[#b8c2cc] sm:text-base">
             <span>Have a question before kickoff? Email</span>
             <a
               href={`mailto:${EVENT.contactEmail}`}
-              className="focus-ring inline-flex items-center gap-1.5 font-medium text-[#f2ede4] underline decoration-[#f07c2e] decoration-2 underline-offset-4 transition-colors hover:text-[#f07c2e]"
+              className="focus-ring inline-flex max-w-full items-center gap-1.5 font-medium text-[#f2ede4] underline decoration-[#f07c2e] decoration-2 underline-offset-4 transition-colors duration-150 [@media(hover:hover)_and_(pointer:fine)]:hover:text-[#f07c2e]"
             >
-              <Mail className="h-3.5 w-3.5" aria-hidden="true" />
-              <span>{EVENT.contactEmail}</span>
+              <Mail className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+              <span className="break-all min-[380px]:break-normal">{EVENT.contactEmail}</span>
             </a>
             <CopyButton
               value={EVENT.contactEmail}
               label="email address"
-              className="border-white/20 bg-[#151b24] text-[#b8c2cc] hover:border-[#f07c2e] hover:text-[#f2ede4]"
+              className="border-white/20 bg-[#151b24] text-[#b8c2cc] active:bg-white/10 [@media(hover:hover)_and_(pointer:fine)]:hover:border-[#f07c2e] [@media(hover:hover)_and_(pointer:fine)]:hover:text-[#f2ede4]"
+              copiedClassName="text-[#f07c2e]"
             />
           </div>
         </div>
@@ -213,21 +224,14 @@ export function ContactSection() {
               >
                 <TactileTilt maxTilt={3.5} className="h-full">
                   <article
-                    className={`flex h-full flex-col rounded-3xl p-7 sm:p-8 ${style.surface}`}
+                    className={`flex h-full flex-col rounded-3xl p-5 sm:p-8 ${style.surface}`}
                   >
                     <div className="flex items-start justify-between gap-3">
                       <div className="flex items-center gap-4">
                         <Icon />
-                        <div>
-                          <span
-                            className={`block font-mono text-[11px] font-bold uppercase tracking-[0.14em] ${style.muted}`}
-                          >
-                            {style.channel}
-                          </span>
-                          <h3 className="font-display text-xl font-bold leading-tight tracking-[-0.02em]">
-                            {group.label}
-                          </h3>
-                        </div>
+                        <h3 className="font-display text-xl font-bold leading-tight tracking-[-0.02em]">
+                          {group.label}
+                        </h3>
                       </div>
                     </div>
 
@@ -264,18 +268,19 @@ export function ContactSection() {
                               <div className="flex items-center justify-between gap-2">
                                 <a
                                   href={`tel:${sanitizeTel(person.phone)}`}
-                                  className={`inline-flex shrink-0 items-center gap-1.5 font-mono text-xs font-semibold tabular-nums transition-colors ${style.phone}`}
+                                  className={`focus-ring -ml-2.5 inline-flex min-h-[38px] shrink-0 items-center gap-1.5 rounded-lg px-2.5 font-mono text-xs font-semibold tabular-nums transition-[color,background-color,transform] duration-150 ease-out active:scale-[0.97] ${style.phone}`}
                                 >
                                   <Phone
-                                    className="h-3.5 w-3.5"
+                                    className="h-3.5 w-3.5 shrink-0"
                                     aria-hidden="true"
                                   />
-                                  <span>{person.phone}</span>
+                                  <span className="whitespace-nowrap">{person.phone}</span>
                                 </a>
                                 <CopyButton
                                   value={person.phone}
                                   label={`${person.name}'s phone number`}
                                   className={style.copyBtn}
+                                  copiedClassName={style.copiedText}
                                 />
                               </div>
                             ) : (

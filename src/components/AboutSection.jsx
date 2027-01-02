@@ -26,7 +26,7 @@ const ABOUT_SEGMENTS = [
   { text: " to tackle " },
   { text: "real-world", highlight: "amber" },
   {
-    text: " challenges. Inspired by the next frontier, participants move beyond ideas to ship functional ",
+    text: " challenges. Pick a track, work with your squad, and ship working ",
   },
   { text: "prototypes.", highlight: "cyan" },
   { text: "\n\n" },
@@ -41,7 +41,7 @@ const ABOUT_SEGMENTS = [
   },
   { text: "pitch", highlight: "orange" },
   {
-    text: " your vision live. It\u2019s not just about writing code; it\u2019s about building what comes ",
+    text: " your vision live. You leave with working code, mentor notes, and what comes ",
   },
   { text: "next.", highlight: "cream" },
 ];
@@ -103,12 +103,12 @@ const TABS = [
   {
     id: "mission",
     shortLabel: "Mission",
-    longLabel: "01 Mission Briefing",
+    longLabel: "Mission Briefing",
   },
   {
     id: "host",
     shortLabel: "Techno Clubs",
-    longLabel: "02 Host and Technical Club",
+    longLabel: "Host & Techno Clubs",
   },
 ];
 
@@ -164,7 +164,7 @@ export function AboutSection() {
     <section
       id="about"
       aria-labelledby="about-heading"
-      className="relative z-10 w-full bg-[#0b0e13] text-[#f2ede4]"
+      className="relative z-10 w-full scroll-mt-20 bg-[#0b0e13] text-[#f2ede4]"
     >
       {/* Part A: Dark Canvas Editorial Briefing */}
       <div
@@ -379,14 +379,7 @@ export function AboutSection() {
                   idx === 3 ? "border-l border-[#101318]/15" : ""
                 }`}
               >
-                <div className="flex items-center justify-between font-mono text-[11px] font-bold uppercase tracking-[0.14em] text-[#49505a]">
-                  <span>FIG. 0{idx + 1}</span>
-                  <span
-                    aria-hidden="true"
-                    className="h-1.5 w-1.5 rounded-full bg-[#101318]/25 transition-[background-color] duration-200 [@media(hover:hover)_and_(pointer:fine)]:group-hover:bg-[#f07c2e]"
-                  />
-                </div>
-                <div className="mt-4 sm:mt-5">
+                <div className="mt-1 sm:mt-2">
                   <AnimatedStat
                     value={stat.value}
                     prefix={stat.prefix}

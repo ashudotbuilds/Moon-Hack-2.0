@@ -211,7 +211,7 @@ export function PerksSection() {
     <section
       id="perks"
       aria-labelledby="perks-heading"
-      className="relative overflow-hidden bg-[#0b0e13] px-5 py-14 sm:px-8 sm:py-20 lg:py-24"
+      className="relative scroll-mt-20 overflow-hidden bg-[#0b0e13] px-5 py-14 sm:px-8 sm:py-20 lg:py-24"
     >
       {/* Subtle curved lunar rim glow */}
       <div
@@ -221,8 +221,8 @@ export function PerksSection() {
         <img
           src="/assets/lunar-perks-rim.webp"
           alt=""
-          width={1600}
-          height={900}
+          width={1344}
+          height={756}
           loading="lazy"
           decoding="async"
           className="block h-full w-full select-none object-cover object-bottom opacity-[0.5] mix-blend-lighten"

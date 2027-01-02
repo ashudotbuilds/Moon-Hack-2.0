@@ -79,7 +79,6 @@ function PhaseCard({ step, index, total, progress, shouldReduceMotion }) {
   const theme = CARD_THEMES[index % CARD_THEMES.length];
   const Icon = PHASE_ICONS[index % PHASE_ICONS.length];
   const phaseLabel = formatPhaseLabel(step.phase, index);
-  const counterLabel = `MILESTONE ${String(index + 1).padStart(2, "0")} / ${String(total).padStart(2, "0")}`;
   const statusMeta = PHASE_META[index % PHASE_META.length];
 
   const rangeStart = index / total;
@@ -92,9 +91,9 @@ function PhaseCard({ step, index, total, progress, shouldReduceMotion }) {
 
   return (
     <li
-      id={`timeline-phase-${index}`}
+      id={`timeline-phase-desktop-${index}`}
       data-phase-index={index}
-      className="scroll-mt-36 sticky top-[calc(8.75rem_+_var(--card-index)_*_var(--card-step))] md:top-[calc(9.5rem_+_var(--card-index)_*_var(--card-step))]"
+      className="scroll-mt-40 sticky top-[calc(9.5rem_+_var(--card-index)_*_var(--card-step))]"
       style={{
         "--card-index": index,
         zIndex: index + 1,
@@ -130,12 +129,6 @@ function PhaseCard({ step, index, total, progress, shouldReduceMotion }) {
                 {statusMeta}
               </span>
             </div>
-
-            <span
-              className={`pt-1 font-mono text-[11px] font-bold uppercase tracking-[0.16em] tabular-nums ${theme.counter}`}
-            >
-              {counterLabel}
-            </span>
           </div>
 
           <div className="mt-8 md:mt-10">
@@ -161,30 +154,156 @@ function PhaseCard({ step, index, total, progress, shouldReduceMotion }) {
   );
 }
 
+function MobilePhaseItem({ step, index, total, isActive, isPassed, shouldReduceMotion }) {
+  const theme = CARD_THEMES[index % CARD_THEMES.length];
+  const Icon = PHASE_ICONS[index % PHASE_ICONS.length];
+  const phaseLabel = formatPhaseLabel(step.phase, index);
+  const statusMeta = PHASE_META[index % PHASE_META.length];
+
+  return (
+    <li
+      id={`timeline-phase-mobile-${index}`}
+      data-phase-index={index}
+      className="relative scroll-mt-[9.5rem] pl-11 sm:pl-12"
+    >
+      {/* Milestone Node pinned to the left vertical rail */}
+      <motion.span
+        aria-hidden="true"
+        animate={
+          shouldReduceMotion
+            ? { scale: 1 }
+            : { scale: isActive ? 1.08 : 1 }
+        }
+        transition={
+          shouldReduceMotion
+            ? { duration: 0 }
+            : { type: "spring", stiffness: 360, damping: 26 }
+        }
+        className={`absolute left-[9px] top-7 z-10 h-3.5 w-3.5 rounded-full border-2 transition-[background-color,border-color] duration-200 ease-out ${
+          isActive
+            ? "border-[#f07c2e] bg-[#f07c2e]"
+            : isPassed
+              ? "border-[#38d9f5] bg-[#38d9f5]"
+              : "border-white/35 bg-[#0b0e13]"
+        }`}
+      />
+
+      <motion.article
+        initial={shouldReduceMotion ? false : { opacity: 0.85, y: 14 }}
+        whileInView={{ opacity: 1, y: 0 }}
+        viewport={{ once: true, amount: "some" }}
+        transition={{
+          duration: shouldReduceMotion ? 0 : 0.42,
+          ease: EASE_EDITORIAL,
+        }}
+        className={`min-h-0 rounded-2xl border p-4 sm:p-5 ${theme.surface}`}
+      >
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <div className="flex min-w-0 items-center gap-2.5">
+            <span
+              aria-hidden="true"
+              className={`inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-xl ${theme.iconBox}`}
+            >
+              <Icon className="h-4 w-4" strokeWidth={2} />
+            </span>
+            <span
+              className={`inline-flex items-center rounded-full border px-2.5 py-0.5 font-mono text-[11px] font-bold uppercase tracking-[0.1em] ${theme.tag}`}
+            >
+              {statusMeta}
+            </span>
+          </div>
+        </div>
+
+        <div className="mt-4">
+          <span
+            className={`inline-flex items-center rounded-full px-3 py-1 font-mono text-[11px] font-semibold tracking-wide ${theme.pill}`}
+          >
+            {phaseLabel}
+          </span>
+
+          <h3 className="mt-3 font-display text-xl font-semibold leading-[1.15] tracking-tight sm:text-2xl">
+            {step.title}
+          </h3>
+
+          <p
+            className={`mt-2 text-pretty font-body text-[14px] leading-relaxed ${theme.desc}`}
+          >
+            {step.desc}
+          </p>
+        </div>
+      </motion.article>
+    </li>
+  );
+}
+
 export function TimelineSection() {
-  const stackRef = useRef(null);
+  const mobileListRef = useRef(null);
+  const desktopListRef = useRef(null);
+  const pillStripRef = useRef(null);
+  const pillRefs = useRef([]);
   const shouldReduceMotion = useReducedMotion();
   const phases = Array.isArray(TIMELINE) ? TIMELINE : [];
   const [activeIndex, setActiveIndex] = useState(0);
 
-  const { scrollYProgress } = useScroll({
-    target: stackRef,
+  const { scrollYProgress: desktopProgress } = useScroll({
+    target: desktopListRef,
     offset: ["start start", "end end"],
   });
 
-  const smoothProgress = useSpring(scrollYProgress, {
+  const smoothDesktopProgress = useSpring(desktopProgress, {
     stiffness: 180,
     damping: 32,
     restDelta: 0.001,
   });
 
-  // GSAP ScrollTrigger active milestone tracking
-  useEffect(() => {
-    const stack = stackRef.current;
-    if (!stack) return undefined;
+  const { scrollYProgress: mobileProgress } = useScroll({
+    target: mobileListRef,
+    offset: ["start 62%", "end 72%"],
+  });
 
+  const mobileRailScale = useSpring(mobileProgress, {
+    stiffness: 220,
+    damping: 34,
+    restDelta: 0.001,
+  });
+
+  // Auto-center active chip horizontally inside sticky telemetry bar (never scrollIntoView!)
+  useEffect(() => {
+    const strip = pillStripRef.current;
+    const btn = pillRefs.current[activeIndex];
+    if (!strip || !btn) return;
+    const targetLeft =
+      btn.offsetLeft - strip.clientWidth / 2 + btn.clientWidth / 2;
+    const maxLeft = Math.max(0, strip.scrollWidth - strip.clientWidth);
+    strip.scrollTo({
+      left: Math.min(maxLeft, Math.max(0, targetLeft)),
+      behavior: shouldReduceMotion ? "auto" : "smooth",
+    });
+  }, [activeIndex, shouldReduceMotion]);
+
+  // GSAP ScrollTrigger active milestone tracking for whichever list is visible
+  useEffect(() => {
     const mm = gsap.matchMedia();
-    mm.add("all", () => {
+
+    mm.add("(max-width: 767px)", () => {
+      const list = mobileListRef.current;
+      if (!list) return;
+      const items = list.querySelectorAll("[data-phase-index]");
+      items.forEach((item, idx) => {
+        ScrollTrigger.create({
+          trigger: item,
+          start: "top 58%",
+          end: "bottom 42%",
+          onToggle: (self) => {
+            if (self.isActive) setActiveIndex(idx);
+          },
+        });
+      });
+    });
+
+    mm.add("(min-width: 768px)", () => {
+      const stack = desktopListRef.current;
+      if (!stack) return;
       ScrollTrigger.create({
         trigger: stack,
         start: "top 45%",
@@ -204,13 +323,37 @@ export function TimelineSection() {
 
   const jumpToPhase = (index) => {
     setActiveIndex(index);
-    const el = document.getElementById(`timeline-phase-${index}`);
-    if (el) {
-      el.scrollIntoView({
-        behavior: shouldReduceMotion ? "auto" : "smooth",
-        block: "start",
-      });
+    const isDesktop =
+      typeof window !== "undefined" &&
+      window.matchMedia("(min-width: 768px)").matches;
+    const behavior = shouldReduceMotion ? "auto" : "smooth";
+
+    if (!isDesktop) {
+      const el = document.getElementById(`timeline-phase-mobile-${index}`);
+      if (el) {
+        const y = el.getBoundingClientRect().top + window.scrollY - 152;
+        window.scrollTo({ top: Math.max(0, y), behavior });
+      }
+      return;
     }
+
+    const list = desktopListRef.current;
+    if (!list) return;
+    const listTop = list.getBoundingClientRect().top + window.scrollY;
+    const children = Array.from(list.children);
+    let offset = 0;
+    for (let i = 0; i < index && i < children.length; i += 1) {
+      const child = children[i];
+      const next = children[i + 1];
+      offset += child.offsetHeight;
+      if (next) {
+        offset += parseFloat(window.getComputedStyle(next).marginTop) || 0;
+      }
+    }
+    window.scrollTo({
+      top: Math.max(0, listTop + offset - 160),
+      behavior,
+    });
   };
 
   if (phases.length === 0) return null;
@@ -219,7 +362,7 @@ export function TimelineSection() {
     <section
       id="timeline"
       aria-labelledby="how-it-works-heading"
-      className="relative z-10 -mt-8 overflow-x-clip rounded-t-[2.5rem] bg-[#0b0e13] px-5 py-16 text-[#f2ede4] sm:px-8 sm:py-20 md:-mt-10 lg:py-24"
+      className="relative z-10 -mt-8 scroll-mt-20 overflow-x-clip rounded-t-[2.5rem] bg-[#0b0e13] px-4 py-16 text-[#f2ede4] sm:px-8 sm:py-20 md:-mt-10 lg:py-24"
     >
       {/* Subtle lunar basin texture */}
       <div
@@ -227,13 +370,13 @@ export function TimelineSection() {
         className="pointer-events-none absolute inset-x-0 top-0 z-0 h-[680px] overflow-hidden rounded-t-[2.5rem] sm:h-[820px] lg:h-[960px]"
       >
         <img
-          src="/assets/lunar-timeline-plains.jpg"
+          src="/assets/lunar-timeline-plains.webp"
           alt=""
-          width={1600}
-          height={900}
+          width={1400}
+          height={788}
           loading="lazy"
           decoding="async"
-          className="block h-full w-full select-none object-cover object-top opacity-[0.52] mix-blend-lighten"
+          className="block h-full w-full select-none object-cover object-top opacity-[0.46]"
         />
         <div className="absolute inset-0 bg-gradient-to-b from-[#0b0e13]/45 via-[#0b0e13]/20 to-[#0b0e13]" />
       </div>
@@ -265,8 +408,11 @@ export function TimelineSection() {
         </header>
 
         {/* Sticky Interactive Phase Telemetry Bar */}
-        <div className="sticky top-[4.65rem] z-30 mt-8 rounded-2xl border border-white/15 bg-[#0b0e13]/95 p-2.5 sm:top-[5.15rem] sm:p-3">
-          <div className="no-scrollbar flex items-center gap-1.5 overflow-x-auto">
+        <div className="sticky top-[4.65rem] z-30 mt-8 rounded-2xl border border-white/15 bg-[#0b0e13]/95 p-2 sm:top-[5.15rem] sm:p-3">
+          <div
+            ref={pillStripRef}
+            className="no-scrollbar relative flex items-center gap-1.5 overflow-x-auto overscroll-x-contain pr-6 [mask-image:linear-gradient(to_right,#000_86%,transparent_100%)] sm:pr-0 sm:[mask-image:none]"
+          >
             {phases.map((step, idx) => {
               const shortDate = String(step.phase || "")
                 .split("·")[0]
@@ -275,13 +421,16 @@ export function TimelineSection() {
               return (
                 <button
                   key={step.phase ?? idx}
+                  ref={(el) => {
+                    pillRefs.current[idx] = el;
+                  }}
                   type="button"
                   onClick={() => jumpToPhase(idx)}
                   aria-current={isActive ? "step" : undefined}
-                  className={`focus-ring tactile-press relative shrink-0 rounded-xl px-3 py-1.5 font-mono text-[11px] font-bold uppercase tracking-[0.1em] transition-colors duration-150 sm:flex-1 sm:text-center ${
+                  className={`focus-ring relative inline-flex min-h-[40px] shrink-0 items-center justify-center rounded-xl px-3 py-2 font-mono text-[11px] font-bold uppercase tracking-[0.1em] transition-[color,transform] duration-150 ease-out active:scale-[0.97] sm:flex-1 sm:text-center ${
                     isActive
                       ? "text-[#101318]"
-                      : "text-[#b8c2cc] hover:text-[#f2ede4]"
+                      : "text-[#b8c2cc] [@media(hover:hover)_and_(pointer:fine)]:hover:text-[#f2ede4]"
                   }`}
                 >
                   {isActive && (
@@ -296,8 +445,8 @@ export function TimelineSection() {
                       className="absolute inset-0 rounded-xl bg-[#f07c2e]"
                     />
                   )}
-                  <span className="relative z-10 whitespace-nowrap">
-                    0{idx + 1} &middot; {shortDate}
+                  <span className="relative z-10 whitespace-nowrap tabular-nums">
+                    {shortDate}
                   </span>
                 </button>
               );
@@ -305,9 +454,42 @@ export function TimelineSection() {
           </div>
         </div>
 
+        {/* Mobile: Precision Vertical Mission Rail (< md) */}
+        <div ref={mobileListRef} className="relative mt-8 pb-2 md:hidden">
+          {/* Background vertical hairline rail */}
+          <span
+            aria-hidden="true"
+            className="pointer-events-none absolute bottom-6 left-[15px] top-5 w-[2px] rounded-full bg-white/15"
+          />
+          {/* Scroll-scrubbed cyan -> orange progress fill */}
+          <motion.span
+            aria-hidden="true"
+            style={{
+              scaleY: shouldReduceMotion ? 1 : mobileRailScale,
+              transformOrigin: "top center",
+            }}
+            className="pointer-events-none absolute bottom-6 left-[15px] top-5 w-[2px] rounded-full bg-gradient-to-b from-[#38d9f5] via-[#38d9f5] to-[#f07c2e]"
+          />
+
+          <ol className="space-y-5">
+            {phases.map((step, index) => (
+              <MobilePhaseItem
+                key={step.phase ?? `${step.title}-mobile-${index}`}
+                step={step}
+                index={index}
+                total={phases.length}
+                isActive={index === activeIndex}
+                isPassed={index <= activeIndex}
+                shouldReduceMotion={shouldReduceMotion}
+              />
+            ))}
+          </ol>
+        </div>
+
+        {/* Tablet/Desktop: Signature Stacked Phase Cards (md+) */}
         <ol
-          ref={stackRef}
-          className="relative mt-8 space-y-8 pb-4 [--card-step:1rem] md:mt-10 md:space-y-11 md:pb-6 md:[--card-step:1.35rem]"
+          ref={desktopListRef}
+          className="relative mt-10 hidden space-y-11 pb-6 [--card-step:1.35rem] md:block"
         >
           {phases.map((step, index) => (
             <PhaseCard
@@ -315,7 +497,7 @@ export function TimelineSection() {
               step={step}
               index={index}
               total={phases.length}
-              progress={smoothProgress}
+              progress={smoothDesktopProgress}
               shouldReduceMotion={shouldReduceMotion}
             />
           ))}

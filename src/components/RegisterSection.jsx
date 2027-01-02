@@ -93,7 +93,7 @@ export function RegisterSection() {
     <section
       id="register"
       aria-labelledby="register-heading"
-      className="relative isolate overflow-x-clip border-t border-[#f2ede4]/10 bg-[#0b0e13] text-[#f2ede4]"
+      className="relative isolate scroll-mt-20 overflow-x-clip border-t border-[#f2ede4]/10 bg-[#0b0e13] text-[#f2ede4]"
     >
       {/* Top ScrollVelocity Ribbon */}
       <div className="border-b border-white/10 bg-[#101318] py-3.5">
@@ -124,23 +124,17 @@ export function RegisterSection() {
           decoding="async"
           className="h-full w-full object-cover object-bottom opacity-45"
         />
-        <div className="absolute inset-0 bg-gradient-to-b from-[#0b0e13] via-[#0b0e13]/45 to-transparent" />
+        <div className="absolute inset-0 bg-gradient-to-b from-[#0b0e13] via-[#0b0e13]/65 to-[#0b0e13]/75" />
       </div>
 
       <div className="relative z-10 mx-auto max-w-5xl px-5 py-16 sm:px-8 sm:py-20 lg:py-24">
         {/* Heading + Personalizer */}
         <div className="text-center">
-          <div className="inline-flex items-center gap-3 font-mono text-[11px] font-medium uppercase tracking-[0.22em] text-[#b8c2cc]">
-            <span aria-hidden="true" className="h-px w-6 bg-[#f07c2e]" />
-            <span>{EVENT.umbrella} &middot; Boarding Pass</span>
-            <span aria-hidden="true" className="h-px w-6 bg-[#f07c2e]" />
-          </div>
-
           <KineticHeading
             id="register-heading"
             as="h2"
             text="Ready to Build Beyond Limits?"
-            className="mx-auto mt-4 max-w-[18ch] font-display text-[clamp(2rem,5vw,3.5rem)] font-semibold leading-[1.02] tracking-[-0.025em] text-[#f2ede4]"
+            className="mx-auto max-w-[18ch] font-display text-[clamp(2rem,5vw,3.5rem)] font-semibold leading-[1.02] tracking-[-0.025em] text-[#f2ede4]"
           />
 
           {/* Squad Callsign Input */}
@@ -246,10 +240,10 @@ export function RegisterSection() {
                       </div>
 
                       <div>
-                        <span className="font-mono text-[11px] font-bold uppercase tracking-[0.14em] text-[#49505a]">
+                        <span className="block font-mono text-[11px] font-bold uppercase tracking-[0.14em] text-[#49505a]">
                           Registration Fee
                         </span>
-                        <p className="mt-1 inline-flex rounded-full bg-[#f07c2e] px-3 py-0.5 font-mono text-xs font-bold uppercase tracking-[0.1em] text-[#101318]">
+                        <p className="mt-1.5 inline-flex rounded-full bg-[#f07c2e] px-3 py-0.5 font-mono text-xs font-bold uppercase tracking-[0.1em] text-[#101318]">
                           {EVENT.fee}
                         </p>
                       </div>
@@ -321,7 +315,7 @@ export function RegisterSection() {
                 <div
                   inert={!flipped ? "" : undefined}
                   aria-hidden={!flipped}
-                  className={`pass-face pass-face-back flex flex-col justify-between overflow-hidden rounded-3xl border border-[#f07c2e]/40 bg-[#08253a] p-6 text-[#f2ede4] shadow-[0_24px_60px_-24px_rgba(0,0,0,0.65)] sm:p-8 lg:p-10 ${
+                  className={`pass-face pass-face-back flex flex-col justify-start gap-5 overflow-hidden rounded-3xl border border-[#f07c2e]/40 bg-[#08253a] p-6 text-[#f2ede4] shadow-[0_24px_60px_-24px_rgba(0,0,0,0.65)] sm:p-8 lg:justify-between lg:gap-0 lg:p-10 ${
                     !flipped ? "pointer-events-none" : ""
                   }`}
                 >
@@ -339,7 +333,7 @@ export function RegisterSection() {
                     </button>
                   </div>
 
-                  <div className="my-6 grid grid-cols-1 gap-6 sm:grid-cols-2">
+                  <div className="my-2 grid grid-cols-1 gap-6 sm:grid-cols-2 lg:my-6">
                     <div>
                       <h3 className="font-mono text-[11px] font-bold uppercase tracking-[0.14em] text-[#38d9f5]">
                         Event-Day Entry Check
