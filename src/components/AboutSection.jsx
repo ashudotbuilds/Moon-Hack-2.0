@@ -10,7 +10,7 @@ import {
 import HighlightPillText from "@/components/motion/HighlightPillText.jsx";
 import AnimatedStat from "@/components/motion/AnimatedStat.jsx";
 import KineticHeading from "@/components/motion/KineticHeading.jsx";
-import { ABOUT_CLUBS, EVENT } from "@/config/moonhackConfig.js";
+import { EVENT } from "@/config/moonhackConfig.js";
 
 const EDITORIAL_EASE = [0.22, 1, 0.36, 1];
 
@@ -75,11 +75,28 @@ const STATS = [
   },
 ];
 
-const CLUB_PILLARS = [
-  "Student-Led Communities",
-  "Hands-On Workshops",
-  "Peer Mentorship",
-  "Technical Excellence",
+const HOST_SEGMENTS = [
+  { text: "Techno Clubs are dynamic, " },
+  { text: "student-led", highlight: "mint" },
+  { text: " communities where " },
+  { text: "curiosity", highlight: "sky" },
+  { text: " meets " },
+  { text: "execution", highlight: "orange" },
+  { text: "\u2014bringing together builders who go beyond the classroom to explore " },
+  { text: "emerging tech", highlight: "amber" },
+  { text: " and solve real-world " },
+  { text: "problems.", highlight: "cyan" },
+  { text: "\n\n" },
+  { text: "Through " },
+  { text: "hackathons", highlight: "orange" },
+  { text: ", " },
+  { text: "workshops", highlight: "sky" },
+  { text: ", and peer " },
+  { text: "mentorship", highlight: "mint" },
+  { text: ", we cultivate a collaborative ecosystem focused on " },
+  { text: "hands-on", highlight: "amber" },
+  { text: " learning, technical excellence, and " },
+  { text: "leadership.", highlight: "cream" },
 ];
 
 const TABS = [
@@ -241,29 +258,11 @@ export function AboutSection() {
                     shouldReduceMotion ? { opacity: 0 } : { opacity: 0, y: -8 }
                   }
                   transition={{ duration: 0.24, ease: EDITORIAL_EASE }}
-                  className="rounded-3xl border border-white/15 bg-[#101318] p-7 text-left sm:p-10"
                 >
-                  <p className="font-mono text-[11px] font-bold uppercase tracking-[0.18em] text-[#38d9f5]">
-                    {ABOUT_CLUBS.eyebrow}
-                  </p>
-                  <h3 className="mt-3 font-display text-2xl font-bold tracking-[-0.025em] text-[#f2ede4] sm:text-3xl">
-                    {ABOUT_CLUBS.title}
-                  </h3>
-                  <div className="mt-5 space-y-4 font-body text-base leading-relaxed text-[#d2d9e1] sm:text-lg">
-                    {ABOUT_CLUBS.paragraphs.map((p, idx) => (
-                      <p key={idx}>{p}</p>
-                    ))}
-                  </div>
-                  <div className="mt-7 flex flex-wrap gap-2 border-t border-white/10 pt-6">
-                    {CLUB_PILLARS.map((pillar) => (
-                      <span
-                        key={pillar}
-                        className="rounded-lg border border-white/15 bg-white/[0.04] px-3 py-1.5 font-mono text-[11px] font-medium uppercase tracking-[0.1em] text-[#f2ede4]"
-                      >
-                        {pillar}
-                      </span>
-                    ))}
-                  </div>
+                  <HighlightPillText
+                    segments={HOST_SEGMENTS}
+                    className="font-body text-[1.2rem] font-medium tracking-[-0.01em] text-[#f2ede4] sm:text-[1.45rem] md:text-[1.7rem]"
+                  />
                 </motion.div>
               )}
             </AnimatePresence>
