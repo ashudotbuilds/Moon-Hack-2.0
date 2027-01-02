@@ -163,7 +163,6 @@ function PhaseCard({ step, index, total, progress, shouldReduceMotion }) {
 
 export function TimelineSection() {
   const stackRef = useRef(null);
-  const railFillRef = useRef(null);
   const shouldReduceMotion = useReducedMotion();
   const phases = Array.isArray(TIMELINE) ? TIMELINE : [];
   const [activeIndex, setActiveIndex] = useState(0);
@@ -179,31 +178,13 @@ export function TimelineSection() {
     restDelta: 0.001,
   });
 
-  // GSAP ScrollTrigger scrubbed trajectory bar + active milestone tracking
+  // GSAP ScrollTrigger active milestone tracking
   useEffect(() => {
     const stack = stackRef.current;
-    const fill = railFillRef.current;
     if (!stack) return undefined;
 
     const mm = gsap.matchMedia();
     mm.add("all", () => {
-      if (fill) {
-        gsap.fromTo(
-          fill,
-          { scaleX: 0 },
-          {
-            scaleX: 1,
-            ease: "none",
-            scrollTrigger: {
-              trigger: stack,
-              start: "top 40%",
-              end: "bottom 75%",
-              scrub: 0.4,
-            },
-          }
-        );
-      }
-
       ScrollTrigger.create({
         trigger: stack,
         start: "top 45%",
@@ -321,15 +302,6 @@ export function TimelineSection() {
                 </button>
               );
             })}
-          </div>
-
-          {/* Scrubbed Trajectory Progress Line */}
-          <div className="mt-2 h-[2px] w-full overflow-hidden rounded-full bg-white/12">
-            <div
-              ref={railFillRef}
-              className="h-full w-full origin-left bg-[#38d9f5]"
-              style={{ transform: "scaleX(0)" }}
-            />
           </div>
         </div>
 
