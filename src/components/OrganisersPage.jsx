@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { Suspense, lazy, useCallback, useEffect, useRef, useState } from "react";
 import { motion, useReducedMotion } from "framer-motion";
 import { ArrowUpRight, ArrowUp } from "lucide-react";
 import {
@@ -9,7 +9,10 @@ import {
 } from "@/config/moonhackConfig.js";
 import ProfileCard from "@/components/reactbits/ProfileCard.jsx";
 import LaserFlow from "@/components/reactbits/LaserFlow.jsx";
-import OrganiserDetailModal from "@/components/OrganiserDetailModal.jsx";
+
+const OrganiserDetailModal = lazy(
+  () => import("@/components/OrganiserDetailModal.jsx"),
+);
 
 const EDITORIAL_EASE = [0.22, 1, 0.36, 1];
 
@@ -47,7 +50,17 @@ function enrichOrganiser(person, group) {
 export default function OrganisersPage() {
   const shouldReduceMotion = useReducedMotion();
   const [selectedPerson, setSelectedPerson] = useState(null);
+  const [hasOpenedModal, setHasOpenedModal] = useState(false);
   const heroCardRef = useRef(null);
+
+  const openModal = useCallback((person) => {
+    setHasOpenedModal(true);
+    setSelectedPerson(person);
+  }, []);
+
+  const closeModal = useCallback(() => {
+    setSelectedPerson(null);
+  }, []);
   // Wait for IntroShutter curtains to begin parting on reload so LaserFlow's
   // beam-drop intro always plays visibly instead of hidden behind the shutter.
   const [laserReady, setLaserReady] = useState(() => {
@@ -83,14 +96,14 @@ export default function OrganisersPage() {
   return (
     <div className="min-h-screen bg-[#0b0e13] text-[#f2ede4]">
       {/* Compact LaserFlow Hero (fits cleanly in one view with Faculty Mentors peeking below) */}
-      <section className="relative flex min-h-[420px] items-end justify-center overflow-hidden bg-[#0b0e13] px-4 pb-8 pt-24 sm:min-h-[460px] sm:px-6 sm:pb-10 sm:pt-28 md:px-10 lg:min-h-[490px] lg:px-12">
+      <section className="relative flex min-h-[340px] items-end justify-center overflow-hidden bg-[#0b0e13] px-4 pb-6 pt-20 sm:min-h-[460px] sm:px-6 sm:pb-10 sm:pt-28 md:px-10 lg:min-h-[490px] lg:px-12">
         {/* Layer 0: Lunar horizon base texture fading via alpha mask (no opaque box cut) */}
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute inset-x-0 bottom-0 z-0 h-[190px] sm:h-[240px] lg:h-[280px]"
+          className="pointer-events-none absolute inset-x-0 bottom-0 z-0 h-[150px] sm:h-[240px] lg:h-[280px]"
         >
           <img
-            src="/assets/lunar-horizon.png"
+            src="/assets/lunar-horizon.webp"
             alt=""
             width={1080}
             height={368}
@@ -143,18 +156,18 @@ export default function OrganisersPage() {
 
         <div
           ref={heroCardRef}
-          className="relative z-10 mx-auto mt-14 flex w-full max-w-4xl flex-col items-center rounded-2xl border border-white/10 bg-[#0d1118]/92 px-6 py-8 text-center shadow-[0_24px_80px_rgba(0,0,0,0.55)] backdrop-blur-sm sm:mt-16 sm:px-10 sm:py-10 md:px-12 md:py-11"
+          className="relative z-10 mx-auto mt-6 flex w-full max-w-4xl flex-col items-center rounded-2xl border border-white/10 bg-[#0d1118]/92 px-5 py-6 text-center shadow-[0_24px_80px_rgba(0,0,0,0.55)] backdrop-blur-sm sm:mt-16 sm:px-10 sm:py-10 md:px-12 md:py-11"
         >
           <motion.div
             initial={shouldReduceMotion ? false : { opacity: 0, y: 18 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: shouldReduceMotion ? 0 : 0.5, ease: EDITORIAL_EASE }}
           >
-            <h1 className="font-display text-[clamp(2.35rem,6vw,4.5rem)] font-bold uppercase leading-[0.95] tracking-[-0.03em] text-[#f2ede4]">
+            <h1 className="font-display text-[clamp(2rem,6vw,4.5rem)] font-bold uppercase leading-[0.95] tracking-[-0.03em] text-[#f2ede4] sm:text-[clamp(2.35rem,6vw,4.5rem)]">
               Meet the <span className="text-[#f07c2e]">Organisers</span>
             </h1>
 
-            <p className="mx-auto mt-4 max-w-2xl font-body text-sm leading-relaxed text-[#b8c2cc] sm:text-base">
+            <p className="mx-auto mt-3 max-w-2xl font-body text-[13.5px] leading-relaxed text-[#b8c2cc] sm:mt-4 sm:text-base">
               The visionary faculty advisory and the energetic student core
               team behind {EVENT.host} powering {EVENT.name} at{" "}
               {EVENT.university}. Click any card to view their pass &amp;
@@ -163,7 +176,7 @@ export default function OrganisersPage() {
           </motion.div>
 
           <motion.div
-            className="mt-6 flex flex-wrap items-center justify-center gap-3 sm:mt-7 sm:gap-4"
+            className="mt-5 flex flex-wrap items-center justify-center gap-2.5 sm:mt-7 sm:gap-4"
             initial={shouldReduceMotion ? false : { opacity: 0, y: 14 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: shouldReduceMotion ? 0 : 0.45, delay: 0.08, ease: EDITORIAL_EASE }}
@@ -171,7 +184,7 @@ export default function OrganisersPage() {
             <button
               type="button"
               onClick={() => scrollToSection("faculty")}
-              className="focus-ring inline-flex min-h-[40px] items-center gap-2.5 rounded-full border border-white/15 bg-[#101318] px-5 py-2 font-mono text-[11px] uppercase tracking-[0.14em] text-[#f2ede4] transition-[color,border-color,transform] duration-150 ease-out hover:border-[#38d9f5] hover:text-[#38d9f5] active:scale-[0.97]"
+              className="focus-ring inline-flex min-h-[40px] items-center gap-2 rounded-full border border-white/15 bg-[#101318] px-4 py-2 font-mono text-[11px] uppercase tracking-[0.14em] text-[#f2ede4] transition-[color,border-color,transform] duration-150 ease-out active:scale-[0.97] sm:gap-2.5 sm:px-5 [@media(hover:hover)_and_(pointer:fine)]:hover:border-[#38d9f5] [@media(hover:hover)_and_(pointer:fine)]:hover:text-[#38d9f5]"
             >
               <span>Faculty Mentors</span>
               <span className="rounded-full bg-white/10 px-2 py-0.5 tabular-nums text-[#f2ede4]">
@@ -181,7 +194,7 @@ export default function OrganisersPage() {
             <button
               type="button"
               onClick={() => scrollToSection("executives")}
-              className="focus-ring inline-flex min-h-[40px] items-center gap-2.5 rounded-full border border-white/15 bg-[#101318] px-5 py-2 font-mono text-[11px] uppercase tracking-[0.14em] text-[#f2ede4] transition-[color,border-color,transform] duration-150 ease-out hover:border-[#f07c2e] hover:text-[#f07c2e] active:scale-[0.97]"
+              className="focus-ring inline-flex min-h-[40px] items-center gap-2 rounded-full border border-white/15 bg-[#101318] px-4 py-2 font-mono text-[11px] uppercase tracking-[0.14em] text-[#f2ede4] transition-[color,border-color,transform] duration-150 ease-out active:scale-[0.97] sm:gap-2.5 sm:px-5 [@media(hover:hover)_and_(pointer:fine)]:hover:border-[#f07c2e] [@media(hover:hover)_and_(pointer:fine)]:hover:text-[#f07c2e]"
             >
               <span>Core &amp; Members</span>
               <span className="rounded-full bg-white/10 px-2 py-0.5 tabular-nums text-[#f2ede4]">
@@ -196,23 +209,23 @@ export default function OrganisersPage() {
       <section
         id="faculty"
         aria-labelledby="faculty-heading"
-        className="scroll-mt-24 border-t border-white/10 bg-[#0b0e13] px-4 pt-10 pb-16 text-[#f2ede4] sm:px-6 sm:pt-12 sm:pb-20 md:px-10 lg:px-12 lg:pb-24"
+        className="scroll-mt-24 border-t border-white/10 bg-[#0b0e13] px-4 pt-7 pb-14 text-[#f2ede4] sm:px-6 sm:pt-12 sm:pb-20 md:px-10 lg:px-12 lg:pb-24"
       >
         <div className="mx-auto max-w-[1320px]">
-          <div className="mx-auto flex max-w-2xl flex-col items-center border-b border-white/10 pb-8 text-center">
+          <div className="mx-auto flex max-w-2xl flex-col items-center border-b border-white/10 pb-6 text-center sm:pb-8">
             <h2
               id="faculty-heading"
               className="font-display text-[clamp(2rem,4.5vw,3.5rem)] font-bold uppercase leading-[0.98] tracking-[-0.03em] text-[#f2ede4]"
             >
               Faculty Mentors
             </h2>
-            <p className="mt-4 font-body text-sm leading-relaxed text-[#b8c2cc] sm:text-base">
+            <p className="mt-3 font-body text-sm leading-relaxed text-[#b8c2cc] sm:mt-4 sm:text-base">
               Guiding the vision, academic standards, and student leadership of{" "}
               {EVENT.host} at {EVENT.university}.
             </p>
           </div>
 
-          <div className="mt-10 grid grid-cols-1 gap-7 sm:grid-cols-2 lg:mt-12 lg:grid-cols-4">
+          <div className="mt-8 grid grid-cols-2 gap-3 max-[339px]:grid-cols-1 sm:mt-10 sm:gap-6 lg:mt-12 lg:grid-cols-4">
             {faculty.map((mentor, idx) => (
               <motion.div
                 key={mentor.id}
@@ -234,7 +247,7 @@ export default function OrganisersPage() {
                   contactText={mentor.name ? "Know More" : ""}
                   contactIcon={<ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />}
                   avatarUrl={mentor.photo}
-                  onContactClick={mentor.name ? () => setSelectedPerson(mentor) : undefined}
+                  onContactClick={mentor.name ? () => openModal(mentor) : undefined}
                   showUserInfo={Boolean(mentor.name)}
                   theme="dark"
                   radius={14}
@@ -243,6 +256,7 @@ export default function OrganisersPage() {
                   tiltStrength={mentor.name ? 8 : 0}
                   parallax={mentor.name ? 5 : 0}
                   intro={Boolean(mentor.name)}
+                  eager={Boolean(mentor.name)}
                 />
               </motion.div>
             ))}
@@ -254,23 +268,23 @@ export default function OrganisersPage() {
       <section
         id="executives"
         aria-labelledby="executives-heading"
-        className="scroll-mt-24 border-t border-white/10 bg-[#0b0e13] px-4 py-16 text-[#f2ede4] sm:px-6 sm:py-20 md:px-10 lg:px-12 lg:py-24"
+        className="scroll-mt-24 border-t border-white/10 bg-[#0b0e13] px-4 pt-14 pb-28 text-[#f2ede4] sm:px-6 sm:pt-20 md:px-10 md:pb-20 lg:px-12 lg:py-24"
       >
         <div className="mx-auto max-w-[1320px]">
-          <div className="mx-auto flex max-w-2xl flex-col items-center border-b border-white/10 pb-8 text-center">
+          <div className="mx-auto flex max-w-2xl flex-col items-center border-b border-white/10 pb-6 text-center sm:pb-8">
             <h2
               id="executives-heading"
               className="font-display text-[clamp(2rem,4.5vw,3.5rem)] font-bold uppercase leading-[0.98] tracking-[-0.03em] text-[#f2ede4]"
             >
               Core &amp; Members
             </h2>
-            <p className="mt-4 font-body text-sm leading-relaxed text-[#b8c2cc] sm:text-base">
+            <p className="mt-3 font-body text-sm leading-relaxed text-[#b8c2cc] sm:mt-4 sm:text-base">
               Student leaders, department heads, and executives driving
               operations, design, tech, and outreach.
             </p>
           </div>
 
-          <div className="mt-10 grid grid-cols-1 gap-6 sm:grid-cols-2 lg:mt-12 lg:grid-cols-3 xl:grid-cols-4">
+          <div className="mt-8 grid grid-cols-2 gap-3 max-[339px]:grid-cols-1 sm:mt-10 sm:gap-6 lg:mt-12 lg:grid-cols-3 xl:grid-cols-4">
             {core.map((member, idx) => (
               <motion.div
                 key={member.id}
@@ -292,7 +306,7 @@ export default function OrganisersPage() {
                   contactText="Know More"
                   contactIcon={<ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />}
                   avatarUrl={member.photo}
-                  onContactClick={() => setSelectedPerson(member)}
+                  onContactClick={() => openModal(member)}
                   showUserInfo={true}
                   theme="dark"
                   radius={14}
@@ -321,7 +335,7 @@ export default function OrganisersPage() {
                 href={EVENT.registerUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="focus-ring inline-flex min-h-[44px] items-center gap-2 rounded-full bg-[#f07c2e] px-6 py-3 font-display text-sm font-bold uppercase tracking-[0.04em] text-[#101318] transition-[background-color,transform] duration-150 ease-out hover:bg-[#f2ede4] active:scale-[0.97]"
+                className="focus-ring inline-flex min-h-[44px] items-center gap-2 rounded-full bg-[#f07c2e] px-6 py-3 font-display text-sm font-bold uppercase tracking-[0.04em] text-[#101318] transition-[background-color,transform] duration-150 ease-out active:scale-[0.97] [@media(hover:hover)_and_(pointer:fine)]:hover:bg-[#f2ede4]"
               >
                 Register Team
                 <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
@@ -334,7 +348,7 @@ export default function OrganisersPage() {
                     behavior: shouldReduceMotion ? "auto" : "smooth",
                   })
                 }
-                className="focus-ring inline-flex min-h-[44px] items-center gap-2 rounded-full border border-white/20 px-5 py-3 font-mono text-[11px] uppercase tracking-[0.14em] text-[#f2ede4] transition-[color,border-color,transform] duration-150 ease-out hover:border-[#f2ede4] active:scale-[0.97]"
+                className="focus-ring inline-flex min-h-[44px] items-center gap-2 rounded-full border border-white/20 px-5 py-3 font-mono text-[11px] uppercase tracking-[0.14em] text-[#f2ede4] transition-[color,border-color,transform] duration-150 ease-out active:scale-[0.97] [@media(hover:hover)_and_(pointer:fine)]:hover:border-[#f2ede4]"
               >
                 Top
                 <ArrowUp className="h-3.5 w-3.5" aria-hidden="true" />
@@ -344,10 +358,14 @@ export default function OrganisersPage() {
         </div>
       </section>
 
-      <OrganiserDetailModal
-        person={selectedPerson}
-        onClose={() => setSelectedPerson(null)}
-      />
+      {hasOpenedModal && (
+        <Suspense fallback={null}>
+          <OrganiserDetailModal
+            person={selectedPerson}
+            onClose={closeModal}
+          />
+        </Suspense>
+      )}
     </div>
   );
 }

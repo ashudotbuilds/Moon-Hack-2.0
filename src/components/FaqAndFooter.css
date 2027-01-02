@@ -8,10 +8,12 @@
   user-select: none;
   -webkit-user-select: none;
   -webkit-user-drag: none;
+  -webkit-tap-highlight-color: transparent;
 }
 
 .tech-word-host {
   -webkit-user-drag: none;
+  -webkit-tap-highlight-color: transparent;
 }
 
 .tech-word.is-dragging {

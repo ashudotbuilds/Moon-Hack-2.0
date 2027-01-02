@@ -69,7 +69,7 @@ function TechIconLink({
       rel={external ? "noopener noreferrer" : undefined}
       draggable={false}
       onDragStart={(event) => event.preventDefault()}
-      className="tech-word-host group inline-flex rounded-xl focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#f07c2e]"
+      className="tech-word-host tactile-press group inline-flex rounded-xl focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#f07c2e]"
     >
       <TechDragBox
         className="h-12 w-12 items-center justify-center rounded-xl"
@@ -77,7 +77,7 @@ function TechIconLink({
       >
         <span
           aria-hidden="true"
-          className={`absolute inset-0 rounded-xl transition-shadow duration-200 group-hover:shadow-[0_6px_18px_-8px_rgba(16,19,24,0.35)] ${bgClass}`}
+          className={`absolute inset-0 rounded-xl transition-shadow duration-200 [@media(hover:hover)_and_(pointer:fine)]:group-hover:shadow-[0_6px_18px_-8px_rgba(16,19,24,0.35)] ${bgClass}`}
         />
         <Icon
           className={`relative h-5 w-5 ${iconClass}`}
@@ -113,7 +113,7 @@ export function FaqSection() {
     <section
       id="faq"
       aria-labelledby="faq-heading"
-      className="relative bg-[#0b0e13] px-4 py-16 sm:px-6 sm:py-20 lg:px-8 lg:py-24"
+      className="relative scroll-mt-20 bg-[#0b0e13] px-4 py-16 sm:px-6 sm:py-20 lg:px-8 lg:py-24"
     >
       <div className="mx-auto max-w-4xl">
         <div className="flex flex-col items-center text-center">
@@ -138,7 +138,7 @@ export function FaqSection() {
             you&apos;re looking for? Reach out at{" "}
             <a
               href={`mailto:${EVENT.contactEmail}`}
-              className="rounded-sm font-medium text-[#f2ede4] underline decoration-[#f07c2e] decoration-2 underline-offset-4 transition-colors duration-150 hover:text-[#f07c2e] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#f07c2e]"
+              className="rounded-sm break-words font-medium text-[#f2ede4] underline decoration-[#f07c2e] decoration-2 underline-offset-4 transition-colors duration-150 [@media(hover:hover)_and_(pointer:fine)]:hover:text-[#f07c2e] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#f07c2e]"
             >
               {EVENT.contactEmail}
             </a>
@@ -149,7 +149,7 @@ export function FaqSection() {
           <div
             role="tablist"
             aria-label="Filter frequently asked questions"
-            className="mt-8 flex flex-wrap items-center justify-center gap-1.5 rounded-2xl border border-white/12 bg-[#101318] p-1.5"
+            className="no-scrollbar mt-8 flex max-w-full flex-nowrap items-center justify-start gap-1.5 overflow-x-auto overscroll-x-contain rounded-2xl border border-white/12 bg-[#101318] p-1.5 pr-6 [mask-image:linear-gradient(to_right,#000_86%,transparent_100%)] sm:justify-center sm:pr-1.5 sm:[mask-image:none]"
           >
             {FAQ_CATEGORIES.map((cat) => {
               const isActive = category === cat.id;
@@ -163,10 +163,10 @@ export function FaqSection() {
                     setCategory(cat.id);
                     setOpenKey(null);
                   }}
-                  className={`focus-ring tactile-press relative rounded-xl px-3.5 py-1.5 font-mono text-[11px] font-bold uppercase tracking-[0.1em] transition-colors duration-150 ${
+                  className={`focus-ring tactile-press relative inline-flex min-h-[40px] shrink-0 items-center justify-center whitespace-nowrap rounded-xl px-3.5 py-2 font-mono text-[11px] font-bold uppercase tracking-[0.1em] transition-[color,transform] duration-150 ${
                     isActive
                       ? "text-[#101318]"
-                      : "text-[#b8c2cc] hover:text-[#f2ede4]"
+                      : "text-[#b8c2cc] [@media(hover:hover)_and_(pointer:fine)]:hover:text-[#f2ede4]"
                   }`}
                 >
                   {isActive && (
@@ -194,7 +194,6 @@ export function FaqSection() {
             const isOpen = openKey === item.q;
             const buttonId = `faq-trigger-${item.index}`;
             const panelId = `faq-panel-${item.index}`;
-            const num = String(item.index + 1).padStart(2, "0");
 
             return (
               <div
@@ -212,19 +211,10 @@ export function FaqSection() {
                     aria-expanded={isOpen}
                     aria-controls={panelId}
                     onClick={() => setOpenKey(isOpen ? null : item.q)}
-                    className="group flex w-full items-center justify-between gap-4 px-5 py-5 text-left transition-colors duration-150 hover:bg-[#e9e2d6] focus-visible:outline focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-[#f07c2e] sm:px-7 sm:py-5"
+                    className="tactile-press group flex min-h-[56px] w-full items-center justify-between gap-4 px-4 py-4 text-left transition-[background-color,color,transform] duration-150 [@media(hover:hover)_and_(pointer:fine)]:hover:bg-[#e9e2d6] focus-visible:outline focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-[#f07c2e] sm:px-7 sm:py-5"
                   >
-                    <span className="flex min-w-0 items-baseline gap-3.5">
-                      <span
-                        className={`shrink-0 font-mono text-[11px] font-bold tabular-nums tracking-[0.12em] transition-colors duration-150 ${
-                          isOpen ? "text-[#a94208]" : "text-[#49505a]"
-                        }`}
-                      >
-                        {num}
-                      </span>
-                      <span className="font-display text-base font-semibold leading-snug tracking-[-0.01em] text-[#101318] sm:text-lg">
-                        {item.q}
-                      </span>
+                    <span className="font-display text-base font-semibold leading-snug tracking-[-0.01em] text-[#101318] sm:text-lg">
+                      {item.q}
                     </span>
 
                     <span
@@ -232,7 +222,7 @@ export function FaqSection() {
                       className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-full transition-[transform,color] duration-200 ease-editorial ${
                         isOpen
                           ? "rotate-45 text-[#a94208]"
-                          : "rotate-0 text-[#49505a] group-hover:text-[#101318]"
+                          : "rotate-0 text-[#49505a] [@media(hover:hover)_and_(pointer:fine)]:group-hover:text-[#101318]"
                       }`}
                     >
                       <Plus className="h-5 w-5" strokeWidth={2.2} />
@@ -244,13 +234,13 @@ export function FaqSection() {
                   id={panelId}
                   role="region"
                   aria-labelledby={buttonId}
-                  className={`grid transition-[grid-template-rows] duration-250 ease-editorial ${
+                  className={`grid transition-[grid-template-rows] duration-[250ms] ease-editorial ${
                     isOpen ? "grid-rows-[1fr]" : "grid-rows-[0fr]"
                   }`}
                 >
                   <div className="overflow-hidden">
                     <div
-                      className={`border-t border-[#101318]/10 px-5 pb-5 pt-4 transition-opacity duration-200 sm:px-7 sm:pb-6 sm:pl-[3.65rem] ${
+                      className={`border-t border-[#101318]/10 px-4 pb-4 pt-3.5 transition-opacity duration-200 sm:px-7 sm:pb-6 sm:pt-4 ${
                         isOpen ? "opacity-100" : "opacity-0"
                       }`}
                     >
@@ -330,7 +320,7 @@ export function Footer() {
   ];
 
   return (
-    <footer className="bg-[#0b0e13] px-4 pb-6 pt-12 sm:px-8 sm:pb-10 sm:pt-16 lg:px-12">
+    <footer className="bg-[#0b0e13] px-4 pb-24 pt-12 sm:px-8 sm:pt-16 md:pb-10 lg:px-12">
       <motion.div
         initial={shouldReduceMotion ? false : { opacity: 0, y: 18 }}
         whileInView={{ opacity: 1, y: 0 }}
@@ -339,7 +329,7 @@ export function Footer() {
           duration: shouldReduceMotion ? 0 : 0.5,
           ease: EDITORIAL_EASE,
         }}
-        className="relative mx-auto max-w-[1320px] overflow-hidden rounded-[2.5rem] bg-[#f2ede4] px-6 py-16 text-center text-[#101318] sm:px-12 sm:py-20 md:py-24"
+        className="relative mx-auto max-w-[1320px] overflow-hidden rounded-[2rem] bg-[#f2ede4] px-4 py-12 text-center text-[#101318] sm:rounded-[2.5rem] sm:px-12 sm:py-20 md:py-24"
       >
         {/* Interactive ShapeGrid Background (glow=0 avoids shadowBlur cost per frame) */}
         <div
@@ -367,7 +357,7 @@ export function Footer() {
           {/* Oversized Interactive Brand Lockup */}
           <div className="flex justify-center">
             <span className="sr-only">MoonHack 2.0</span>
-            <div className="h-[clamp(7rem,18vw,13.5rem)] w-full max-w-[1040px]">
+            <div className="h-[clamp(4.25rem,18vw,13.5rem)] w-full max-w-[1040px]">
               <TechText
                 key={resetCount}
                 text="MOONHACK 2.0"
@@ -404,7 +394,7 @@ export function Footer() {
                     href={link.href}
                     draggable={false}
                     onDragStart={(event) => event.preventDefault()}
-                    className="tech-word-host inline-flex items-center rounded-sm py-1.5 font-display text-base font-semibold uppercase tracking-[0.08em] text-[#101318] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#f07c2e]"
+                    className="tech-word-host tactile-press inline-flex min-h-[40px] items-center rounded-sm py-1.5 font-display text-base font-semibold uppercase tracking-[0.08em] text-[#101318] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#f07c2e] sm:min-h-0"
                   >
                     <TechDragBox>{link.label}</TechDragBox>
                   </a>
@@ -450,6 +440,8 @@ export function Footer() {
               <img
                 src="/assets/logos/medicaps-university.png"
                 alt="Medicaps University"
+                width={372}
+                height={95}
                 loading="lazy"
                 decoding="async"
                 draggable={false}
@@ -462,8 +454,10 @@ export function Footer() {
               frameClassName="-inset-x-2 -inset-y-1.5"
             >
               <img
-                src="/assets/logos/moonstone-3.png"
+                src="/assets/logos/moonstone-3.webp"
                 alt="Moonstone 2027"
+                width={1594}
+                height={277}
                 loading="lazy"
                 decoding="async"
                 draggable={false}
@@ -478,6 +472,8 @@ export function Footer() {
               <img
                 src="/assets/logos/techno-clubs.png"
                 alt="Techno Clubs, Medicaps University"
+                width={118}
+                height={142}
                 loading="lazy"
                 decoding="async"
                 draggable={false}
@@ -514,9 +510,9 @@ export function Footer() {
                 rel="noopener noreferrer"
                 draggable={false}
                 onDragStart={(event) => event.preventDefault()}
-                className="tech-word-host group inline-flex items-center rounded-sm text-[13px] font-medium text-[#101318] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#f07c2e]"
+                className="tech-word-host tactile-press group inline-flex items-center rounded-sm text-[13px] font-medium text-[#101318] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#f07c2e]"
               >
-                <TechDragBox className="font-body text-[13px] font-medium tracking-[0.01em] underline decoration-[#f07c2e]/60 underline-offset-4 transition-colors duration-200 group-hover:text-[#a94208] group-hover:decoration-[#a94208]">
+                <TechDragBox className="font-body text-[13px] font-medium tracking-[0.01em] underline decoration-[#f07c2e]/60 underline-offset-4 transition-colors duration-200 [@media(hover:hover)_and_(pointer:fine)]:group-hover:text-[#a94208] [@media(hover:hover)_and_(pointer:fine)]:group-hover:decoration-[#a94208]">
                   Made by Ashutosh Singh
                 </TechDragBox>
               </a>
@@ -524,16 +520,16 @@ export function Footer() {
                 className="rounded-full border border-[#101318]/15 bg-[#101318]/[0.035] px-2.5 py-1 font-mono text-[11px] font-medium uppercase tracking-[0.14em] text-[#49505a]"
                 frameClassName="-inset-0.5"
               >
-                V5.2.3
+                V6.0.3
               </TechDragBox>
               <button
                 type="button"
                 onClick={handleResetLayout}
                 title="Drag any footer item freely — click to reset positions"
-                className={`focus-ring tactile-press inline-flex items-center gap-1.5 rounded-full border px-3 py-1 font-mono text-xs font-semibold uppercase tracking-[0.1em] transition-colors duration-150 ${
+                className={`focus-ring tactile-press inline-flex min-h-[36px] items-center gap-1.5 rounded-full border px-3 py-1 font-mono text-xs font-semibold uppercase tracking-[0.1em] transition-[background-color,border-color,color,transform] duration-150 sm:min-h-0 ${
                   hasMoved
-                    ? "border-[#101318] bg-[#101318] text-[#f2ede4] hover:bg-[#f07c2e] hover:border-[#f07c2e] hover:text-[#101318]"
-                    : "border-[#101318]/20 bg-[#f2ede4] text-[#49505a] hover:border-[#101318] hover:text-[#101318]"
+                    ? "border-[#101318] bg-[#101318] text-[#f2ede4] [@media(hover:hover)_and_(pointer:fine)]:hover:border-[#f07c2e] [@media(hover:hover)_and_(pointer:fine)]:hover:bg-[#f07c2e] [@media(hover:hover)_and_(pointer:fine)]:hover:text-[#101318]"
+                    : "border-[#101318]/20 bg-[#f2ede4] text-[#49505a] [@media(hover:hover)_and_(pointer:fine)]:hover:border-[#101318] [@media(hover:hover)_and_(pointer:fine)]:hover:text-[#101318]"
                 }`}
               >
                 <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />

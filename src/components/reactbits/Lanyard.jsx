@@ -722,6 +722,7 @@ const Lanyard = ({
   breeze = 0.5,
   interactive = true,
   intro = true,
+  observeVisibility = true,
   className = '',
   style
 }) => {
@@ -749,7 +750,8 @@ const Lanyard = ({
     elasticity,
     breeze,
     interactive,
-    intro
+    intro,
+    observeVisibility
   };
 
   useEffect(() => {
@@ -789,10 +791,14 @@ const Lanyard = ({
     const imageCache = new Map();
     const images = { front: null, back: null, strap: null };
     const frontCanvas = document.createElement('canvas');
+    frontCanvas.width = FACE_WIDTH;
+    frontCanvas.height = Math.round((FACE_WIDTH * 2.25) / 1.6);
     const backCanvas = document.createElement('canvas');
+    backCanvas.width = FACE_WIDTH;
+    backCanvas.height = Math.round((FACE_WIDTH * 2.25) / 1.6);
     const strapCanvas = document.createElement('canvas');
-    const frontTexture = makeCanvasTexture(frontCanvas, anisotropy);
-    const backTexture = makeCanvasTexture(backCanvas, anisotropy);
+    let frontTexture = makeCanvasTexture(frontCanvas, anisotropy);
+    let backTexture = makeCanvasTexture(backCanvas, anisotropy);
     const strapTexture = makeCanvasTexture(strapCanvas, anisotropy);
     strapTexture.wrapS = THREE.ClampToEdgeWrapping;
     strapTexture.wrapT = THREE.RepeatWrapping;
@@ -894,6 +900,12 @@ const Lanyard = ({
         backCanvas.height = height;
         frontTexture.dispose();
         backTexture.dispose();
+        frontTexture = makeCanvasTexture(frontCanvas, anisotropy);
+        backTexture = makeCanvasTexture(backCanvas, anisotropy);
+        frontMaterial.map = frontTexture;
+        backMaterial.map = backTexture;
+        frontMaterial.needsUpdate = true;
+        backMaterial.needsUpdate = true;
       }
       paintFace(frontCanvas, images.front, color, s.imageFit);
       paintFace(backCanvas, images.back || images.front, color, s.imageFit);
@@ -1192,6 +1204,7 @@ const Lanyard = ({
       toPointer(event);
       const hit = pickCard();
       if (!hit) return;
+      visible = true;
       sim.grab = {
         local: hit.point.clone().sub(sim.body.position).applyQuaternion(sim.body.quaternion.clone().invert()),
         rotation: sim.body.quaternion.clone(),
@@ -1255,6 +1268,11 @@ const Lanyard = ({
     const resizeObserver = new ResizeObserver(resize);
     resizeObserver.observe(container);
     const intersectionObserver = new IntersectionObserver(([entry]) => {
+      if (!settingsRef.current.observeVisibility) {
+        visible = true;
+        start();
+        return;
+      }
       visible = entry.isIntersecting;
       if (visible) start();
     });
