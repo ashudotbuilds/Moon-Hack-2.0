@@ -22,6 +22,11 @@
 
 .profile-card--interactive {
   cursor: pointer;
+  transition: transform 140ms cubic-bezier(0.23, 1, 0.32, 1);
+}
+
+.profile-card--interactive:active {
+  transform: scale(0.97);
 }
 
 .profile-card--interactive:focus-visible {
@@ -52,6 +57,10 @@
   box-shadow: var(--pc-tile-shadow);
   overflow: hidden;
   isolation: isolate;
+}
+
+.profile-card__tile--has-photo {
+  background: var(--pc-photo-bg, #162231);
 }
 
 .profile-card__sheen,
@@ -182,10 +191,16 @@
   height: calc(100% + var(--pc-parallax) * 2);
   object-fit: cover;
   object-position: center top;
+  opacity: 0;
   transform: translate3d(var(--pc-shift-x), var(--pc-shift-y), 0);
+  transition: opacity 220ms cubic-bezier(0.23, 1, 0.32, 1);
   pointer-events: none;
   user-select: none;
   -webkit-user-select: none;
+}
+
+.profile-card__photo.is-loaded {
+  opacity: 1;
 }
 
 .profile-card__placeholder {
@@ -403,5 +418,75 @@
 
   .profile-card__contact:hover:active {
     filter: var(--pc-press);
+  }
+}
+
+@media (max-width: 639px) {
+  .profile-card__body {
+    gap: 6px;
+    padding: 6px;
+    border-radius: calc(var(--pc-radius) + 6px);
+  }
+
+  .profile-card__info {
+    left: 10px;
+    right: 10px;
+    bottom: 10px;
+  }
+
+  .profile-card__name {
+    font-size: 13.5px;
+    line-height: 1.18;
+  }
+
+  .profile-card__title {
+    font-size: 11px;
+    letter-spacing: 0.06em;
+    line-height: 1.25;
+  }
+
+  .profile-card__footer {
+    gap: 6px;
+    padding: 2px 4px 2px 6px;
+  }
+
+  .profile-card__meta {
+    overflow: hidden;
+  }
+
+  .profile-card__handle {
+    display: none;
+  }
+
+  .profile-card__status {
+    font-size: 11px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .profile-card__contact {
+    justify-content: center;
+    height: 30px;
+    min-height: 30px;
+    padding: 0 9px;
+    font-size: 11px;
+    gap: 4px;
+  }
+}
+
+@media (max-width: 479px) {
+  .profile-card__contact {
+    min-width: 30px;
+    padding: 0;
+  }
+
+  .profile-card__contact-label {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .profile-card__photo {
+    transition: none;
   }
 }

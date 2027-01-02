@@ -9,7 +9,8 @@ const EASE_CURTAIN = [0.76, 0, 0.24, 1];
 const MOONSTONE_NEON_COLORS = ["#93c5fd", "#2563eb"];
 
 /**
- * Refined, GPU-only split-curtain preloader for MoonHack 2.0 (~1.55s hold).
+ * Refined, GPU-only split-curtain preloader for MoonHack 2.0.
+ * Holds until the full "MOONSTONE 2.0" NeonText finishes igniting (~3.45s) plus a brief showcase beat.
  * Supports instant Skip and respects prefers-reduced-motion.
  * Features React Bits MagicRings + WebGL2 NeonText displaying "MOONSTONE 2.0".
  */
@@ -51,11 +52,11 @@ export function IntroShutter() {
     }
 
     window.__moonhackShutterDone = false;
-    const t1 = window.setTimeout(() => setPhase(1), 1350);
+    const t1 = window.setTimeout(() => setPhase(1), 3450);
     const t2 = window.setTimeout(() => {
       openShutter();
-    }, 1550);
-    const t3 = window.setTimeout(() => setPhase(3), 2500);
+    }, 3700);
+    const t3 = window.setTimeout(() => setPhase(3), 4650);
     timersRef.current = [t1, t2, t3];
 
     return clearTimers;
@@ -212,19 +213,9 @@ export function IntroShutter() {
             className="h-full w-full origin-left bg-[#60a5fa] will-change-transform"
             initial={{ scaleX: 0 }}
             animate={{ scaleX: 1 }}
-            transition={{ duration: 1.3, ease: EASE_EDITORIAL }}
+            transition={{ duration: 3.4, ease: EASE_EDITORIAL }}
           />
         </div>
-
-        {/* Quiet editorial caption */}
-        <motion.p
-          className="pointer-events-none relative z-10 mt-4 font-mono text-[11px] uppercase tracking-[0.26em] text-[#f2ede4]/60"
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 1 }}
-          transition={{ duration: 0.45, delay: 0.2, ease: EASE_EDITORIAL }}
-        >
-          MoonHack 2.0 &middot; Medicaps University, Indore
-        </motion.p>
       </motion.div>
 
       {/* Tactile Skip pill in bottom safe area */}

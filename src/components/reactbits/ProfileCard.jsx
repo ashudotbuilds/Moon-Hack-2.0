@@ -1,6 +1,6 @@
 'use client';
 
-import { memo, useEffect, useRef } from 'react';
+import { memo, useEffect, useRef, useState } from 'react';
 import { HugeiconsIcon } from '@hugeicons/react';
 import { Mail01Icon } from '@hugeicons/core-free-icons';
 
@@ -13,6 +13,7 @@ const THEMES = {
     '--pc-frame-highlight': 'rgba(255, 255, 255, 0.07)',
     '--pc-frame-shadow': '0 22px 44px -20px rgba(0, 0, 0, 0.8), 0 6px 16px -8px rgba(0, 0, 0, 0.5)',
     '--pc-tile': 'linear-gradient(180deg, #3a3644 0%, #27242f 100%)',
+    '--pc-photo-bg': '#162231',
     '--pc-tile-edge': 'rgba(255, 255, 255, 0.07)',
     '--pc-tile-highlight': 'rgba(255, 255, 255, 0.12)',
     '--pc-tile-shadow': '0 4px 10px -4px rgba(0, 0, 0, 0.7)',
@@ -28,6 +29,7 @@ const THEMES = {
     '--pc-frame-highlight': 'rgba(255, 255, 255, 0.95)',
     '--pc-frame-shadow': '0 22px 44px -22px rgba(24, 24, 27, 0.3), 0 6px 16px -10px rgba(24, 24, 27, 0.16)',
     '--pc-tile': 'linear-gradient(180deg, #ffffff 0%, #f6f6f8 100%)',
+    '--pc-photo-bg': '#e4e4e7',
     '--pc-tile-edge': 'rgba(24, 24, 27, 0.08)',
     '--pc-tile-highlight': 'rgba(255, 255, 255, 1)',
     '--pc-tile-shadow': '0 4px 10px -5px rgba(24, 24, 27, 0.25)',
@@ -100,13 +102,29 @@ const ProfileCard = ({
   enableMobileTilt = false,
   mobileTiltSensitivity = 5,
   intro = true,
+  eager = false,
   className = ''
 }) => {
   const rootRef = useRef(null);
+  const imgRef = useRef(null);
   const engineRef = useRef(null);
+  const [imgLoaded, setImgLoaded] = useState(false);
   const settings = { enableTilt, tiltStrength, parallax, mobileTiltSensitivity, intro };
   const settingsRef = useRef(settings);
   settingsRef.current = settings;
+
+  useEffect(() => {
+    if (!avatarUrl) {
+      setImgLoaded(false);
+      return;
+    }
+    const el = imgRef.current;
+    if (el && el.complete && el.naturalWidth > 0) {
+      setImgLoaded(true);
+    } else {
+      setImgLoaded(false);
+    }
+  }, [avatarUrl]);
 
   useEffect(() => {
     const root = rootRef.current;
@@ -338,7 +356,7 @@ const ProfileCard = ({
       }}
     >
       <div className="profile-card__body">
-        <div className="profile-card__tile">
+        <div className={`profile-card__tile${avatarUrl ? ' profile-card__tile--has-photo' : ''}`}>
           <span className="profile-card__sheen" />
           <span className="profile-card__holo">
             <span className="profile-card__holo-glow" />
@@ -346,15 +364,21 @@ const ProfileCard = ({
           </span>
           {avatarUrl ? (
             <img
-              className="profile-card__photo"
+              ref={imgRef}
+              className={`profile-card__photo${imgLoaded ? ' is-loaded' : ''}`}
               src={avatarUrl}
               alt={
                 name
                   ? `Portrait of ${name}${title ? `, ${title}` : ''}`
                   : 'Organiser portrait'
               }
-              loading="lazy"
+              width={400}
+              height={500}
+              loading={eager ? 'eager' : 'lazy'}
+              decoding="async"
               draggable={false}
+              onLoad={() => setImgLoaded(true)}
+              onError={() => setImgLoaded(false)}
             />
           ) : (
             <div
@@ -417,7 +441,7 @@ const ProfileCard = ({
                 ) : (
                   <HugeiconsIcon icon={Mail01Icon} size={16} strokeWidth={1.8} />
                 )}
-                {contactText}
+                <span className="profile-card__contact-label">{contactText}</span>
               </button>
             )}
           </div>
