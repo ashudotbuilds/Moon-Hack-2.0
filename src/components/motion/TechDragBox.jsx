@@ -1,4 +1,5 @@
-import { useRef, useState } from "react";
+import { useEffect, useRef } from "react";
+import { gsap } from "gsap";
 
 const CORNERS = [
   { left: -2, top: -2 },
@@ -16,9 +17,9 @@ const SPECKS = [
 ];
 
 /**
- * Wraps a whole word/element with a hover-only Tech measurement frame.
- * Nothing animates until hovered/focused; the frame then appears around the
- * entire element and the element can be dragged around as one unit.
+ * Free-form draggable Tech measurement wrapper (zero React re-renders via GSAP).
+ * Elements stay wherever visitors drop them, and glide smoothly back to (0, 0)
+ * whenever the footer's "Reset Layout" event (`moonhack:footer-reset`) fires.
  */
 export default function TechDragBox({
   children,
@@ -27,16 +28,32 @@ export default function TechDragBox({
   accentColor = "#f07c2e",
   dragEnabled = true,
 }) {
-  const [offset, setOffset] = useState({ x: 0, y: 0 });
-  const [dragging, setDragging] = useState(false);
-  const offsetRef = useRef(offset);
+  const elRef = useRef(null);
+  const posRef = useRef({ x: 0, y: 0 });
   const dragRef = useRef(null);
   const justDraggedRef = useRef(false);
 
-  const updateOffset = (next) => {
-    offsetRef.current = next;
-    setOffset(next);
-  };
+  useEffect(() => {
+    const onReset = () => {
+      posRef.current = { x: 0, y: 0 };
+      const el = elRef.current;
+      if (!el) return;
+      const reduce = window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
+      gsap.to(el, {
+        x: 0,
+        y: 0,
+        duration: reduce ? 0 : 0.55,
+        ease: "power3.out",
+        overwrite: true,
+      });
+    };
+
+    window.addEventListener("moonhack:footer-reset", onReset);
+    return () => {
+      window.removeEventListener("moonhack:footer-reset", onReset);
+      if (elRef.current) gsap.killTweensOf(elRef.current);
+    };
+  }, []);
 
   const handlePointerDown = (event) => {
     if (!dragEnabled) return;
@@ -47,14 +64,14 @@ export default function TechDragBox({
       id: event.pointerId,
       startX: event.clientX,
       startY: event.clientY,
-      originX: offsetRef.current.x,
-      originY: offsetRef.current.y,
+      originX: posRef.current.x,
+      originY: posRef.current.y,
       moved: false,
     };
     try {
       event.currentTarget.setPointerCapture(event.pointerId);
     } catch {
-      /* pointer capture is best-effort */
+      /* best effort */
     }
   };
 
@@ -65,11 +82,17 @@ export default function TechDragBox({
     const dy = event.clientY - drag.startY;
     if (!drag.moved && Math.hypot(dx, dy) > 4) {
       drag.moved = true;
-      setDragging(true);
+      elRef.current?.classList.add("is-dragging");
+      window.dispatchEvent(new Event("moonhack:footer-moved"));
     }
     if (!drag.moved) return;
     event.preventDefault();
-    updateOffset({ x: drag.originX + dx, y: drag.originY + dy });
+    const nextX = drag.originX + dx;
+    const nextY = drag.originY + dy;
+    posRef.current = { x: nextX, y: nextY };
+    if (elRef.current) {
+      gsap.set(elRef.current, { x: nextX, y: nextY });
+    }
   };
 
   const handlePointerEnd = (event) => {
@@ -77,29 +100,26 @@ export default function TechDragBox({
     if (!drag || drag.id !== event.pointerId) return;
     if (drag.moved) justDraggedRef.current = true;
     dragRef.current = null;
-    setDragging(false);
+    elRef.current?.classList.remove("is-dragging");
     try {
       event.currentTarget.releasePointerCapture(event.pointerId);
     } catch {
-      /* pointer capture is best-effort */
+      /* best effort */
     }
   };
 
   const handleClickCapture = (event) => {
     if (!justDraggedRef.current) return;
+    justDraggedRef.current = false;
     event.preventDefault();
     event.stopPropagation();
   };
 
   return (
     <span
-      className={`tech-word inline-flex select-none touch-pan-y ${
-        dragging ? "is-dragging" : ""
-      } ${className}`.trim()}
-      style={{
-        "--tech-word-accent": accentColor,
-        transform: `translate3d(${offset.x}px, ${offset.y}px, 0)`,
-      }}
+      ref={elRef}
+      className={`tech-word inline-flex select-none touch-pan-y ${className}`.trim()}
+      style={{ "--tech-word-accent": accentColor }}
       draggable={false}
       onPointerDown={handlePointerDown}
       onPointerMove={handlePointerMove}

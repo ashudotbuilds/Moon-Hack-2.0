@@ -2,7 +2,11 @@
  * MoonHack 2.0 — Track 02: Web & Cloud Systems Emblem.
  * Cloud silhouette with web globe wireframe over stacked server racks and endpoint nodes.
  */
-export function CraterEmblem({ className = "w-full h-full" }) {
+export function CraterEmblem({
+  className = "w-full h-full",
+  showBadge = true,
+  badgeText = "02",
+}) {
   return (
     <svg
       xmlns="http://www.w3.org/2000/svg"
@@ -40,19 +44,23 @@ export function CraterEmblem({ className = "w-full h-full" }) {
       <circle cx="74" cy="198" r="3.5" fill="#f2ede4" />
       <circle cx="166" cy="198" r="3.5" fill="#f2ede4" />
 
-      <rect x="188" y="188" width="32" height="30" rx="5" fill="#f07c2e" />
-      <rect x="191" y="191" width="26" height="24" rx="3" stroke="#101318" strokeWidth="1.5" />
-      <text
-        x="204"
-        y="208"
-        textAnchor="middle"
-        fill="#101318"
-        fontSize="14"
-        fontWeight="700"
-        fontFamily="'JetBrains Mono', monospace"
-      >
-        02
-      </text>
+      {showBadge && (
+        <g>
+          <rect x="188" y="188" width="32" height="30" rx="5" fill="#f07c2e" />
+          <rect x="191" y="191" width="26" height="24" rx="3" stroke="#101318" strokeWidth="1.5" />
+          <text
+            x="204"
+            y="208"
+            textAnchor="middle"
+            fill="#101318"
+            fontSize="14"
+            fontWeight="700"
+            fontFamily="'JetBrains Mono', monospace"
+          >
+            {badgeText}
+          </text>
+        </g>
+      )}
     </svg>
   );
 }

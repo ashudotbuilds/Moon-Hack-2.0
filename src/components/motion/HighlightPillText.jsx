@@ -138,18 +138,11 @@ function getRevealWindow(index, total) {
 function AnimatedWord({ token, total, progress }) {
   const { start, mid, end } = getRevealWindow(token.index, total);
 
-  const capsuleOpacity = useTransform(progress, [start, mid, end], [1, 0.35, 0]);
-  const capsuleScale = useTransform(progress, [start, end], [1, 0.92]);
-  const wordOpacity = useTransform(progress, [start, mid, end], [0, 0.45, 1]);
-  const wordY = useTransform(progress, [start, end], [3, 0]);
+  const wordOpacity = useTransform(progress, [start, mid, end], [0.58, 0.8, 1]);
+  const wordY = useTransform(progress, [start, end], [2, 0]);
 
   return (
-    <span className="relative inline-block align-baseline mx-[0.06em] leading-[1.2]">
-      <motion.span
-        aria-hidden="true"
-        style={{ opacity: capsuleOpacity, scale: capsuleScale }}
-        className="pointer-events-none absolute -inset-x-[0.09em] -inset-y-[0.02em] rounded-full bg-[#2a2e36]"
-      />
+    <span className="relative inline-block align-baseline mx-[0.04em] leading-[1.25]">
       <motion.span
         style={{ opacity: wordOpacity, y: wordY }}
         className="relative inline-block"
@@ -161,44 +154,67 @@ function AnimatedWord({ token, total, progress }) {
 }
 
 function AnimatedPill({ token, total, progress }) {
-  const { start, mid, pillStart, pillPeak, end } = getRevealWindow(
-    token.index,
-    total
-  );
+  const { start, mid, end } = getRevealWindow(token.index, total);
 
-  const capsuleOpacity = useTransform(progress, [start, mid], [1, 0]);
-  const capsuleScale = useTransform(progress, [start, mid], [1, 0.94]);
-  const pillOpacity = useTransform(progress, [pillStart, end], [0, 1]);
-  const pillScale = useTransform(
+  const sweepClip = useTransform(
     progress,
-    [start, pillPeak, end],
-    [0.92, 1.05, 1]
+    [start, mid, end],
+    ["inset(0 100% 0 0 round 9999px)", "inset(0 35% 0 0 round 9999px)", "inset(0 0% 0 0 round 9999px)"]
   );
-  const textOpacity = useTransform(progress, [pillStart, end], [0, 1]);
+  const pillScale = useTransform(progress, [start, mid, end], [0.98, 1.02, 1]);
 
   return (
     <motion.span
       style={{ scale: pillScale }}
-      className="relative inline-block align-baseline mx-[0.08em] px-[0.56em] py-[0.12em] font-semibold leading-[1.18] tracking-[-0.01em] max-w-full"
+      className="relative inline-block align-baseline mx-[0.03em] px-[0.38em] py-[0.06em] font-semibold leading-[1.18] tracking-[-0.01em] max-w-full sm:mx-[0.06em] sm:px-[0.46em] sm:py-[0.08em]"
     >
+      {/* Always-legible cream text before highlighter sweep */}
+      <span className="relative z-0 inline-block text-[#f2ede4]">
+        {token.text}
+      </span>
+
+      {/* Solid highlighter pill sweeping left-to-right with dark ink */}
       <motion.span
         aria-hidden="true"
-        style={{ opacity: capsuleOpacity, scale: capsuleScale }}
-        className="pointer-events-none absolute inset-0 rounded-full bg-[#2a2e36]"
-      />
-      <motion.span
-        aria-hidden="true"
-        style={{ opacity: pillOpacity, backgroundColor: token.palette.bg }}
-        className="pointer-events-none absolute inset-0 rounded-full"
-      />
-      <motion.span
-        style={{ opacity: textOpacity, color: token.palette.ink }}
-        className="relative z-10 inline-block"
+        style={{
+          clipPath: sweepClip,
+          backgroundColor: token.palette.bg,
+          color: token.palette.ink,
+        }}
+        className="pointer-events-none absolute inset-0 z-10 inline-flex items-center justify-center rounded-full px-[0.38em] py-[0.06em] sm:px-[0.46em] sm:py-[0.08em]"
       >
         {token.text}
       </motion.span>
     </motion.span>
   );
+}
+
+function groupNoBreak(items) {
+  const groups = [];
+  for (const item of items) {
+    if (item.type === "br") {
+      groups.push({ type: "br", key: item.key });
+      continue;
+    }
+    const isAttachedPunctuation =
+      !item.spaceBefore &&
+      !item.palette &&
+      /^[,.;:!?]+$/.test(item.text) &&
+      groups.length > 0 &&
+      groups[groups.length - 1].type === "group";
+
+    if (isAttachedPunctuation) {
+      groups[groups.length - 1].tokens.push(item);
+    } else {
+      groups.push({
+        type: "group",
+        key: `grp-${item.index}`,
+        spaceBefore: item.spaceBefore,
+        tokens: [item],
+      });
+    }
+  }
+  return groups;
 }
 
 function StaticParagraphs({ paragraphs, className }) {
@@ -207,31 +223,39 @@ function StaticParagraphs({ paragraphs, className }) {
       {paragraphs.map((items, pIndex) => (
         <p
           key={`p-${pIndex}`}
-          className={`leading-[1.95] ${pIndex > 0 ? "mt-[1.15em]" : ""}`}
+          className={`leading-[1.78] sm:leading-[1.95] ${pIndex > 0 ? "mt-[1.15em]" : ""}`}
         >
-          {items.map((item) => {
-            if (item.type === "br") {
-              return <br key={item.key} />;
+          {groupNoBreak(items).map((entry) => {
+            if (entry.type === "br") {
+              return <br key={entry.key} />;
             }
 
             return (
-              <Fragment key={`tok-${item.index}`}>
-                {item.spaceBefore ? " " : null}
-                {item.palette ? (
-                  <span
-                    style={{
-                      backgroundColor: item.palette.bg,
-                      color: item.palette.ink,
-                    }}
-                    className="inline-block align-baseline mx-[0.08em] px-[0.56em] py-[0.12em] rounded-full font-semibold leading-[1.18] tracking-[-0.01em] max-w-full"
-                  >
-                    {item.text}
-                  </span>
-                ) : (
-                  <span className="inline-block align-baseline mx-[0.06em] leading-[1.2]">
-                    {item.text}
-                  </span>
-                )}
+              <Fragment key={entry.key}>
+                {entry.spaceBefore ? " " : null}
+                <span className="inline whitespace-nowrap">
+                  {entry.tokens.map((item) =>
+                    item.palette ? (
+                      <span
+                        key={`tok-${item.index}`}
+                        style={{
+                          backgroundColor: item.palette.bg,
+                          color: item.palette.ink,
+                        }}
+                        className="inline-block align-baseline mx-[0.04em] px-[0.4em] py-[0.08em] rounded-full font-semibold leading-[1.18] tracking-[-0.01em] max-w-full sm:mx-[0.08em] sm:px-[0.56em] sm:py-[0.12em]"
+                      >
+                        {item.text}
+                      </span>
+                    ) : (
+                      <span
+                        key={`tok-${item.index}`}
+                        className="inline-block align-baseline mx-[0.06em] leading-[1.2]"
+                      >
+                        {item.text}
+                      </span>
+                    )
+                  )}
+                </span>
               </Fragment>
             );
           })}
@@ -254,29 +278,35 @@ function ScrollRevealParagraphs({ paragraphs, totalTokens, className }) {
       {paragraphs.map((items, pIndex) => (
         <p
           key={`p-${pIndex}`}
-          className={`leading-[1.95] ${pIndex > 0 ? "mt-[1.15em]" : ""}`}
+          className={`leading-[1.78] sm:leading-[1.95] ${pIndex > 0 ? "mt-[1.15em]" : ""}`}
         >
-          {items.map((item) => {
-            if (item.type === "br") {
-              return <br key={item.key} />;
+          {groupNoBreak(items).map((entry) => {
+            if (entry.type === "br") {
+              return <br key={entry.key} />;
             }
 
             return (
-              <Fragment key={`tok-${item.index}`}>
-                {item.spaceBefore ? " " : null}
-                {item.palette ? (
-                  <AnimatedPill
-                    token={item}
-                    total={totalTokens}
-                    progress={smoothProgress}
-                  />
-                ) : (
-                  <AnimatedWord
-                    token={item}
-                    total={totalTokens}
-                    progress={smoothProgress}
-                  />
-                )}
+              <Fragment key={entry.key}>
+                {entry.spaceBefore ? " " : null}
+                <span className="inline whitespace-nowrap">
+                  {entry.tokens.map((item) =>
+                    item.palette ? (
+                      <AnimatedPill
+                        key={`tok-${item.index}`}
+                        token={item}
+                        total={totalTokens}
+                        progress={smoothProgress}
+                      />
+                    ) : (
+                      <AnimatedWord
+                        key={`tok-${item.index}`}
+                        token={item}
+                        total={totalTokens}
+                        progress={smoothProgress}
+                      />
+                    )
+                  )}
+                </span>
               </Fragment>
             );
           })}

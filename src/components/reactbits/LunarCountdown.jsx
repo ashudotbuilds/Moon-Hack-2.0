@@ -49,27 +49,29 @@ function DigitReel({ digit, reduceMotion }) {
 
 const THEMES = {
   light: {
-    tile: "border-[#101318]/15 bg-[#101318]/[0.04]",
+    tile: "border-0 bg-transparent",
     digit: "text-[#101318]",
-    accent: "text-[#f07c2e]",
+    accent: "text-[#a94208]",
     label: "text-[#49505a]",
-    expired: "text-[#f07c2e]",
+    expired: "text-[#a94208]",
   },
   dark: {
     tile: "border-[#f2ede4]/12 bg-[#151b24]",
     digit: "text-[#f2ede4]",
     accent: "text-[#f07c2e]",
-    label: "text-[#b8c2cc]",
+    label: "text-[#d2d9e1]",
     expired: "text-[#f07c2e]",
   },
 };
 
-function CountdownTile({ value, label, minDigits = 2, accent = false, theme, reduceMotion }) {
+function CountdownTile({ value, label, minDigits = 2, accent = false, variant = "light", theme, reduceMotion }) {
   const digits = String(value).padStart(minDigits, "0").split("");
 
   return (
     <div
-      className={`min-w-0 flex flex-col items-center justify-center rounded-xl border px-2 py-2.5 sm:px-3 sm:py-3 ${theme.tile}`}
+      className={`min-w-0 flex flex-col items-center justify-center px-2 py-2.5 sm:px-3 sm:py-3 ${
+        variant === "light" ? "" : "rounded-xl border"
+      } ${theme.tile}`}
     >
       <div
         className={`relative flex items-center justify-center font-mono text-xl font-bold leading-none tracking-tight sm:text-2xl ${
@@ -142,12 +144,17 @@ export default function LunarCountdown({
         role="timer"
         aria-live="off"
         aria-label={ariaLabel}
-        className="grid grid-cols-4 gap-2 sm:gap-2.5"
+        className={`grid grid-cols-4 ${
+          variant === "light"
+            ? "divide-x divide-[#101318]/15 border-y border-[#101318]/15"
+            : "gap-2 sm:gap-2.5"
+        }`}
       >
         <CountdownTile
           value={timeLeft.days}
           label="Days"
           minDigits={dayMinDigits}
+          variant={variant}
           theme={theme}
           reduceMotion={shouldReduceMotion}
         />
@@ -155,6 +162,7 @@ export default function LunarCountdown({
           value={timeLeft.hours}
           label="Hours"
           minDigits={2}
+          variant={variant}
           theme={theme}
           reduceMotion={shouldReduceMotion}
         />
@@ -162,6 +170,7 @@ export default function LunarCountdown({
           value={timeLeft.minutes}
           label="Mins"
           minDigits={2}
+          variant={variant}
           theme={theme}
           reduceMotion={shouldReduceMotion}
         />
@@ -170,6 +179,7 @@ export default function LunarCountdown({
           label="Secs"
           minDigits={2}
           accent
+          variant={variant}
           theme={theme}
           reduceMotion={shouldReduceMotion}
         />

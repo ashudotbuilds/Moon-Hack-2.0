@@ -2,7 +2,11 @@
  * MoonHack 2.0 — Track 04: Open Innovation Emblem.
  * Ascending rocket bursting out of an open isometric box with diverging trajectories.
  */
-export function LaunchEmblem({ className = "w-full h-full" }) {
+export function LaunchEmblem({
+  className = "w-full h-full",
+  showBadge = true,
+  badgeText = "04",
+}) {
   return (
     <svg
       xmlns="http://www.w3.org/2000/svg"
@@ -32,19 +36,23 @@ export function LaunchEmblem({ className = "w-full h-full" }) {
       <path d="M192 38 L194 45 L201 47 L194 49 L192 56 L190 49 L183 47 L190 45 Z" fill="#f2ede4" />
       <path d="M48 40 L49.5 45 L54.5 46.5 L49.5 48 L48 53 L46.5 48 L41.5 46.5 L46.5 45 Z" fill="#101318" />
 
-      <rect x="188" y="188" width="32" height="30" rx="5" fill="#f2ede4" />
-      <rect x="191" y="191" width="26" height="24" rx="3" stroke="#101318" strokeWidth="1.5" />
-      <text
-        x="204"
-        y="208"
-        textAnchor="middle"
-        fill="#101318"
-        fontSize="14"
-        fontWeight="700"
-        fontFamily="'JetBrains Mono', monospace"
-      >
-        03
-      </text>
+      {showBadge && (
+        <g>
+          <rect x="188" y="188" width="32" height="30" rx="5" fill="#f2ede4" />
+          <rect x="191" y="191" width="26" height="24" rx="3" stroke="#101318" strokeWidth="1.5" />
+          <text
+            x="204"
+            y="208"
+            textAnchor="middle"
+            fill="#101318"
+            fontSize="14"
+            fontWeight="700"
+            fontFamily="'JetBrains Mono', monospace"
+          >
+            {badgeText}
+          </text>
+        </g>
+      )}
     </svg>
   );
 }

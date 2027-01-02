@@ -2,7 +2,11 @@
  * MoonHack 2.0 — Track 01: AI & Automation Emblem.
  * AI silicon processor chip with circuit pins, neural spark core, and automation cycle arrows.
  */
-export function OrbitEmblem({ className = "w-full h-full" }) {
+export function OrbitEmblem({
+  className = "w-full h-full",
+  showBadge = true,
+  badgeText = "01",
+}) {
   return (
     <svg
       xmlns="http://www.w3.org/2000/svg"
@@ -38,19 +42,23 @@ export function OrbitEmblem({ className = "w-full h-full" }) {
       <path d="M120 99 C122 112, 128 118, 141 120 C128 122, 122 128, 120 141 C118 128, 112 122, 99 120 C112 118, 118 112, 120 99 Z" fill="#f2ede4" />
       <circle cx="120" cy="120" r="4.5" fill="#f07c2e" />
 
-      <rect x="188" y="188" width="32" height="30" rx="5" fill="#f07c2e" />
-      <rect x="191" y="191" width="26" height="24" rx="3" stroke="#101318" strokeWidth="1.5" />
-      <text
-        x="204"
-        y="208"
-        textAnchor="middle"
-        fill="#101318"
-        fontSize="14"
-        fontWeight="700"
-        fontFamily="'JetBrains Mono', monospace"
-      >
-        01
-      </text>
+      {showBadge && (
+        <g>
+          <rect x="188" y="188" width="32" height="30" rx="5" fill="#f07c2e" />
+          <rect x="191" y="191" width="26" height="24" rx="3" stroke="#101318" strokeWidth="1.5" />
+          <text
+            x="204"
+            y="208"
+            textAnchor="middle"
+            fill="#101318"
+            fontSize="14"
+            fontWeight="700"
+            fontFamily="'JetBrains Mono', monospace"
+          >
+            {badgeText}
+          </text>
+        </g>
+      )}
     </svg>
   );
 }
