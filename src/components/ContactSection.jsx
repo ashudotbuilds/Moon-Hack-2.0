@@ -30,41 +30,35 @@ function ParticipantsIcon() {
 
 function SponsorsIcon() {
   return (
-    <svg
-      xmlns="http://www.w3.org/2000/svg"
-      viewBox="0 0 48 48"
-      width="48"
-      height="48"
-      fill="none"
-      className="h-12 w-12 shrink-0"
+    <img
+      src="/assets/icons/sponsorship.png"
+      alt=""
+      width={48}
+      height={48}
+      loading="lazy"
+      decoding="async"
       aria-hidden="true"
-    >
-      <rect width="48" height="48" rx="12" fill="#f07c2e" />
-      <polygon points="19,14 29,24 19,34 9,24" fill="#101318" />
-      <polygon points="29,14 39,24 29,34 19,24" stroke="#f2ede4" strokeWidth="2.4" strokeLinejoin="round" />
-      <polygon points="24,19 29,24 24,29 19,24" fill="#f2ede4" />
-      <circle cx="24" cy="24" r="2" fill="#f07c2e" />
-    </svg>
+      className="h-12 w-12 shrink-0 select-none object-contain invert"
+    />
   );
 }
 
 function OverallIcon() {
   return (
-    <svg
-      xmlns="http://www.w3.org/2000/svg"
-      viewBox="0 0 48 48"
-      width="48"
-      height="48"
-      fill="none"
-      className="h-12 w-12 shrink-0"
+    <span
       aria-hidden="true"
+      className="inline-flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-[#f2ede4] p-2"
     >
-      <rect width="48" height="48" rx="12" fill="#f2ede4" />
-      <circle cx="24" cy="24" r="13" stroke="#08253a" strokeWidth="2.4" />
-      <path d="M24 11 V14 M24 34 V37 M11 24 H14 M34 24 H37" stroke="#0a4f61" strokeWidth="2" strokeLinecap="round" />
-      <polygon points="24,15 27.2,21.5 34,24 27.2,26.5 24,33 20.8,26.5 14,24 20.8,21.5" fill="#08253a" />
-      <circle cx="24" cy="24" r="2.6" fill="#f07c2e" />
-    </svg>
+      <img
+        src="/assets/icons/overall-coordination.png"
+        alt=""
+        width={32}
+        height={32}
+        loading="lazy"
+        decoding="async"
+        className="h-full w-full select-none object-contain"
+      />
+    </span>
   );
 }
 

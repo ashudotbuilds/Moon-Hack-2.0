@@ -1,11 +1,5 @@
 import { motion, useReducedMotion } from "framer-motion";
-import {
-  ArrowUpRight,
-  Award,
-  Compass,
-  Network,
-  Trophy,
-} from "lucide-react";
+import { ArrowUpRight } from "lucide-react";
 import { PERKS, EVENT } from "@/config/moonhackConfig.js";
 import { KineticHeading } from "@/components/motion/KineticHeading.jsx";
 import TactileTilt from "@/components/motion/TactileTilt.jsx";
@@ -13,7 +7,12 @@ import SpotlightCard from "@/components/reactbits/SpotlightCard.jsx";
 
 const EASE_EDITORIAL = [0.22, 1, 0.36, 1];
 
-const PERK_ICONS = [Compass, Award, Trophy, Network];
+const PERK_ICONS = [
+  { src: "/assets/icons/mentorship.png", invert: false },
+  { src: "/assets/icons/certificates.png", invert: true },
+  { src: "/assets/icons/prizes-swag.png", invert: true },
+  { src: "/assets/icons/networking.png", invert: false },
+];
 
 const CARD_PALETTES = [
   {
@@ -54,22 +53,30 @@ const CARD_PALETTES = [
 
 function PerkCard({ perk, index, shouldReduceMotion }) {
   const palette = CARD_PALETTES[index % CARD_PALETTES.length];
-  const Icon = PERK_ICONS[index % PERK_ICONS.length];
+  const iconSpec = PERK_ICONS[index % PERK_ICONS.length];
   const description = perk.text ?? perk.desc ?? perk.description ?? "";
   const isPrizes = perk.code === "03";
 
   const content = (
-    <div className="relative z-10 flex h-full min-h-[250px] flex-col p-7">
+    <div className="relative z-10 flex h-full min-h-[210px] flex-col p-6 sm:min-h-[250px] sm:p-7">
       <div className="flex items-center justify-between gap-3">
         <span
           aria-hidden="true"
-          className={`inline-flex h-12 w-12 shrink-0 items-center justify-center rounded-xl ${palette.iconBox}`}
+          className={`inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-xl p-2 sm:h-12 sm:w-12 ${palette.iconBox}`}
         >
-          <Icon className="h-5 w-5" strokeWidth={2} />
+          <img
+            src={iconSpec.src}
+            alt=""
+            width={32}
+            height={32}
+            loading="lazy"
+            decoding="async"
+            className={`h-full w-full select-none object-contain ${iconSpec.invert ? "brightness-0 invert" : ""}`}
+          />
         </span>
 
         {isPrizes && (
-          <span className="inline-flex items-center rounded-full bg-[#101318] px-3 py-1 font-mono text-xs font-bold uppercase tracking-[0.08em] text-[#f07c2e]">
+          <span className="inline-flex items-center rounded-full bg-[#101318] px-3 py-1 font-mono text-[11px] font-bold uppercase tracking-[0.08em] text-[#f07c2e]">
             Revealing Soon
           </span>
         )}
@@ -120,7 +127,7 @@ function PerkCard({ perk, index, shouldReduceMotion }) {
           </SpotlightCard>
         ) : (
           <article
-            className={`${palette.surface} ${palette.ink} h-full rounded-3xl border border-[#101318]/12 transition-colors duration-200 hover:border-[#f07c2e]/50`}
+            className={`${palette.surface} ${palette.ink} h-full rounded-3xl border border-[#101318]/12 transition-colors duration-200 [@media(hover:hover)_and_(pointer:fine)]:hover:border-[#f07c2e]/50`}
           >
             {content}
           </article>
@@ -151,13 +158,21 @@ function FlagshipStageCard({ index, shouldReduceMotion }) {
           target="_blank"
           rel="noopener noreferrer"
           data-cursor="target"
-          className="focus-ring tactile-press group flex h-full min-h-[250px] flex-col rounded-3xl border border-[#101318]/15 bg-[#f07c2e] p-7 text-[#101318] transition-colors duration-200 hover:bg-[#f2ede4]"
+          className="focus-ring group flex h-full min-h-[210px] flex-col rounded-3xl border border-[#101318]/15 bg-[#f07c2e] p-6 text-[#101318] transition-[transform,background-color,border-color] duration-150 ease-out active:scale-[0.985] sm:min-h-[250px] sm:p-7 [@media(hover:hover)_and_(pointer:fine)]:hover:bg-[#f2ede4]"
         >
           <span
             aria-hidden="true"
-            className="inline-flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-[#101318] text-[#f2ede4]"
+            className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-[#101318] p-2 sm:h-12 sm:w-12"
           >
-            <ArrowUpRight className="h-5 w-5 transition-transform duration-200 group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />
+            <img
+              src="/assets/icons/campus-stage.png"
+              alt=""
+              width={32}
+              height={32}
+              loading="lazy"
+              decoding="async"
+              className="h-full w-full select-none object-contain brightness-0 invert"
+            />
           </span>
 
           <h3 className="mt-5 font-display text-2xl font-bold leading-[1.15] tracking-[-0.02em]">
@@ -171,10 +186,10 @@ function FlagshipStageCard({ index, shouldReduceMotion }) {
             portfolio proof.
           </p>
 
-          <span className="mt-auto pt-5 inline-flex w-fit items-center gap-1.5 border-b border-[#101318]/40 pb-0.5 font-mono text-xs font-bold uppercase tracking-[0.12em] text-[#101318]">
+          <span className="mt-auto inline-flex w-fit items-center gap-1.5 border-b border-[#101318]/40 pb-0.5 pt-5 font-mono text-[11px] font-bold uppercase tracking-[0.12em] text-[#101318]">
             <span>Claim your spot</span>
             <ArrowUpRight
-              className="h-3.5 w-3.5 transition-transform duration-200 group-hover:-translate-y-0.5 group-hover:translate-x-0.5"
+              className="h-3.5 w-3.5 transition-transform duration-200 [@media(hover:hover)_and_(pointer:fine)]:group-hover:-translate-y-0.5 [@media(hover:hover)_and_(pointer:fine)]:group-hover:translate-x-0.5"
               aria-hidden="true"
             />
           </span>
@@ -196,7 +211,7 @@ export function PerksSection() {
     <section
       id="perks"
       aria-labelledby="perks-heading"
-      className="relative overflow-hidden bg-[#0b0e13] px-5 py-16 md:px-8 sm:py-20 lg:py-24"
+      className="relative overflow-hidden bg-[#0b0e13] px-5 py-14 sm:px-8 sm:py-20 lg:py-24"
     >
       {/* Subtle curved lunar rim glow */}
       <div
@@ -204,7 +219,7 @@ export function PerksSection() {
         className="pointer-events-none absolute inset-x-0 bottom-0 z-0 h-[280px] sm:h-[340px] lg:h-[400px]"
       >
         <img
-          src="/assets/lunar-perks-rim.jpg"
+          src="/assets/lunar-perks-rim.webp"
           alt=""
           width={1600}
           height={900}
