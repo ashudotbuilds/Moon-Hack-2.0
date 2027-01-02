@@ -83,8 +83,8 @@ const CLUB_PILLARS = [
 ];
 
 const TABS = [
-  { id: "mission", label: "01 // Mission Briefing" },
-  { id: "host", label: "02 // Host: Techno Clubs" },
+  { id: "mission", label: "01 Mission Briefing" },
+  { id: "host", label: "02 Host and Technical Club" },
 ];
 
 export function AboutSection() {
