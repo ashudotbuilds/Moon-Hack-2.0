@@ -1,4 +1,4 @@
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import {
   AnimatePresence,
   motion,
@@ -100,12 +100,45 @@ const HOST_SEGMENTS = [
 ];
 
 const TABS = [
-  { id: "mission", label: "01 Mission Briefing" },
-  { id: "host", label: "02 Host and Technical Club" },
+  {
+    id: "mission",
+    shortLabel: "Mission",
+    longLabel: "01 Mission Briefing",
+  },
+  {
+    id: "host",
+    shortLabel: "Techno Clubs",
+    longLabel: "02 Host and Technical Club",
+  },
 ];
+
+function useCoarsePointer() {
+  const [isCoarse, setIsCoarse] = useState(() => {
+    if (typeof window === "undefined") return false;
+    return window.matchMedia?.("(pointer: coarse)").matches ?? false;
+  });
+
+  useEffect(() => {
+    if (typeof window === "undefined" || !window.matchMedia) return undefined;
+    const mq = window.matchMedia("(pointer: coarse)");
+    const onChange = (event) => setIsCoarse(event.matches);
+    setIsCoarse(mq.matches);
+    if (mq.addEventListener) {
+      mq.addEventListener("change", onChange);
+      return () => mq.removeEventListener("change", onChange);
+    }
+    mq.addListener(onChange);
+    return () => mq.removeListener(onChange);
+  }, []);
+
+  return isCoarse;
+}
 
 export function AboutSection() {
   const shouldReduceMotion = useReducedMotion();
+  const isCoarsePointer = useCoarsePointer();
+  const disableParallax = Boolean(shouldReduceMotion || isCoarsePointer);
+
   const [activeTab, setActiveTab] = useState("mission");
   const darkBandRef = useRef(null);
   const statsBandRef = useRef(null);
@@ -141,17 +174,17 @@ export function AboutSection() {
         {/* Distant lunar hills */}
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute inset-x-0 bottom-0 z-0 h-[380px] sm:h-[480px] md:h-[560px]"
+          className="pointer-events-none absolute inset-x-0 bottom-0 z-0 h-[360px] sm:h-[480px] md:h-[560px]"
         >
           <motion.img
-            src="/assets/lunar-about-hills.jpg"
+            src="/assets/lunar-about-hills.webp"
             alt=""
-            width={1600}
-            height={900}
+            width={1344}
+            height={756}
             loading="lazy"
             decoding="async"
-            style={shouldReduceMotion ? undefined : { y: hillsY }}
-            className="block h-full w-full select-none object-cover object-bottom opacity-[0.88] brightness-[1.2] contrast-[1.06] mix-blend-lighten"
+            style={disableParallax ? undefined : { y: hillsY }}
+            className="block h-full w-full select-none object-cover object-bottom opacity-[0.88] mix-blend-lighten md:brightness-[1.2] md:contrast-[1.06]"
           />
           <div className="absolute inset-0 bg-gradient-to-b from-[#0b0e13] via-[#0b0e13]/25 to-transparent" />
           <div
@@ -178,12 +211,12 @@ export function AboutSection() {
             </span>
           </motion.h2>
 
-          {/* Segmented Hardware Switch */}
-          <div className="mt-10 flex justify-center">
+          {/* Single-Row Segmented Hardware Switch */}
+          <div className="mt-9 flex justify-center sm:mt-10">
             <div
               role="tablist"
               aria-label="About MoonHack 2.0 sections"
-              className="inline-flex flex-wrap items-center justify-center gap-1 rounded-2xl border border-white/15 bg-[#101318] p-1.5"
+              className="grid w-full max-w-md grid-cols-2 rounded-2xl border border-white/15 bg-[#101318] p-1 sm:max-w-lg"
             >
               {TABS.map((tab) => {
                 const isActive = activeTab === tab.id;
@@ -196,10 +229,10 @@ export function AboutSection() {
                     aria-selected={isActive}
                     aria-controls={`about-panel-${tab.id}`}
                     onClick={() => setActiveTab(tab.id)}
-                    className={`focus-ring tactile-press relative rounded-xl px-4 py-2 font-mono text-[11px] font-bold uppercase tracking-[0.12em] transition-colors duration-150 ${
+                    className={`focus-ring tactile-press relative inline-flex min-h-[44px] items-center justify-center whitespace-nowrap rounded-xl px-2.5 py-2 font-mono text-[11px] font-bold uppercase tracking-[0.1em] transition-[color] duration-150 sm:px-4 sm:tracking-[0.12em] ${
                       isActive
                         ? "text-[#101318]"
-                        : "text-[#b8c2cc] hover:text-[#f2ede4]"
+                        : "text-[#b8c2cc] [@media(hover:hover)_and_(pointer:fine)]:hover:text-[#f2ede4]"
                     }`}
                   >
                     {isActive && (
@@ -214,7 +247,10 @@ export function AboutSection() {
                         className="absolute inset-0 rounded-xl bg-[#f2ede4]"
                       />
                     )}
-                    <span className="relative z-10">{tab.label}</span>
+                    <span className="relative z-10">
+                      <span className="sm:hidden">{tab.shortLabel}</span>
+                      <span className="hidden sm:inline">{tab.longLabel}</span>
+                    </span>
                   </button>
                 );
               })}
@@ -222,7 +258,7 @@ export function AboutSection() {
           </div>
 
           {/* Tab Panels */}
-          <div className="mt-10 min-h-[260px] md:mt-12">
+          <div className="mt-9 min-h-[240px] sm:mt-10 sm:min-h-[260px] md:mt-12">
             <AnimatePresence mode="popLayout" initial={false}>
               {activeTab === "mission" ? (
                 <motion.div
@@ -241,7 +277,7 @@ export function AboutSection() {
                 >
                   <HighlightPillText
                     segments={ABOUT_SEGMENTS}
-                    className="font-body text-[1.2rem] font-medium tracking-[-0.01em] text-[#f2ede4] sm:text-[1.45rem] md:text-[1.7rem]"
+                    className="font-body text-[1.15rem] font-medium tracking-[-0.01em] text-[#f2ede4] sm:text-[1.45rem] md:text-[1.7rem]"
                   />
                 </motion.div>
               ) : (
@@ -261,14 +297,14 @@ export function AboutSection() {
                 >
                   <HighlightPillText
                     segments={HOST_SEGMENTS}
-                    className="font-body text-[1.2rem] font-medium tracking-[-0.01em] text-[#f2ede4] sm:text-[1.45rem] md:text-[1.7rem]"
+                    className="font-body text-[1.15rem] font-medium tracking-[-0.01em] text-[#f2ede4] sm:text-[1.45rem] md:text-[1.7rem]"
                   />
                 </motion.div>
               )}
             </AnimatePresence>
           </div>
 
-          <p className="mt-12 text-center font-mono text-xs uppercase tracking-[0.14em] text-[#b8c2cc] md:mt-14">
+          <p className="mt-10 text-center font-mono text-[11px] uppercase tracking-[0.14em] text-[#b8c2cc] sm:mt-12 sm:text-xs md:mt-14">
             Hosted by {EVENT.host} &middot; {EVENT.university} &middot;{" "}
             {EVENT.umbrella}
           </p>
@@ -278,21 +314,21 @@ export function AboutSection() {
       {/* Part B: Warm Cream Swiss Telemetry Ledger */}
       <div
         ref={statsBandRef}
-        className="relative z-10 -mt-6 w-full rounded-t-[2.5rem] bg-[#f2ede4] px-5 pt-16 pb-16 text-[#101318] md:px-8 md:pt-20 md:pb-20"
+        className="relative z-10 -mt-6 w-full rounded-t-[2.5rem] bg-[#f2ede4] px-5 pt-14 pb-14 text-[#101318] sm:pt-16 sm:pb-16 md:px-8 md:pt-20 md:pb-20"
       >
         <div className="mx-auto max-w-6xl">
-          <div className="flex flex-col items-center justify-between gap-6 lg:flex-row lg:items-end">
+          <div className="flex flex-col items-center justify-between gap-5 sm:flex-row lg:items-end lg:gap-6">
             <KineticHeading
               as="h3"
               text="A launchpad for bold ideas and real-world engineering."
-              className="max-w-3xl text-center font-display text-3xl font-bold leading-[1.06] tracking-[-0.025em] text-[#101318] sm:text-4xl lg:text-left lg:text-[3.25rem]"
+              className="max-w-3xl text-center font-display text-3xl font-bold leading-[1.06] tracking-[-0.025em] text-[#101318] sm:text-left sm:text-4xl lg:text-[3.25rem]"
             />
 
             {/* Scroll-Coupled Rotating Archival Seal */}
             <motion.div
               aria-hidden="true"
               style={shouldReduceMotion ? undefined : { rotate: sealRotate }}
-              className="hidden h-24 w-24 shrink-0 items-center justify-center rounded-full border border-[#101318]/25 bg-[#ebe4d8] p-2 lg:flex"
+              className="flex h-16 w-16 shrink-0 items-center justify-center rounded-full border border-[#101318]/25 bg-[#ebe4d8] p-1.5 lg:h-24 lg:w-24 lg:p-2"
             >
               <svg viewBox="0 0 100 100" className="h-full w-full">
                 <defs>
@@ -328,39 +364,39 @@ export function AboutSection() {
             </motion.div>
           </div>
 
-          {/* 1px Swiss Specification Grid */}
-          <ul className="mt-12 grid grid-cols-1 divide-y divide-[#101318]/15 border-y border-[#101318]/15 sm:grid-cols-2 sm:divide-y-0 lg:mt-14 lg:grid-cols-4 lg:divide-x">
+          {/* 2x2 / 4x1 Swiss Specification Bento Grid */}
+          <ul className="mt-10 grid grid-cols-2 border-y border-[#101318]/15 lg:mt-14 lg:grid-cols-4">
             {STATS.map((stat, idx) => (
               <li
                 key={stat.key}
-                className={`group flex flex-col justify-between px-4 py-8 transition-colors duration-200 hover:bg-[#ebe4d8]/75 sm:px-6 ${
-                  idx === 1 || idx === 3
-                    ? "sm:border-l sm:border-[#101318]/15 lg:border-l-0"
-                    : ""
+                className={`group flex flex-col justify-between px-3.5 py-6 transition-[background-color] duration-200 sm:px-6 sm:py-8 [@media(hover:hover)_and_(pointer:fine)]:hover:bg-[#ebe4d8]/75 ${
+                  idx === 0 ? "border-b border-[#101318]/15 lg:border-b-0" : ""
                 } ${
-                  idx >= 2
-                    ? "sm:border-t sm:border-[#101318]/15 lg:border-t-0"
+                  idx === 1
+                    ? "border-b border-l border-[#101318]/15 lg:border-b-0"
                     : ""
+                } ${idx === 2 ? "lg:border-l lg:border-[#101318]/15" : ""} ${
+                  idx === 3 ? "border-l border-[#101318]/15" : ""
                 }`}
               >
                 <div className="flex items-center justify-between font-mono text-[11px] font-bold uppercase tracking-[0.14em] text-[#49505a]">
                   <span>FIG. 0{idx + 1}</span>
                   <span
                     aria-hidden="true"
-                    className="h-1.5 w-1.5 rounded-full bg-[#101318]/25 transition-colors duration-200 group-hover:bg-[#f07c2e]"
+                    className="h-1.5 w-1.5 rounded-full bg-[#101318]/25 transition-[background-color] duration-200 [@media(hover:hover)_and_(pointer:fine)]:group-hover:bg-[#f07c2e]"
                   />
                 </div>
-                <div className="mt-5">
+                <div className="mt-4 sm:mt-5">
                   <AnimatedStat
                     value={stat.value}
                     prefix={stat.prefix}
                     suffix={stat.suffix}
                     label={stat.label}
                     className="items-start text-left"
-                    valueClassName="font-display text-4xl sm:text-5xl font-bold leading-[0.98] tracking-[-0.03em] text-[#101318] whitespace-nowrap"
-                    labelClassName="mt-2.5 font-mono text-xs font-bold uppercase tracking-[0.12em] text-[#101318]"
+                    valueClassName="font-display text-[1.95rem] min-[380px]:text-4xl sm:text-5xl font-bold leading-[0.98] tracking-[-0.03em] text-[#101318] whitespace-nowrap"
+                    labelClassName="mt-2 sm:mt-2.5 font-mono text-[11px] sm:text-xs font-bold uppercase tracking-[0.1em] sm:tracking-[0.12em] text-[#101318]"
                   />
-                  <p className="mt-1.5 font-mono text-xs tracking-[0.02em] text-[#49505a]">
+                  <p className="mt-1 font-mono text-[11px] tracking-[0.02em] text-[#49505a] sm:mt-1.5 sm:text-xs">
                     {stat.note}
                   </p>
                 </div>

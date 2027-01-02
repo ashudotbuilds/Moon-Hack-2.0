@@ -1,4 +1,4 @@
-import { useMemo, useState } from "react";
+import { useMemo, useRef, useState } from "react";
 import { useReducedMotion } from "framer-motion";
 import { ArrowRight, ArrowUpRight, Mail, RotateCw } from "lucide-react";
 import { EVENT } from "@/config/moonhackConfig.js";
@@ -58,9 +58,36 @@ export function RegisterSection() {
   const shouldReduceMotion = useReducedMotion();
   const [callsign, setCallsign] = useState("");
   const [flipped, setFlipped] = useState(false);
+  const swipeStartRef = useRef(null);
 
   const serial = useMemo(() => computeMissionSerial(callsign), [callsign]);
   const displaySquad = callsign.trim() ? callsign.trim().toUpperCase() : "YOUR SQUAD";
+
+  const handlePassPointerDown = (e) => {
+    if (e.pointerType === "mouse") return;
+    if (e.target.closest?.("a, button, input, textarea, select, label")) return;
+    swipeStartRef.current = { x: e.clientX, y: e.clientY, id: e.pointerId };
+  };
+
+  const handlePassPointerUp = (e) => {
+    const start = swipeStartRef.current;
+    swipeStartRef.current = null;
+    if (!start || start.id !== e.pointerId) return;
+    const dx = e.clientX - start.x;
+    const dy = e.clientY - start.y;
+    if (Math.abs(dx) >= 55 && Math.abs(dx) > Math.abs(dy) * 1.4) {
+      setFlipped((prev) => !prev);
+      try {
+        navigator.vibrate?.(10);
+      } catch {
+        // Haptics unavailable on this device
+      }
+    }
+  };
+
+  const handlePassPointerCancel = () => {
+    swipeStartRef.current = null;
+  };
 
   return (
     <section
@@ -89,8 +116,10 @@ export function RegisterSection() {
         className="pointer-events-none absolute inset-x-0 bottom-0 z-0 h-[160px] select-none sm:h-[200px] lg:h-[240px]"
       >
         <img
-          src="/assets/lunar-horizon.png"
+          src="/assets/lunar-horizon.webp"
           alt=""
+          width={1080}
+          height={368}
           loading="lazy"
           decoding="async"
           className="h-full w-full object-cover object-bottom opacity-45"
@@ -132,7 +161,7 @@ export function RegisterSection() {
             <button
               type="button"
               onClick={() => setFlipped((prev) => !prev)}
-              className="focus-ring tactile-press inline-flex shrink-0 items-center justify-center gap-2 rounded-xl border border-white/20 bg-[#101318] px-4 py-2.5 font-mono text-[11px] font-bold uppercase tracking-[0.12em] text-[#f2ede4] transition-colors duration-150 hover:border-[#f07c2e] hover:text-[#f07c2e] w-full sm:w-auto"
+              className="focus-ring inline-flex min-h-[44px] w-full shrink-0 items-center justify-center gap-2 rounded-xl border border-white/20 bg-[#101318] px-4 py-2.5 font-mono text-[11px] font-bold uppercase tracking-[0.12em] text-[#f2ede4] transition-[border-color,color,transform] duration-150 ease-out active:scale-[0.97] sm:w-auto [@media(hover:hover)_and_(pointer:fine)]:hover:border-[#f07c2e] [@media(hover:hover)_and_(pointer:fine)]:hover:text-[#f07c2e]"
             >
               <RotateCw className="h-3.5 w-3.5" aria-hidden="true" />
               <span>{flipped ? "Show Front" : "Flip Pass"}</span>
@@ -141,7 +170,12 @@ export function RegisterSection() {
         </div>
 
         {/* 3D Flippable Perforated Boarding Pass */}
-        <div className="mt-8">
+        <div
+          className="mt-8"
+          onPointerDown={handlePassPointerDown}
+          onPointerUp={handlePassPointerUp}
+          onPointerCancel={handlePassPointerCancel}
+        >
           <TactileTilt maxTilt={shouldReduceMotion ? 0 : 2.5}>
             <div className="pass-perspective">
               <div className={`pass-inner ${flipped ? "is-flipped" : ""}`}>
@@ -167,7 +201,7 @@ export function RegisterSection() {
                   <div className="flex flex-col justify-between p-6 sm:p-8 lg:col-span-8">
                     <div className="flex flex-wrap items-center justify-between gap-2 border-b-2 border-[#08253a] pb-3 text-[#08253a]">
                       <span className="font-mono text-xs font-bold uppercase tracking-[0.12em]">
-                        {EVENT.name} // Boarding Pass
+                        {EVENT.name} &middot; Boarding Pass
                       </span>
                       <span className="font-mono text-xs font-bold uppercase tracking-[0.12em] text-[#0a4f61]">
                         {serial}
@@ -231,7 +265,16 @@ export function RegisterSection() {
                   </div>
 
                   {/* Perforated Action Stub (4 cols) */}
-                  <div className="flex flex-col justify-between gap-6 border-t-2 border-dashed border-[#101318]/25 bg-[#ebe4d8] p-6 sm:p-8 lg:col-span-4 lg:border-l-2 lg:border-t-0">
+                  <div className="relative flex flex-col justify-between gap-6 border-t-2 border-dashed border-[#101318]/25 bg-[#ebe4d8] p-6 sm:p-8 lg:col-span-4 lg:border-l-2 lg:border-t-0">
+                    {/* Mobile horizontal seam perforation punchout notches */}
+                    <span
+                      aria-hidden="true"
+                      className="pointer-events-none absolute -left-3.5 -top-3.5 z-20 h-7 w-7 rounded-full bg-[#0b0e13] lg:hidden"
+                    />
+                    <span
+                      aria-hidden="true"
+                      className="pointer-events-none absolute -right-3.5 -top-3.5 z-20 h-7 w-7 rounded-full bg-[#0b0e13] lg:hidden"
+                    />
                     <div>
                       <div className="flex items-center justify-between font-mono text-[11px] font-bold uppercase tracking-[0.14em] text-[#49505a]">
                         <span>Gate 02</span>
@@ -262,12 +305,12 @@ export function RegisterSection() {
 
                       <a
                         href="#tracks"
-                        className="focus-ring tactile-press group inline-flex min-h-[42px] w-full items-center justify-center gap-2 rounded-full border border-[#101318]/25 bg-[#f2ede4] px-5 py-2.5 font-body text-sm font-semibold text-[#101318] transition-colors duration-150 hover:border-[#f07c2e] hover:text-[#a94208]"
+                        className="focus-ring group inline-flex min-h-[44px] w-full items-center justify-center gap-2 rounded-full border border-[#101318]/25 bg-[#f2ede4] px-5 py-2.5 font-body text-sm font-semibold text-[#101318] transition-[border-color,color,transform] duration-150 ease-out active:scale-[0.97] [@media(hover:hover)_and_(pointer:fine)]:hover:border-[#f07c2e] [@media(hover:hover)_and_(pointer:fine)]:hover:text-[#a94208]"
                       >
                         <span>Explore Tracks</span>
                         <ArrowRight
                           aria-hidden="true"
-                          className="h-4 w-4 transition-transform duration-150 group-hover:translate-x-0.5"
+                          className="h-4 w-4 transition-transform duration-150 [@media(hover:hover)_and_(pointer:fine)]:group-hover:translate-x-0.5"
                         />
                       </a>
                     </div>
@@ -278,18 +321,18 @@ export function RegisterSection() {
                 <div
                   inert={!flipped ? "" : undefined}
                   aria-hidden={!flipped}
-                  className={`pass-face pass-face-back absolute inset-0 flex flex-col justify-between overflow-hidden rounded-3xl border border-[#f07c2e]/40 bg-[#08253a] p-6 text-[#f2ede4] shadow-[0_24px_60px_-24px_rgba(0,0,0,0.65)] sm:p-8 lg:p-10 ${
+                  className={`pass-face pass-face-back flex flex-col justify-between overflow-hidden rounded-3xl border border-[#f07c2e]/40 bg-[#08253a] p-6 text-[#f2ede4] shadow-[0_24px_60px_-24px_rgba(0,0,0,0.65)] sm:p-8 lg:p-10 ${
                     !flipped ? "pointer-events-none" : ""
                   }`}
                 >
                   <div className="flex flex-wrap items-center justify-between gap-3 border-b border-white/15 pb-4">
                     <span className="font-mono text-[11px] font-bold uppercase tracking-[0.16em] text-[#f07c2e]">
-                      Mission Manifest // {serial}
+                      Mission Manifest &middot; {serial}
                     </span>
                     <button
                       type="button"
                       onClick={() => setFlipped(false)}
-                      className="focus-ring tactile-press inline-flex items-center gap-1.5 rounded-lg border border-white/20 px-3 py-1 font-mono text-[11px] font-bold uppercase tracking-[0.1em] text-[#f2ede4] hover:border-[#f07c2e]"
+                      className="focus-ring inline-flex min-h-[44px] items-center gap-1.5 rounded-lg border border-white/20 px-3.5 py-2 font-mono text-[11px] font-bold uppercase tracking-[0.1em] text-[#f2ede4] transition-[border-color,transform] duration-150 ease-out active:scale-[0.97] [@media(hover:hover)_and_(pointer:fine)]:hover:border-[#f07c2e]"
                     >
                       <RotateCw className="h-3.5 w-3.5" aria-hidden="true" />
                       <span>Front</span>
@@ -324,7 +367,7 @@ export function RegisterSection() {
                     <span>22.6209&deg; N, 75.8036&deg; E &middot; Medicaps University, Indore</span>
                     <a
                       href={`mailto:${EVENT.contactEmail}`}
-                      className="focus-ring inline-flex items-center gap-1.5 text-[#f2ede4] underline decoration-[#f07c2e] underline-offset-4 hover:text-[#f07c2e]"
+                      className="focus-ring inline-flex min-h-[44px] items-center gap-1.5 text-[#f2ede4] underline decoration-[#f07c2e] underline-offset-4 transition-colors duration-150 [@media(hover:hover)_and_(pointer:fine)]:hover:text-[#f07c2e]"
                     >
                       <Mail className="h-3.5 w-3.5" aria-hidden="true" />
                       <span>{EVENT.contactEmail}</span>
@@ -340,7 +383,7 @@ export function RegisterSection() {
           Direct contact:{" "}
           <a
             href={`mailto:${EVENT.contactEmail}`}
-            className="text-[#f2ede4] underline decoration-[#f07c2e]/60 underline-offset-4 transition-colors duration-150 hover:text-[#f07c2e]"
+            className="text-[#f2ede4] underline decoration-[#f07c2e]/60 underline-offset-4 transition-colors duration-150 [@media(hover:hover)_and_(pointer:fine)]:hover:text-[#f07c2e]"
           >
             {EVENT.contactEmail}
           </a>
