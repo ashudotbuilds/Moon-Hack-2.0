@@ -330,7 +330,7 @@ export default function Hero() {
       className="relative z-10 flex min-h-[100svh] w-full flex-col justify-between overflow-x-clip bg-[#f2ede4] text-[#101318]"
     >
       {/* Main 12-Column Swiss Poster Stage */}
-      <div className="mx-auto grid w-full max-w-7xl flex-1 grid-cols-1 items-center gap-6 px-5 pt-20 pb-8 sm:px-8 sm:pt-28 lg:grid-cols-12 lg:gap-8 lg:pt-24 lg:pb-6">
+      <div className="mx-auto grid w-full max-w-7xl flex-1 grid-cols-1 items-center gap-4 px-5 pt-20 pb-4 sm:gap-6 sm:px-8 sm:pt-28 sm:pb-8 lg:grid-cols-12 lg:gap-8 lg:pt-24 lg:pb-6">
         {/* Left: Monumental Display Typography & Dual Actions */}
         <div className="flex flex-col items-start text-left lg:col-span-7">
           <h1
@@ -399,7 +399,7 @@ export default function Hero() {
               phaseOffset={hoveredPhase}
               eclipseProgressRef={eclipseProgressRef}
               onInteract={handleMoonInteract}
-              className="h-[230px] w-full sm:h-[320px] lg:h-[460px]"
+              className="h-[205px] w-full sm:h-[320px] lg:h-[460px]"
             />
             <button
               type="button"
@@ -421,7 +421,7 @@ export default function Hero() {
         <div
           ref={ledgerRuleRef}
           aria-hidden="true"
-          className="h-px w-full origin-left bg-[#101318]/18"
+          className="h-px w-full origin-left bg-[#101318]/25"
         />
 
         <div
@@ -435,7 +435,7 @@ export default function Hero() {
             onPointerEnter={() => setHoveredPhase(-0.48)}
             onPointerDown={() => setHoveredPhase(-0.48)}
             onFocus={() => setHoveredPhase(-0.48)}
-            className="hero-ledger-cell focus-ring relative flex flex-col justify-between gap-1.5 overflow-hidden rounded-none border-b border-[#101318]/15 px-3.5 py-3.5 text-left sm:gap-2 sm:px-6 sm:py-5 lg:border-b-0"
+            className="hero-ledger-cell focus-ring relative flex flex-col justify-start gap-1.5 overflow-hidden rounded-none border-b border-[#101318]/15 px-3.5 py-3 text-left sm:gap-2 sm:px-6 sm:py-5 lg:border-b-0"
           >
             <span
               aria-hidden="true"
@@ -458,7 +458,7 @@ export default function Hero() {
             onPointerEnter={() => setHoveredPhase(-0.14)}
             onPointerDown={() => setHoveredPhase(-0.14)}
             onFocus={() => setHoveredPhase(-0.14)}
-            className="hero-ledger-cell focus-ring relative flex flex-col justify-between gap-1.5 overflow-hidden rounded-none border-b border-l border-[#101318]/15 px-3.5 py-3.5 text-left sm:gap-2 sm:px-6 sm:py-5 lg:border-b-0"
+            className="hero-ledger-cell focus-ring relative flex flex-col justify-start gap-1.5 overflow-hidden rounded-none border-b border-l border-[#101318]/15 px-3.5 py-3 text-left sm:gap-2 sm:px-6 sm:py-5 lg:border-b-0"
           >
             <span
               aria-hidden="true"
@@ -481,7 +481,7 @@ export default function Hero() {
             onPointerEnter={() => setHoveredPhase(0.24)}
             onPointerDown={() => setHoveredPhase(0.24)}
             onFocus={() => setHoveredPhase(0.24)}
-            className="hero-ledger-cell focus-ring relative flex flex-col justify-between gap-1.5 overflow-hidden rounded-none border-[#101318]/15 px-3.5 py-3.5 text-left sm:gap-2 sm:px-6 sm:py-5 lg:border-l"
+            className="hero-ledger-cell focus-ring relative flex flex-col justify-start gap-1.5 overflow-hidden rounded-none border-[#101318]/15 px-3.5 py-3 text-left sm:gap-2 sm:px-6 sm:py-5 lg:border-l"
           >
             <span
               aria-hidden="true"
@@ -504,7 +504,7 @@ export default function Hero() {
             onPointerEnter={() => setHoveredPhase(0.62)}
             onPointerDown={() => setHoveredPhase(0.62)}
             onFocus={() => setHoveredPhase(0.62)}
-            className="hero-ledger-cell focus-ring relative flex flex-col justify-between gap-1.5 overflow-hidden rounded-none border-l border-[#101318]/15 px-3.5 py-3.5 text-left sm:gap-2 sm:px-6 sm:py-5"
+            className="hero-ledger-cell focus-ring relative flex flex-col justify-start gap-1.5 overflow-hidden rounded-none border-l border-[#101318]/15 px-3.5 py-3 text-left sm:gap-2 sm:px-6 sm:py-5"
           >
             <span
               aria-hidden="true"
