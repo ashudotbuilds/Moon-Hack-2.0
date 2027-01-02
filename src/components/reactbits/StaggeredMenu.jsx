@@ -4,6 +4,11 @@ import React, { useCallback, useLayoutEffect, useRef, useState } from 'react';
 import { gsap } from 'gsap';
 import './StaggeredMenu.css';
 
+const dispatchMenuToggle = isOpen => {
+  if (typeof window === 'undefined') return;
+  window.dispatchEvent(new CustomEvent('moonhack:menu-toggle', { detail: { open: isOpen } }));
+};
+
 export const StaggeredMenu = ({
   position = 'right',
   colors = ['#B497CF', '#5227FF'],
@@ -21,6 +26,7 @@ export const StaggeredMenu = ({
   closeOnClickAway = true,
   headerLeft,
   headerActions,
+  drawerCta,
   headerRightClassName = '',
   onMenuOpen,
   onMenuClose
@@ -43,8 +49,25 @@ export const StaggeredMenu = ({
   const textCycleAnimRef = useRef(null);
   const colorTweenRef = useRef(null);
   const toggleBtnRef = useRef(null);
-  const busyRef = useRef(false);
   const itemEntranceTweenRef = useRef(null);
+
+  const isReducedMotion = () =>
+    typeof window !== 'undefined' &&
+    window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+
+  React.useEffect(() => {
+    if (panelRef.current) {
+      panelRef.current.inert = !open;
+    }
+  }, [open]);
+
+  React.useEffect(() => {
+    return () => {
+      if (openRef.current) {
+        dispatchMenuToggle(false);
+      }
+    };
+  }, []);
 
   useLayoutEffect(() => {
     const ctx = gsap.context(() => {
@@ -90,6 +113,7 @@ export const StaggeredMenu = ({
 
     const itemEls = Array.from(panel.querySelectorAll('.sm-panel-itemLabel'));
     const numberEls = Array.from(panel.querySelectorAll('.sm-panel-list[data-numbering] .sm-panel-item'));
+    const ctaWrap = panel.querySelector('.sm-drawer-cta-wrap');
     const socialTitle = panel.querySelector('.sm-socials-title');
     const socialLinks = Array.from(panel.querySelectorAll('.sm-socials-link'));
 
@@ -102,6 +126,9 @@ export const StaggeredMenu = ({
     }
     if (numberEls.length) {
       gsap.set(numberEls, { '--sm-num-opacity': 0 });
+    }
+    if (ctaWrap) {
+      gsap.set(ctaWrap, { y: 18, opacity: 0 });
     }
     if (socialTitle) {
       gsap.set(socialTitle, { opacity: 0 });
@@ -135,7 +162,7 @@ export const StaggeredMenu = ({
           rotate: 0,
           duration: 1,
           ease: 'power4.out',
-          stagger: { each: 0.1, from: 'start' }
+          stagger: { each: 0.08, from: 'start' }
         },
         itemsStart
       );
@@ -143,24 +170,41 @@ export const StaggeredMenu = ({
         tl.to(
           numberEls,
           {
-            duration: 0.6,
+            duration: 0.55,
             ease: 'power2.out',
             '--sm-num-opacity': 1,
-            stagger: { each: 0.08, from: 'start' }
+            stagger: { each: 0.06, from: 'start' }
           },
-          itemsStart + 0.1
+          itemsStart + 0.08
         );
       }
     }
 
+    if (ctaWrap) {
+      const ctaStart = panelInsertTime + panelDuration * 0.36;
+      tl.to(
+        ctaWrap,
+        {
+          y: 0,
+          opacity: 1,
+          duration: 0.48,
+          ease: 'power3.out',
+          onComplete: () => {
+            gsap.set(ctaWrap, { clearProps: 'opacity,transform' });
+          }
+        },
+        ctaStart
+      );
+    }
+
     if (socialTitle || socialLinks.length) {
-      const socialsStart = panelInsertTime + panelDuration * 0.4;
+      const socialsStart = panelInsertTime + panelDuration * 0.44;
       if (socialTitle) {
         tl.to(
           socialTitle,
           {
             opacity: 1,
-            duration: 0.5,
+            duration: 0.45,
             ease: 'power2.out'
           },
           socialsStart
@@ -172,9 +216,9 @@ export const StaggeredMenu = ({
           {
             y: 0,
             opacity: 1,
-            duration: 0.55,
+            duration: 0.5,
             ease: 'power3.out',
-            stagger: { each: 0.08, from: 'start' },
+            stagger: { each: 0.07, from: 'start' },
             onComplete: () => {
               gsap.set(socialLinks, { clearProps: 'opacity' });
             }
@@ -189,16 +233,30 @@ export const StaggeredMenu = ({
   }, [position]);
 
   const playOpen = useCallback(() => {
-    if (busyRef.current) return;
-    busyRef.current = true;
+    const panel = panelRef.current;
+    const layers = preLayerElsRef.current;
+    if (!panel) return;
+
+    if (isReducedMotion()) {
+      openTlRef.current?.kill();
+      closeTweenRef.current?.kill();
+      gsap.set([...layers, panel], { xPercent: 0, opacity: 1 });
+      const itemEls = Array.from(panel.querySelectorAll('.sm-panel-itemLabel'));
+      const numberEls = Array.from(panel.querySelectorAll('.sm-panel-list[data-numbering] .sm-panel-item'));
+      const ctaWrap = panel.querySelector('.sm-drawer-cta-wrap');
+      const socialTitle = panel.querySelector('.sm-socials-title');
+      const socialLinks = Array.from(panel.querySelectorAll('.sm-socials-link'));
+      if (itemEls.length) gsap.set(itemEls, { yPercent: 0, rotate: 0 });
+      if (numberEls.length) gsap.set(numberEls, { '--sm-num-opacity': 1 });
+      if (ctaWrap) gsap.set(ctaWrap, { y: 0, opacity: 1 });
+      if (socialTitle) gsap.set(socialTitle, { opacity: 1 });
+      if (socialLinks.length) gsap.set(socialLinks, { y: 0, opacity: 1 });
+      return;
+    }
+
     const tl = buildOpenTimeline();
     if (tl) {
-      tl.eventCallback('onComplete', () => {
-        busyRef.current = false;
-      });
       tl.play(0);
-    } else {
-      busyRef.current = false;
     }
   }, [buildOpenTimeline]);
 
@@ -214,12 +272,19 @@ export const StaggeredMenu = ({
     const all = [...layers, panel];
     closeTweenRef.current?.kill();
     const offscreen = position === 'left' ? -100 : 100;
+
+    if (isReducedMotion()) {
+      gsap.set(all, { xPercent: offscreen });
+      return;
+    }
+
     closeTweenRef.current = gsap.to(all, {
       xPercent: offscreen,
-      duration: 0.32,
-      ease: 'power3.in',
+      duration: 0.28,
+      ease: 'power3.inOut',
       overwrite: 'auto',
       onComplete: () => {
+        if (openRef.current) return;
         const itemEls = Array.from(panel.querySelectorAll('.sm-panel-itemLabel'));
         if (itemEls.length) {
           gsap.set(itemEls, { yPercent: 140, rotate: 10 });
@@ -228,11 +293,12 @@ export const StaggeredMenu = ({
         if (numberEls.length) {
           gsap.set(numberEls, { '--sm-num-opacity': 0 });
         }
+        const ctaWrap = panel.querySelector('.sm-drawer-cta-wrap');
+        if (ctaWrap) gsap.set(ctaWrap, { y: 18, opacity: 0 });
         const socialTitle = panel.querySelector('.sm-socials-title');
         const socialLinks = Array.from(panel.querySelectorAll('.sm-socials-link'));
         if (socialTitle) gsap.set(socialTitle, { opacity: 0 });
         if (socialLinks.length) gsap.set(socialLinks, { y: 25, opacity: 0 });
-        busyRef.current = false;
       }
     });
   }, [position]);
@@ -241,10 +307,14 @@ export const StaggeredMenu = ({
     const icon = iconRef.current;
     if (!icon) return;
     spinTweenRef.current?.kill();
+    if (isReducedMotion()) {
+      gsap.set(icon, { rotate: opening ? 225 : 0 });
+      return;
+    }
     if (opening) {
-      spinTweenRef.current = gsap.to(icon, { rotate: 225, duration: 0.8, ease: 'power4.out', overwrite: 'auto' });
+      spinTweenRef.current = gsap.to(icon, { rotate: 225, duration: 0.55, ease: 'power3.out', overwrite: 'auto' });
     } else {
-      spinTweenRef.current = gsap.to(icon, { rotate: 0, duration: 0.35, ease: 'power3.inOut', overwrite: 'auto' });
+      spinTweenRef.current = gsap.to(icon, { rotate: 0, duration: 0.28, ease: 'power3.inOut', overwrite: 'auto' });
     }
   }, []);
 
@@ -284,9 +354,15 @@ export const StaggeredMenu = ({
     if (!inner) return;
     textCycleAnimRef.current?.kill();
 
-    const currentLabel = opening ? 'Menu' : 'Close';
     const targetLabel = opening ? 'Close' : 'Menu';
-    const cycles = 3;
+    if (isReducedMotion()) {
+      setTextLines([targetLabel]);
+      gsap.set(inner, { yPercent: 0 });
+      return;
+    }
+
+    const currentLabel = opening ? 'Menu' : 'Close';
+    const cycles = 2;
     const seq = [currentLabel];
     let last = currentLabel;
     for (let i = 0; i < cycles; i++) {
@@ -302,8 +378,8 @@ export const StaggeredMenu = ({
     const finalShift = ((lineCount - 1) / lineCount) * 100;
     textCycleAnimRef.current = gsap.to(inner, {
       yPercent: -finalShift,
-      duration: 0.5 + lineCount * 0.07,
-      ease: 'power4.out'
+      duration: 0.38 + lineCount * 0.05,
+      ease: 'power3.out'
     });
   }, []);
 
@@ -311,6 +387,7 @@ export const StaggeredMenu = ({
     const target = !openRef.current;
     openRef.current = target;
     setOpen(target);
+    dispatchMenuToggle(target);
     if (target) {
       onMenuOpen?.();
       playOpen();
@@ -327,6 +404,7 @@ export const StaggeredMenu = ({
     if (openRef.current) {
       openRef.current = false;
       setOpen(false);
+      dispatchMenuToggle(false);
       onMenuClose?.();
       playClose();
       animateIcon(false);
@@ -347,6 +425,7 @@ export const StaggeredMenu = ({
       if (event.key === 'Escape') {
         event.preventDefault();
         closeMenu();
+        toggleBtnRef.current?.focus();
       }
     };
 
@@ -377,6 +456,12 @@ export const StaggeredMenu = ({
       document.removeEventListener('mousedown', handleClickOutside);
     };
   }, [closeOnClickAway, open, closeMenu]);
+
+  const handleCtaAreaClick = event => {
+    if (event.target instanceof Element && event.target.closest('a')) {
+      closeMenu();
+    }
+  };
 
   return (
     <div
@@ -468,6 +553,11 @@ export const StaggeredMenu = ({
               </li>
             )}
           </ul>
+          {drawerCta && (
+            <div className="sm-drawer-cta-wrap" onClick={handleCtaAreaClick}>
+              {drawerCta}
+            </div>
+          )}
           {displaySocials && socialItems && socialItems.length > 0 && (
             <div className="sm-socials" aria-label="Social links">
               <h3 className="sm-socials-title">Socials</h3>
